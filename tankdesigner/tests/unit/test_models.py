@@ -1,0 +1,105 @@
+import pytest
+
+from tankdesigner.models import TankSpec
+from tankdesigner.service import default_spec
+
+
+def test_spec_round_trip():
+    spec = default_spec()
+    data = spec.to_dict()
+    restored = TankSpec.from_dict(data)
+    assert restored.to_dict() == data
+
+
+def test_spec_validate_default_ok():
+    assert default_spec().validate() == []
+
+
+def test_spec_validate_reports_errors():
+    spec = default_spec()
+    spec.diameter_mm = 0
+    spec.sections["shell"] = []
+    errors = spec.validate()
+    assert any("diameter" in e for e in errors)
+    assert any("sections.shell" in e for e in errors)
+
+
+def test_spec_validate_requires_top_for_cover():
+    spec = default_spec()
+    spec.top_type = "flat_cover"
+    spec.sections.pop("top")
+    assert any("sections.top" in e for e in spec.validate())
+
+
+def test_spec_validate_unknown_a1_basis():
+    spec = default_spec()
+    spec.a1_basis = "nope"
+    assert any("a1_basis" in e for e in spec.validate())
+
+
+def test_spec_liquid_level_default():
+    spec = default_spec()
+    spec.liquid_level_mm = None
+    assert spec.liquid_level == spec.shell_height_mm
+
+
+def test_from_dict_applies_defaults():
+    spec = TankSpec.from_dict(
+        {
+            "sections": {
+                "shell": [{"reinforcement": "CSM", "mass_kg_m2": 0.45}],
+                "bottom": [{"reinforcement": "CSM", "mass_kg_m2": 0.45}],
+            },
+            "top_type": "open",
+        }
+    )
+    assert spec.diameter_mm == 2000.0
+    assert spec.resin.kind == "polyester"
+    assert spec.pricing.currency == "INR"
+    assert spec.sections["shell"][0].count == 1
+
+
+def test_layer_post_init_normalises_reinforcement():
+    from tankdesigner.models import Layer
+
+    layer = Layer("csm", 0.45)
+    assert layer.reinforcement == "CSM"
+
+
+def test_multiple_resins_round_trip():
+    from tankdesigner.models import ResinSystem
+
+    spec = default_spec()
+    spec.resins.append(
+        ResinSystem(
+            name="Furane barrier",
+            kind="furane",
+            density_kg_m3=1250.0,
+            hdt_c=90.0,
+            elongation_at_break_pct=1.5,
+        )
+    )
+    spec.sections["shell"][0].resin = "Furane barrier"
+    data = spec.to_dict()
+    restored = TankSpec.from_dict(data)
+    assert [r.name for r in restored.resins] == [
+        "Isophthalic polyester",
+        "Furane barrier",
+    ]
+    assert restored.sections["shell"][0].resin == "Furane barrier"
+    assert restored.to_dict() == data
+
+
+def test_legacy_single_resin_dict_is_accepted():
+    data = default_spec().to_dict()
+    data["resin"] = data.pop("resins")[0]
+    spec = TankSpec.from_dict(data)
+    assert len(spec.resins) == 1
+    assert spec.resin.kind == "polyester"
+
+
+def test_validate_flags_unknown_resin_reference():
+    spec = default_spec()
+    spec.sections["shell"][0].resin = "does-not-exist"
+    errors = spec.validate()
+    assert any("unknown resin" in e for e in errors)

@@ -1,0 +1,1431 @@
+{
+  "standard_edition": "EN 13121-3:2008+A1:2010",
+  "project": {
+    "name": "Vertical GRP Pressure Tank \u2013 1,7 m\u00b3",
+    "customer": "Example Customer Ltd.",
+    "vendor": "Example GRP Fabrication Works",
+    "location": "Workshop, Unit 4",
+    "document_no": "FRP-TD-2026-002",
+    "revision": "0",
+    "date": "",
+    "prepared_by": "Design Engineering",
+    "checked_by": "Quality"
+  },
+  "input": {
+    "project": {
+      "name": "Vertical GRP Pressure Tank \u2013 1,7 m\u00b3",
+      "customer": "Example Customer Ltd.",
+      "vendor": "Example GRP Fabrication Works",
+      "location": "Workshop, Unit 4",
+      "document_no": "FRP-TD-2026-002",
+      "revision": "0",
+      "date": "",
+      "prepared_by": "Design Engineering",
+      "checked_by": "Quality"
+    },
+    "diameter_mm": 1200.0,
+    "shell_height_mm": 1500.0,
+    "bottom_type": "flat_supported",
+    "top_type": "flat_cover",
+    "top_edge_type": "type1",
+    "knuckle_radius_mm": 25.0,
+    "design_pressure_bar": 0.3,
+    "vacuum_pressure_bar": 0.005,
+    "liquid_density_kg_m3": 1000.0,
+    "liquid_level_mm": 1400.0,
+    "design_temperature_c": 40.0,
+    "insulated": false,
+    "chemical_factor_a2": 1.15,
+    "design_method": "basic",
+    "a1_basis": "sample_laminates_basic",
+    "a5_source": "table",
+    "a5_tension": null,
+    "a5_flexural": null,
+    "design_life_years": 10.0,
+    "resin": {
+      "name": "Isophthalic polyester",
+      "kind": "polyester",
+      "density_kg_m3": 1200.0,
+      "hdt_c": 70.0,
+      "elongation_at_break_pct": 2.5
+    },
+    "sections": {
+      "shell": [
+        {
+          "reinforcement": "CSM",
+          "mass_kg_m2": 0.45,
+          "count": 2,
+          "glass_content_pct": 30.0,
+          "orientation": "isotropic",
+          "winding_angle_deg": 90.0,
+          "warp_fraction": 0.5
+        },
+        {
+          "reinforcement": "WR",
+          "mass_kg_m2": 0.6,
+          "count": 1,
+          "glass_content_pct": 50.0,
+          "orientation": "isotropic",
+          "winding_angle_deg": 90.0,
+          "warp_fraction": 0.5
+        },
+        {
+          "reinforcement": "CSM",
+          "mass_kg_m2": 0.45,
+          "count": 1,
+          "glass_content_pct": 30.0,
+          "orientation": "isotropic",
+          "winding_angle_deg": 90.0,
+          "warp_fraction": 0.5
+        },
+        {
+          "reinforcement": "WR",
+          "mass_kg_m2": 0.6,
+          "count": 1,
+          "glass_content_pct": 50.0,
+          "orientation": "isotropic",
+          "winding_angle_deg": 90.0,
+          "warp_fraction": 0.5
+        },
+        {
+          "reinforcement": "CSM",
+          "mass_kg_m2": 0.45,
+          "count": 1,
+          "glass_content_pct": 30.0,
+          "orientation": "isotropic",
+          "winding_angle_deg": 90.0,
+          "warp_fraction": 0.5
+        },
+        {
+          "reinforcement": "WR",
+          "mass_kg_m2": 0.6,
+          "count": 1,
+          "glass_content_pct": 50.0,
+          "orientation": "isotropic",
+          "winding_angle_deg": 90.0,
+          "warp_fraction": 0.5
+        },
+        {
+          "reinforcement": "CSM",
+          "mass_kg_m2": 0.45,
+          "count": 2,
+          "glass_content_pct": 30.0,
+          "orientation": "isotropic",
+          "winding_angle_deg": 90.0,
+          "warp_fraction": 0.5
+        }
+      ],
+      "bottom": [
+        {
+          "reinforcement": "CSM",
+          "mass_kg_m2": 0.45,
+          "count": 2,
+          "glass_content_pct": 30.0,
+          "orientation": "isotropic",
+          "winding_angle_deg": 90.0,
+          "warp_fraction": 0.5
+        },
+        {
+          "reinforcement": "WR",
+          "mass_kg_m2": 0.6,
+          "count": 1,
+          "glass_content_pct": 50.0,
+          "orientation": "isotropic",
+          "winding_angle_deg": 90.0,
+          "warp_fraction": 0.5
+        },
+        {
+          "reinforcement": "CSM",
+          "mass_kg_m2": 0.45,
+          "count": 2,
+          "glass_content_pct": 30.0,
+          "orientation": "isotropic",
+          "winding_angle_deg": 90.0,
+          "warp_fraction": 0.5
+        }
+      ],
+      "top": [
+        {
+          "reinforcement": "CSM",
+          "mass_kg_m2": 0.45,
+          "count": 27,
+          "glass_content_pct": 30.0,
+          "orientation": "isotropic",
+          "winding_angle_deg": 90.0,
+          "warp_fraction": 0.5
+        }
+      ],
+      "knuckle": [
+        {
+          "reinforcement": "CSM",
+          "mass_kg_m2": 0.45,
+          "count": 5,
+          "glass_content_pct": 30.0,
+          "orientation": "isotropic",
+          "winding_angle_deg": 90.0,
+          "warp_fraction": 0.5
+        }
+      ]
+    },
+    "thermoplastic_liner": null,
+    "wind_pressure_kn_m2": 0.0,
+    "snow_load_kn_m2": 0.0,
+    "top_walkable": false,
+    "test_pressure_bar": null,
+    "accessories": [
+      {
+        "name": "Ladder with safety cage",
+        "quantity": 1.0,
+        "unit_price": 25000.0
+      },
+      {
+        "name": "Manhole cover DN 500",
+        "quantity": 1.0,
+        "unit_price": 8000.0
+      }
+    ],
+    "pricing": {
+      "currency": "INR",
+      "resin_price_per_kg": 250.0,
+      "glass_price_per_kg": 180.0,
+      "gelcoat_price_per_kg": 400.0,
+      "catalyst_price_per_kg": 300.0,
+      "filler_price_per_kg": 50.0,
+      "pigment_price_per_kg": 350.0,
+      "catalyst_pct_of_resin": 1.5,
+      "filler_pct_of_resin": 5.0,
+      "gelcoat_mass_kg_m2": 0.6,
+      "topcoat_mass_kg_m2": 0.3,
+      "resin_wastage_pct": 5.0,
+      "glass_wastage_pct": 5.0,
+      "hand_moulding_rate_per_m2": 150.0,
+      "consumables_pct": 3.0,
+      "overhead_pct": 10.0,
+      "margin_pct": 20.0,
+      "packing_pct": 1.0,
+      "freight_flat": 0.0,
+      "tax_pct": 18.0
+    }
+  },
+  "design": {
+    "geometry": {
+      "diameter_mm": 1200.0,
+      "shell_height_mm": 1500.0,
+      "knuckle_radius_mm": 25.0,
+      "liquid_level_mm": 1400.0
+    },
+    "pressures_n_mm2": {
+      "hydrostatic": 0.013734,
+      "internal_design": 0.043733999999999995,
+      "external": 0.0005,
+      "wind": 0.0,
+      "test": 0.058733999999999995
+    },
+    "loads": {
+      "q_hoop_n_mm": 26.240399999999998,
+      "qx_pressure_n_mm": 13.120199999999999,
+      "qx_wind_moment_n_mm": 0.0,
+      "qx_from_moment_n_mm": 0.0,
+      "qx_weight_n_mm": 0.18540900000000002,
+      "qx_compression_n_mm": 0.335409,
+      "shell_mass_kg": 71.25132138341651
+    },
+    "factors": {
+      "a1": 1.3,
+      "a2": 1.15,
+      "a3": 1.2666666666666666,
+      "a4": 1.0,
+      "a5_tension": 2.0,
+      "a5_flexural": 2.0,
+      "k_tension": 8.0,
+      "k_flexural": 8.0,
+      "f_buckling": 5.356098165227702,
+      "a5_row": "CSM",
+      "k_minimum": 8.0,
+      "f_minimum": 4.0,
+      "hdt_required_c": 60.0,
+      "hdt_actual_c": 70.0,
+      "hdt_passed": true,
+      "notes": []
+    },
+    "check_summary": {
+      "total": 25,
+      "passed": 25
+    }
+  },
+  "sections": [
+    {
+      "name": "Shell",
+      "kind": "shell",
+      "area_m2": 5.654866776461628,
+      "laminate": {
+        "name": "Shell",
+        "layers": [
+          {
+            "reinforcement": "CSM",
+            "orientation": "isotropic",
+            "mass_kg_m2": 0.45,
+            "count": 2,
+            "glass_content_pct": 30.0,
+            "thickness_mm": 2.1015625,
+            "utus": 200.0,
+            "unit_modulus": 14000.0,
+            "allowable_unit_load": 22.5,
+            "glass_mass_kg_m2": 0.9,
+            "resin_mass_kg_m2": 2.1
+          },
+          {
+            "reinforcement": "WR",
+            "orientation": "isotropic",
+            "mass_kg_m2": 0.6,
+            "count": 1,
+            "glass_content_pct": 50.0,
+            "thickness_mm": 0.7343750000000001,
+            "utus": 250.0,
+            "unit_modulus": 16000.0,
+            "allowable_unit_load": 17.142857142857142,
+            "glass_mass_kg_m2": 0.6,
+            "resin_mass_kg_m2": 0.6
+          },
+          {
+            "reinforcement": "CSM",
+            "orientation": "isotropic",
+            "mass_kg_m2": 0.45,
+            "count": 1,
+            "glass_content_pct": 30.0,
+            "thickness_mm": 1.05078125,
+            "utus": 200.0,
+            "unit_modulus": 14000.0,
+            "allowable_unit_load": 11.25,
+            "glass_mass_kg_m2": 0.45,
+            "resin_mass_kg_m2": 1.05
+          },
+          {
+            "reinforcement": "WR",
+            "orientation": "isotropic",
+            "mass_kg_m2": 0.6,
+            "count": 1,
+            "glass_content_pct": 50.0,
+            "thickness_mm": 0.7343750000000001,
+            "utus": 250.0,
+            "unit_modulus": 16000.0,
+            "allowable_unit_load": 17.142857142857142,
+            "glass_mass_kg_m2": 0.6,
+            "resin_mass_kg_m2": 0.6
+          },
+          {
+            "reinforcement": "CSM",
+            "orientation": "isotropic",
+            "mass_kg_m2": 0.45,
+            "count": 1,
+            "glass_content_pct": 30.0,
+            "thickness_mm": 1.05078125,
+            "utus": 200.0,
+            "unit_modulus": 14000.0,
+            "allowable_unit_load": 11.25,
+            "glass_mass_kg_m2": 0.45,
+            "resin_mass_kg_m2": 1.05
+          },
+          {
+            "reinforcement": "WR",
+            "orientation": "isotropic",
+            "mass_kg_m2": 0.6,
+            "count": 1,
+            "glass_content_pct": 50.0,
+            "thickness_mm": 0.7343750000000001,
+            "utus": 250.0,
+            "unit_modulus": 16000.0,
+            "allowable_unit_load": 17.142857142857142,
+            "glass_mass_kg_m2": 0.6,
+            "resin_mass_kg_m2": 0.6
+          },
+          {
+            "reinforcement": "CSM",
+            "orientation": "isotropic",
+            "mass_kg_m2": 0.45,
+            "count": 2,
+            "glass_content_pct": 30.0,
+            "thickness_mm": 2.1015625,
+            "utus": 200.0,
+            "unit_modulus": 14000.0,
+            "allowable_unit_load": 22.5,
+            "glass_mass_kg_m2": 0.9,
+            "resin_mass_kg_m2": 2.1
+          }
+        ],
+        "thickness_mm": 8.5078125,
+        "glass_mass_kg_m2": 4.5,
+        "resin_mass_kg_m2": 8.1,
+        "utus": 990.0,
+        "unit_modulus": 66600.0,
+        "tensile_modulus_n_mm2": 7828.099173553719,
+        "flexural_modulus_n_mm2": 6654.646349033841,
+        "allowable_unit_load": 118.92857142857143,
+        "design_strain_pct": 0.17857142857142858,
+        "directions": {
+          "hoop": {
+            "utus": 990.0,
+            "unit_modulus": 66600.0,
+            "allowable_unit_load": 118.92857142857143,
+            "design_strain_pct": 0.17857142857142858,
+            "tensile_modulus_n_mm2": 7828.099173553719,
+            "flexural_modulus_n_mm2": 6654.646349033841
+          },
+          "axial": {
+            "utus": 990.0,
+            "unit_modulus": 66600.0,
+            "allowable_unit_load": 118.92857142857143,
+            "design_strain_pct": 0.17857142857142858,
+            "tensile_modulus_n_mm2": 7828.099173553719,
+            "flexural_modulus_n_mm2": 6654.646349033841
+          }
+        }
+      },
+      "applied_unit_load": 26.240399999999998,
+      "checks": [
+        {
+          "check_id": "SHELL-HOOP",
+          "title": "Shell circumferential membrane strength",
+          "clause": "10.2.1 / Eq 11",
+          "passed": true,
+          "required": 118.92857142857143,
+          "actual": 26.240399999999998,
+          "unit": "N/mm",
+          "margin": 3.532269760696157,
+          "details": "q_phi = p_D * D / 2 with p_D = 0.0437 N/mm^2",
+          "section": "Shell"
+        },
+        {
+          "check_id": "SHELL-AXL",
+          "title": "Shell axial membrane strength (worst of tension/compression)",
+          "clause": "10.2.2 / Eq 12-14, 17",
+          "passed": true,
+          "required": 118.92857142857143,
+          "actual": 13.305608999999999,
+          "unit": "N/mm",
+          "margin": 7.938228338783398,
+          "details": "q_x,p=13.120; q_x,M=0.000; q_x,w=0.185 N/mm",
+          "section": "Shell"
+        },
+        {
+          "check_id": "SHELL-BUCK-AX",
+          "title": "Shell axial (compressive) buckling",
+          "clause": "10.3.2 / Eq 18",
+          "passed": true,
+          "required": 5.356098165227702,
+          "actual": 589.5221195198275,
+          "unit": "-",
+          "margin": 109.06559277555088,
+          "details": "u_c=197.731 N/mm, q_x,c=0.335 N/mm",
+          "section": "Shell"
+        },
+        {
+          "check_id": "SHELL-BUCK-RAD",
+          "title": "Shell circumferential buckling under external pressure",
+          "clause": "10.3.3 / Eq 21-22",
+          "passed": true,
+          "required": 5.356098165227702,
+          "actual": 108.15531462720175,
+          "unit": "-",
+          "margin": 19.19292986998564,
+          "details": "p_c=0.0541 N/mm^2, p_ext=0.0005 N/mm^2; short cylinder (L_S <= 6D), Eq 21",
+          "section": "Shell"
+        },
+        {
+          "check_id": "SHELL-BUCK-COMB",
+          "title": "Combined axial and radial buckling interaction",
+          "clause": "10.3.4 / Eq 23",
+          "passed": true,
+          "required": 1.0,
+          "actual": 0.026166522805436444,
+          "unit": "-",
+          "margin": 37.21677062082688,
+          "details": "(q_xc*F/u_c)^1,25 + (p_D*F/p_c)^1,25 <= 1",
+          "section": "Shell"
+        },
+        {
+          "check_id": "SHELL-TMIN",
+          "title": "Minimum laminate thickness",
+          "clause": "8.5",
+          "passed": true,
+          "required": 3.0,
+          "actual": 8.5078125,
+          "unit": "mm",
+          "margin": 1.8359375,
+          "details": "",
+          "section": "Shell"
+        },
+        {
+          "check_id": "SYM-SHELL",
+          "title": "Laminate symmetry about the mid-plane",
+          "clause": "8.4, 8.5",
+          "passed": true,
+          "required": 0.0,
+          "actual": 0.0,
+          "unit": "pairs",
+          "margin": Infinity,
+          "details": "",
+          "section": "Shell"
+        },
+        {
+          "check_id": "SEQ-SHELL",
+          "title": "Lay-up sequence: CSM binding layer between dissimilar reinforcements",
+          "clause": "7.3, 15.4 (lay-up practice)",
+          "passed": true,
+          "required": 0.0,
+          "actual": 0.0,
+          "unit": "violations",
+          "margin": Infinity,
+          "details": "",
+          "section": "Shell"
+        },
+        {
+          "check_id": "SHELL-TEST",
+          "title": "Strain during pressure test",
+          "clause": "8.2.5",
+          "passed": true,
+          "required": 0.3,
+          "actual": 0.052913513513513505,
+          "unit": "%",
+          "margin": 4.669629175605272,
+          "details": "test pressure 0.0587 N/mm^2 (gauge + head)",
+          "section": "Shell"
+        }
+      ]
+    },
+    {
+      "name": "Bottom",
+      "kind": "bottom",
+      "area_m2": 1.1309733552923256,
+      "laminate": {
+        "name": "Bottom",
+        "layers": [
+          {
+            "reinforcement": "CSM",
+            "orientation": "isotropic",
+            "mass_kg_m2": 0.45,
+            "count": 2,
+            "glass_content_pct": 30.0,
+            "thickness_mm": 2.1015625,
+            "utus": 200.0,
+            "unit_modulus": 14000.0,
+            "allowable_unit_load": 22.5,
+            "glass_mass_kg_m2": 0.9,
+            "resin_mass_kg_m2": 2.1
+          },
+          {
+            "reinforcement": "WR",
+            "orientation": "isotropic",
+            "mass_kg_m2": 0.6,
+            "count": 1,
+            "glass_content_pct": 50.0,
+            "thickness_mm": 0.7343750000000001,
+            "utus": 250.0,
+            "unit_modulus": 16000.0,
+            "allowable_unit_load": 17.142857142857142,
+            "glass_mass_kg_m2": 0.6,
+            "resin_mass_kg_m2": 0.6
+          },
+          {
+            "reinforcement": "CSM",
+            "orientation": "isotropic",
+            "mass_kg_m2": 0.45,
+            "count": 2,
+            "glass_content_pct": 30.0,
+            "thickness_mm": 2.1015625,
+            "utus": 200.0,
+            "unit_modulus": 14000.0,
+            "allowable_unit_load": 22.5,
+            "glass_mass_kg_m2": 0.9,
+            "resin_mass_kg_m2": 2.1
+          }
+        ],
+        "thickness_mm": 4.9375,
+        "glass_mass_kg_m2": 2.4,
+        "resin_mass_kg_m2": 4.8,
+        "utus": 510.0,
+        "unit_modulus": 34800.0,
+        "tensile_modulus_n_mm2": 7048.101265822785,
+        "flexural_modulus_n_mm2": 6018.823663036799,
+        "allowable_unit_load": 62.14285714285714,
+        "design_strain_pct": 0.17857142857142858,
+        "directions": {
+          "hoop": {
+            "utus": 510.0,
+            "unit_modulus": 34800.0,
+            "allowable_unit_load": 62.14285714285714,
+            "design_strain_pct": 0.17857142857142858,
+            "tensile_modulus_n_mm2": 7048.101265822785,
+            "flexural_modulus_n_mm2": 6018.823663036799
+          },
+          "axial": {
+            "utus": 510.0,
+            "unit_modulus": 34800.0,
+            "allowable_unit_load": 62.14285714285714,
+            "design_strain_pct": 0.17857142857142858,
+            "tensile_modulus_n_mm2": 7048.101265822785,
+            "flexural_modulus_n_mm2": 6018.823663036799
+          }
+        }
+      },
+      "applied_unit_load": 26.240399999999998,
+      "checks": [
+        {
+          "check_id": "BOTTOM-TMIN",
+          "title": "Minimum bottom laminate thickness",
+          "clause": "8.5",
+          "passed": true,
+          "required": 3.0,
+          "actual": 4.9375,
+          "unit": "mm",
+          "margin": 0.6458333333333333,
+          "details": "",
+          "section": "Bottom"
+        },
+        {
+          "check_id": "SYM-BOTTOM",
+          "title": "Laminate symmetry about the mid-plane",
+          "clause": "8.4, 8.5",
+          "passed": true,
+          "required": 0.0,
+          "actual": 0.0,
+          "unit": "pairs",
+          "margin": Infinity,
+          "details": "",
+          "section": "Bottom"
+        },
+        {
+          "check_id": "SEQ-BOTTOM",
+          "title": "Lay-up sequence: CSM binding layer between dissimilar reinforcements",
+          "clause": "7.3, 15.4 (lay-up practice)",
+          "passed": true,
+          "required": 0.0,
+          "actual": 0.0,
+          "unit": "violations",
+          "margin": Infinity,
+          "details": "",
+          "section": "Bottom"
+        },
+        {
+          "check_id": "BOTTOM-HOOP",
+          "title": "Circumferential unit load at bottom",
+          "clause": "10.6.1.2 / Eq 11",
+          "passed": true,
+          "required": 62.14285714285714,
+          "actual": 26.240399999999998,
+          "unit": "N/mm",
+          "margin": 1.3682130281115055,
+          "details": "",
+          "section": "Bottom"
+        }
+      ]
+    },
+    {
+      "name": "Knuckle",
+      "kind": "knuckle",
+      "area_m2": 0.14804406601634038,
+      "laminate": {
+        "name": "Knuckle",
+        "layers": [
+          {
+            "reinforcement": "CSM",
+            "orientation": "isotropic",
+            "mass_kg_m2": 0.45,
+            "count": 5,
+            "glass_content_pct": 30.0,
+            "thickness_mm": 5.253906249999999,
+            "utus": 200.0,
+            "unit_modulus": 14000.0,
+            "allowable_unit_load": 56.25,
+            "glass_mass_kg_m2": 2.25,
+            "resin_mass_kg_m2": 5.25
+          }
+        ],
+        "thickness_mm": 5.253906249999999,
+        "glass_mass_kg_m2": 2.25,
+        "resin_mass_kg_m2": 5.25,
+        "utus": 450.0,
+        "unit_modulus": 31500.0,
+        "tensile_modulus_n_mm2": 5995.53903345725,
+        "flexural_modulus_n_mm2": 5995.53903345725,
+        "allowable_unit_load": 56.25,
+        "design_strain_pct": 0.17857142857142858,
+        "directions": {
+          "hoop": {
+            "utus": 450.0,
+            "unit_modulus": 31500.0,
+            "allowable_unit_load": 56.25,
+            "design_strain_pct": 0.17857142857142858,
+            "tensile_modulus_n_mm2": 5995.53903345725,
+            "flexural_modulus_n_mm2": 5995.53903345725
+          },
+          "axial": {
+            "utus": 450.0,
+            "unit_modulus": 31500.0,
+            "allowable_unit_load": 56.25,
+            "design_strain_pct": 0.17857142857142858,
+            "tensile_modulus_n_mm2": 5995.53903345725,
+            "flexural_modulus_n_mm2": 5995.53903345725
+          }
+        }
+      },
+      "applied_unit_load": 37.97158499999999,
+      "checks": [
+        {
+          "check_id": "KNUCKLE-TMIN",
+          "title": "Minimum knuckle laminate thickness",
+          "clause": "8.5",
+          "passed": true,
+          "required": 3.0,
+          "actual": 5.253906249999999,
+          "unit": "mm",
+          "margin": 0.751302083333333,
+          "details": "",
+          "section": "Knuckle"
+        },
+        {
+          "check_id": "SYM-KNUCKLE",
+          "title": "Laminate symmetry about the mid-plane",
+          "clause": "8.4, 8.5",
+          "passed": true,
+          "required": 0.0,
+          "actual": 0.0,
+          "unit": "pairs",
+          "margin": Infinity,
+          "details": "",
+          "section": "Knuckle"
+        },
+        {
+          "check_id": "SEQ-KNUCKLE",
+          "title": "Lay-up sequence: CSM binding layer between dissimilar reinforcements",
+          "clause": "7.3, 15.4 (lay-up practice)",
+          "passed": true,
+          "required": 0.0,
+          "actual": 0.0,
+          "unit": "violations",
+          "margin": Infinity,
+          "details": "",
+          "section": "Knuckle"
+        },
+        {
+          "check_id": "KNUCKLE-AXL",
+          "title": "Axial unit load at shell/bottom knuckle",
+          "clause": "10.6.1.2-10.6.1.3 / Eq 43-52",
+          "passed": true,
+          "required": 56.25,
+          "actual": 37.97158499999999,
+          "unit": "N/mm",
+          "margin": 0.48137087245633836,
+          "details": "q_xk=37.786 N/mm plus global axial loads",
+          "section": "Knuckle"
+        }
+      ]
+    },
+    {
+      "name": "Top cover",
+      "kind": "top",
+      "area_m2": 1.1309733552923256,
+      "laminate": {
+        "name": "Top cover",
+        "layers": [
+          {
+            "reinforcement": "CSM",
+            "orientation": "isotropic",
+            "mass_kg_m2": 0.45,
+            "count": 27,
+            "glass_content_pct": 30.0,
+            "thickness_mm": 28.371093749999996,
+            "utus": 200.0,
+            "unit_modulus": 14000.0,
+            "allowable_unit_load": 303.75,
+            "glass_mass_kg_m2": 12.15,
+            "resin_mass_kg_m2": 28.35
+          }
+        ],
+        "thickness_mm": 28.371093749999996,
+        "glass_mass_kg_m2": 12.15,
+        "resin_mass_kg_m2": 28.35,
+        "utus": 2430.0,
+        "unit_modulus": 170100.0,
+        "tensile_modulus_n_mm2": 5995.539033457249,
+        "flexural_modulus_n_mm2": 5995.539033457249,
+        "allowable_unit_load": 303.75,
+        "design_strain_pct": 0.17857142857142858,
+        "directions": {
+          "hoop": {
+            "utus": 2430.0,
+            "unit_modulus": 170100.0,
+            "allowable_unit_load": 303.75,
+            "design_strain_pct": 0.17857142857142858,
+            "tensile_modulus_n_mm2": 5995.539033457249,
+            "flexural_modulus_n_mm2": 5995.539033457249
+          },
+          "axial": {
+            "utus": 2430.0,
+            "unit_modulus": 170100.0,
+            "allowable_unit_load": 303.75,
+            "design_strain_pct": 0.17857142857142858,
+            "tensile_modulus_n_mm2": 5995.539033457249,
+            "flexural_modulus_n_mm2": 5995.539033457249
+          }
+        }
+      },
+      "applied_unit_load": 1350.0,
+      "checks": [
+        {
+          "check_id": "TOP-MOMENT",
+          "title": "Required reinforcement for flat cover bending",
+          "clause": "10.9.6.1 / Eq 92, 96",
+          "passed": true,
+          "required": 11.779384676022977,
+          "actual": 12.15,
+          "unit": "kg/m2",
+          "margin": 0.031463046175189024,
+          "details": "M_D=1350.0 N*mm/mm, p_D=0.0300 N/mm^2",
+          "section": "Top cover"
+        },
+        {
+          "check_id": "TOP-DEFL",
+          "title": "Deflection-limited minimum cover thickness",
+          "clause": "10.9.6.3 / Eq 97",
+          "passed": true,
+          "required": 16.47862563457787,
+          "actual": 28.371093749999996,
+          "unit": "mm",
+          "margin": 0.721690532884466,
+          "details": "",
+          "section": "Top cover"
+        },
+        {
+          "check_id": "TOP-TMIN",
+          "title": "Minimum top cover laminate thickness",
+          "clause": "8.5",
+          "passed": true,
+          "required": 3.0,
+          "actual": 28.371093749999996,
+          "unit": "mm",
+          "margin": 8.457031249999998,
+          "details": "",
+          "section": "Top cover"
+        },
+        {
+          "check_id": "SYM-TOP-COVER",
+          "title": "Laminate symmetry about the mid-plane",
+          "clause": "8.4, 8.5",
+          "passed": true,
+          "required": 0.0,
+          "actual": 0.0,
+          "unit": "pairs",
+          "margin": Infinity,
+          "details": "",
+          "section": "Top cover"
+        },
+        {
+          "check_id": "SEQ-TOP-COVER",
+          "title": "Lay-up sequence: CSM binding layer between dissimilar reinforcements",
+          "clause": "7.3, 15.4 (lay-up practice)",
+          "passed": true,
+          "required": 0.0,
+          "actual": 0.0,
+          "unit": "violations",
+          "margin": Infinity,
+          "details": "",
+          "section": "Top cover"
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "check_id": "SHELL-HOOP",
+      "title": "Shell circumferential membrane strength",
+      "clause": "10.2.1 / Eq 11",
+      "passed": true,
+      "required": 118.92857142857143,
+      "actual": 26.240399999999998,
+      "unit": "N/mm",
+      "margin": 3.532269760696157,
+      "details": "q_phi = p_D * D / 2 with p_D = 0.0437 N/mm^2",
+      "section": "Shell"
+    },
+    {
+      "check_id": "SHELL-AXL",
+      "title": "Shell axial membrane strength (worst of tension/compression)",
+      "clause": "10.2.2 / Eq 12-14, 17",
+      "passed": true,
+      "required": 118.92857142857143,
+      "actual": 13.305608999999999,
+      "unit": "N/mm",
+      "margin": 7.938228338783398,
+      "details": "q_x,p=13.120; q_x,M=0.000; q_x,w=0.185 N/mm",
+      "section": "Shell"
+    },
+    {
+      "check_id": "SHELL-BUCK-AX",
+      "title": "Shell axial (compressive) buckling",
+      "clause": "10.3.2 / Eq 18",
+      "passed": true,
+      "required": 5.356098165227702,
+      "actual": 589.5221195198275,
+      "unit": "-",
+      "margin": 109.06559277555088,
+      "details": "u_c=197.731 N/mm, q_x,c=0.335 N/mm",
+      "section": "Shell"
+    },
+    {
+      "check_id": "SHELL-BUCK-RAD",
+      "title": "Shell circumferential buckling under external pressure",
+      "clause": "10.3.3 / Eq 21-22",
+      "passed": true,
+      "required": 5.356098165227702,
+      "actual": 108.15531462720175,
+      "unit": "-",
+      "margin": 19.19292986998564,
+      "details": "p_c=0.0541 N/mm^2, p_ext=0.0005 N/mm^2; short cylinder (L_S <= 6D), Eq 21",
+      "section": "Shell"
+    },
+    {
+      "check_id": "SHELL-BUCK-COMB",
+      "title": "Combined axial and radial buckling interaction",
+      "clause": "10.3.4 / Eq 23",
+      "passed": true,
+      "required": 1.0,
+      "actual": 0.026166522805436444,
+      "unit": "-",
+      "margin": 37.21677062082688,
+      "details": "(q_xc*F/u_c)^1,25 + (p_D*F/p_c)^1,25 <= 1",
+      "section": "Shell"
+    },
+    {
+      "check_id": "SHELL-TMIN",
+      "title": "Minimum laminate thickness",
+      "clause": "8.5",
+      "passed": true,
+      "required": 3.0,
+      "actual": 8.5078125,
+      "unit": "mm",
+      "margin": 1.8359375,
+      "details": "",
+      "section": "Shell"
+    },
+    {
+      "check_id": "SYM-SHELL",
+      "title": "Laminate symmetry about the mid-plane",
+      "clause": "8.4, 8.5",
+      "passed": true,
+      "required": 0.0,
+      "actual": 0.0,
+      "unit": "pairs",
+      "margin": Infinity,
+      "details": "",
+      "section": "Shell"
+    },
+    {
+      "check_id": "SEQ-SHELL",
+      "title": "Lay-up sequence: CSM binding layer between dissimilar reinforcements",
+      "clause": "7.3, 15.4 (lay-up practice)",
+      "passed": true,
+      "required": 0.0,
+      "actual": 0.0,
+      "unit": "violations",
+      "margin": Infinity,
+      "details": "",
+      "section": "Shell"
+    },
+    {
+      "check_id": "SHELL-TEST",
+      "title": "Strain during pressure test",
+      "clause": "8.2.5",
+      "passed": true,
+      "required": 0.3,
+      "actual": 0.052913513513513505,
+      "unit": "%",
+      "margin": 4.669629175605272,
+      "details": "test pressure 0.0587 N/mm^2 (gauge + head)",
+      "section": "Shell"
+    },
+    {
+      "check_id": "BOTTOM-TMIN",
+      "title": "Minimum bottom laminate thickness",
+      "clause": "8.5",
+      "passed": true,
+      "required": 3.0,
+      "actual": 4.9375,
+      "unit": "mm",
+      "margin": 0.6458333333333333,
+      "details": "",
+      "section": "Bottom"
+    },
+    {
+      "check_id": "SYM-BOTTOM",
+      "title": "Laminate symmetry about the mid-plane",
+      "clause": "8.4, 8.5",
+      "passed": true,
+      "required": 0.0,
+      "actual": 0.0,
+      "unit": "pairs",
+      "margin": Infinity,
+      "details": "",
+      "section": "Bottom"
+    },
+    {
+      "check_id": "SEQ-BOTTOM",
+      "title": "Lay-up sequence: CSM binding layer between dissimilar reinforcements",
+      "clause": "7.3, 15.4 (lay-up practice)",
+      "passed": true,
+      "required": 0.0,
+      "actual": 0.0,
+      "unit": "violations",
+      "margin": Infinity,
+      "details": "",
+      "section": "Bottom"
+    },
+    {
+      "check_id": "BOTTOM-HOOP",
+      "title": "Circumferential unit load at bottom",
+      "clause": "10.6.1.2 / Eq 11",
+      "passed": true,
+      "required": 62.14285714285714,
+      "actual": 26.240399999999998,
+      "unit": "N/mm",
+      "margin": 1.3682130281115055,
+      "details": "",
+      "section": "Bottom"
+    },
+    {
+      "check_id": "KNUCKLE-TMIN",
+      "title": "Minimum knuckle laminate thickness",
+      "clause": "8.5",
+      "passed": true,
+      "required": 3.0,
+      "actual": 5.253906249999999,
+      "unit": "mm",
+      "margin": 0.751302083333333,
+      "details": "",
+      "section": "Knuckle"
+    },
+    {
+      "check_id": "SYM-KNUCKLE",
+      "title": "Laminate symmetry about the mid-plane",
+      "clause": "8.4, 8.5",
+      "passed": true,
+      "required": 0.0,
+      "actual": 0.0,
+      "unit": "pairs",
+      "margin": Infinity,
+      "details": "",
+      "section": "Knuckle"
+    },
+    {
+      "check_id": "SEQ-KNUCKLE",
+      "title": "Lay-up sequence: CSM binding layer between dissimilar reinforcements",
+      "clause": "7.3, 15.4 (lay-up practice)",
+      "passed": true,
+      "required": 0.0,
+      "actual": 0.0,
+      "unit": "violations",
+      "margin": Infinity,
+      "details": "",
+      "section": "Knuckle"
+    },
+    {
+      "check_id": "KNUCKLE-AXL",
+      "title": "Axial unit load at shell/bottom knuckle",
+      "clause": "10.6.1.2-10.6.1.3 / Eq 43-52",
+      "passed": true,
+      "required": 56.25,
+      "actual": 37.97158499999999,
+      "unit": "N/mm",
+      "margin": 0.48137087245633836,
+      "details": "q_xk=37.786 N/mm plus global axial loads",
+      "section": "Knuckle"
+    },
+    {
+      "check_id": "TOP-MOMENT",
+      "title": "Required reinforcement for flat cover bending",
+      "clause": "10.9.6.1 / Eq 92, 96",
+      "passed": true,
+      "required": 11.779384676022977,
+      "actual": 12.15,
+      "unit": "kg/m2",
+      "margin": 0.031463046175189024,
+      "details": "M_D=1350.0 N*mm/mm, p_D=0.0300 N/mm^2",
+      "section": "Top cover"
+    },
+    {
+      "check_id": "TOP-DEFL",
+      "title": "Deflection-limited minimum cover thickness",
+      "clause": "10.9.6.3 / Eq 97",
+      "passed": true,
+      "required": 16.47862563457787,
+      "actual": 28.371093749999996,
+      "unit": "mm",
+      "margin": 0.721690532884466,
+      "details": "",
+      "section": "Top cover"
+    },
+    {
+      "check_id": "TOP-TMIN",
+      "title": "Minimum top cover laminate thickness",
+      "clause": "8.5",
+      "passed": true,
+      "required": 3.0,
+      "actual": 28.371093749999996,
+      "unit": "mm",
+      "margin": 8.457031249999998,
+      "details": "",
+      "section": "Top cover"
+    },
+    {
+      "check_id": "SYM-TOP-COVER",
+      "title": "Laminate symmetry about the mid-plane",
+      "clause": "8.4, 8.5",
+      "passed": true,
+      "required": 0.0,
+      "actual": 0.0,
+      "unit": "pairs",
+      "margin": Infinity,
+      "details": "",
+      "section": "Top cover"
+    },
+    {
+      "check_id": "SEQ-TOP-COVER",
+      "title": "Lay-up sequence: CSM binding layer between dissimilar reinforcements",
+      "clause": "7.3, 15.4 (lay-up practice)",
+      "passed": true,
+      "required": 0.0,
+      "actual": 0.0,
+      "unit": "violations",
+      "margin": Infinity,
+      "details": "",
+      "section": "Top cover"
+    },
+    {
+      "check_id": "GLOBAL-HDT",
+      "title": "Resin HDT vs design temperature",
+      "clause": "7.2",
+      "passed": true,
+      "required": 60.0,
+      "actual": 70.0,
+      "unit": "C",
+      "margin": 0.16666666666666674,
+      "details": "",
+      "section": "Global"
+    },
+    {
+      "check_id": "GLOBAL-K",
+      "title": "Overall design factor K not below Table 6 minimum",
+      "clause": "7.8.4.2 / Table 6",
+      "passed": true,
+      "required": 8.0,
+      "actual": 8.0,
+      "unit": "-",
+      "margin": 0.0,
+      "details": "A1=1.3, A2=1.15, A3=1.267, A5(tension)=2",
+      "section": "Global"
+    },
+    {
+      "check_id": "GLOBAL-F",
+      "title": "Buckling design factor F not below Table 6 minimum",
+      "clause": "7.8.4.2 / Table 6",
+      "passed": true,
+      "required": 4.0,
+      "actual": 5.356098165227702,
+      "unit": "-",
+      "margin": 0.3390245413069255,
+      "details": "",
+      "section": "Global"
+    }
+  ],
+  "overall_pass": true,
+  "assumptions": [
+    "Vertical cylindrical tank with continuously supported flat bottom.",
+    "Shell courses are represented by a single uniform shell laminate designed at the most severe (bottom) pressure.",
+    "Contents are carried by the tank base and are therefore excluded from the shell axial compressive load; they are included in the bottom/knuckle pressure loading.",
+    "Access, snow and wind loads are treated as short-term loads.",
+    "The buckling factor F is taken as 2*A1*A2*A3*A4*sqrt(A5) per Eq 5.",
+    "Test pressure not supplied: 1,5 x maximum allowable pressure plus hydrostatic head was used for the test strain check (8.2.5). Confirm against Annex C before testing."
+  ],
+  "pricing": {
+    "currency": "INR",
+    "section_costs": [
+      {
+        "section": "Shell",
+        "lines": [
+          {
+            "category": "Glass reinforcement",
+            "item": "Glass reinforcement",
+            "quantity": 26.719245518781193,
+            "unit": "kg",
+            "unit_price": 180.0,
+            "amount": 4809.464193380615
+          },
+          {
+            "category": "Resin",
+            "item": "Resin",
+            "quantity": 48.094641933806145,
+            "unit": "kg",
+            "unit_price": 250.0,
+            "amount": 12023.660483451536
+          },
+          {
+            "category": "Catalyst",
+            "item": "Catalyst",
+            "quantity": 0.7214196290070922,
+            "unit": "kg",
+            "unit_price": 300.0,
+            "amount": 216.42588870212768
+          },
+          {
+            "category": "Filler",
+            "item": "Filler",
+            "quantity": 2.4047320966903074,
+            "unit": "kg",
+            "unit_price": 50.0,
+            "amount": 120.23660483451538
+          },
+          {
+            "category": "Gel coat",
+            "item": "Gel coat",
+            "quantity": 3.3929200658769765,
+            "unit": "kg",
+            "unit_price": 400.0,
+            "amount": 1357.1680263507906
+          },
+          {
+            "category": "Consumables",
+            "item": "Consumables",
+            "quantity": 1.0,
+            "unit": "lot",
+            "unit_price": 555.8086559015875,
+            "amount": 555.8086559015875
+          },
+          {
+            "category": "Labour",
+            "item": "Hand moulding",
+            "quantity": 50.89380098815465,
+            "unit": "m2",
+            "unit_price": 150.0,
+            "amount": 7634.070148223198
+          }
+        ],
+        "subtotal": 26716.83400084437
+      },
+      {
+        "section": "Bottom",
+        "lines": [
+          {
+            "category": "Glass reinforcement",
+            "item": "Glass reinforcement",
+            "quantity": 2.8500528553366604,
+            "unit": "kg",
+            "unit_price": 180.0,
+            "amount": 513.0095139605988
+          },
+          {
+            "category": "Resin",
+            "item": "Resin",
+            "quantity": 5.700105710673321,
+            "unit": "kg",
+            "unit_price": 250.0,
+            "amount": 1425.0264276683301
+          },
+          {
+            "category": "Catalyst",
+            "item": "Catalyst",
+            "quantity": 0.08550158566009981,
+            "unit": "kg",
+            "unit_price": 300.0,
+            "amount": 25.650475698029943
+          },
+          {
+            "category": "Filler",
+            "item": "Filler",
+            "quantity": 0.28500528553366605,
+            "unit": "kg",
+            "unit_price": 50.0,
+            "amount": 14.250264276683303
+          },
+          {
+            "category": "Gel coat",
+            "item": "Gel coat",
+            "quantity": 0.6785840131753953,
+            "unit": "kg",
+            "unit_price": 400.0,
+            "amount": 271.4336052701581
+          },
+          {
+            "category": "Consumables",
+            "item": "Consumables",
+            "quantity": 1.0,
+            "unit": "lot",
+            "unit_price": 67.48110860621402,
+            "amount": 67.48110860621402
+          },
+          {
+            "category": "Labour",
+            "item": "Hand moulding",
+            "quantity": 5.654866776461628,
+            "unit": "m2",
+            "unit_price": 150.0,
+            "amount": 848.2300164692441
+          }
+        ],
+        "subtotal": 3165.0814119492584
+      },
+      {
+        "section": "Knuckle",
+        "lines": [
+          {
+            "category": "Glass reinforcement",
+            "item": "Glass reinforcement",
+            "quantity": 0.3497541059636042,
+            "unit": "kg",
+            "unit_price": 180.0,
+            "amount": 62.955739073448754
+          },
+          {
+            "category": "Resin",
+            "item": "Resin",
+            "quantity": 0.8160929139150763,
+            "unit": "kg",
+            "unit_price": 250.0,
+            "amount": 204.02322847876908
+          },
+          {
+            "category": "Catalyst",
+            "item": "Catalyst",
+            "quantity": 0.012241393708726145,
+            "unit": "kg",
+            "unit_price": 300.0,
+            "amount": 3.6724181126178435
+          },
+          {
+            "category": "Filler",
+            "item": "Filler",
+            "quantity": 0.040804645695753816,
+            "unit": "kg",
+            "unit_price": 50.0,
+            "amount": 2.040232284787691
+          },
+          {
+            "category": "Gel coat",
+            "item": "Gel coat",
+            "quantity": 0.08882643960980423,
+            "unit": "kg",
+            "unit_price": 400.0,
+            "amount": 35.53057584392169
+          },
+          {
+            "category": "Consumables",
+            "item": "Consumables",
+            "quantity": 1.0,
+            "unit": "lot",
+            "unit_price": 9.24666581380635,
+            "amount": 9.24666581380635
+          },
+          {
+            "category": "Labour",
+            "item": "Hand moulding",
+            "quantity": 0.7402203300817018,
+            "unit": "m2",
+            "unit_price": 150.0,
+            "amount": 111.03304951225527
+          }
+        ],
+        "subtotal": 428.5019091196067
+      },
+      {
+        "section": "Top cover",
+        "lines": [
+          {
+            "category": "Glass reinforcement",
+            "item": "Glass reinforcement",
+            "quantity": 14.428392580141844,
+            "unit": "kg",
+            "unit_price": 180.0,
+            "amount": 2597.110664425532
+          },
+          {
+            "category": "Resin",
+            "item": "Resin",
+            "quantity": 33.666249353664305,
+            "unit": "kg",
+            "unit_price": 250.0,
+            "amount": 8416.562338416077
+          },
+          {
+            "category": "Catalyst",
+            "item": "Catalyst",
+            "quantity": 0.5049937403049646,
+            "unit": "kg",
+            "unit_price": 300.0,
+            "amount": 151.49812209148936
+          },
+          {
+            "category": "Filler",
+            "item": "Filler",
+            "quantity": 1.6833124676832154,
+            "unit": "kg",
+            "unit_price": 50.0,
+            "amount": 84.16562338416077
+          },
+          {
+            "category": "Top coat",
+            "item": "Top coat",
+            "quantity": 0.33929200658769765,
+            "unit": "kg",
+            "unit_price": 400.0,
+            "amount": 135.71680263507906
+          },
+          {
+            "category": "Consumables",
+            "item": "Consumables",
+            "quantity": 1.0,
+            "unit": "lot",
+            "unit_price": 341.5516065285701,
+            "amount": 341.5516065285701
+          },
+          {
+            "category": "Labour",
+            "item": "Hand moulding",
+            "quantity": 30.53628059289279,
+            "unit": "m2",
+            "unit_price": 150.0,
+            "amount": 4580.442088933919
+          }
+        ],
+        "subtotal": 16307.047246414828
+      }
+    ],
+    "accessory_lines": [
+      {
+        "category": "Accessory",
+        "item": "Ladder with safety cage",
+        "quantity": 1.0,
+        "unit": "ea",
+        "unit_price": 25000.0,
+        "amount": 25000.0
+      },
+      {
+        "category": "Accessory",
+        "item": "Manhole cover DN 500",
+        "quantity": 1.0,
+        "unit": "ea",
+        "unit_price": 8000.0,
+        "amount": 8000.0
+      }
+    ],
+    "material_total": 32469.60122833927,
+    "labour_total": 13173.775303138616,
+    "consumables": 974.088036850178,
+    "overhead": 4661.746456832806,
+    "margin": 10255.842205032173,
+    "packing": 615.3505323019305,
+    "freight": 0.0,
+    "accessories_total": 33000.0,
+    "subtotal_before_tax": 95150.40376249497,
+    "tax": 17127.072677249093,
+    "grand_total": 112277.47643974406
+  }
+}

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GRP Tank Designer</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>GRP Tank Designer</h1>
+      <p class="sub">Design, validate and price vertical GRP tanks · EN 13121-3:2008+A1:2010</p>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-load-default" class="btn ghost" type="button">Load example</button>
+      <button id="btn-suggest" class="btn ghost" type="button" title="Thicken failing sections symmetrically until all checks pass">Suggest layers</button>
+      <button id="btn-run" class="btn primary" type="button">Run design</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel form-panel">
+      <div id="error-box" class="error hidden"></div>
+
+      <fieldset>
+        <legend>Project</legend>
+        <div class="grid">
+          <label>Project name <input id="project-name" type="text"></label>
+          <label>Customer <input id="project-customer" type="text"></label>
+          <label>Vendor <input id="project-vendor" type="text"></label>
+          <label>Location <input id="project-location" type="text"></label>
+          <label>Document no. <input id="project-doc" type="text"></label>
+          <label>Revision <input id="project-rev" type="text"></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Geometry</legend>
+        <div class="grid">
+          <label>Diameter D (mm) <input id="diameter" type="number" step="any"></label>
+          <label>Shell height H (mm) <input id="height" type="number" step="any"></label>
+          <label>Liquid level (mm) <input id="liquid-level" type="number" step="any"></label>
+          <label>Knuckle radius r (mm) <input id="knuckle" type="number" step="any"></label>
+          <label>Top
+            <select id="top-type">
+              <option value="open">Open top</option>
+              <option value="flat_cover">Flat cover</option>
+            </select>
+          </label>
+          <label>Cover edge
+            <select id="top-edge">
+              <option value="type1">Type 1 (built-in)</option>
+              <option value="type2">Type 2 (simply supported)</option>
+            </select>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Design conditions</legend>
+        <div class="grid">
+          <label>Design pressure PS (bar) <input id="pressure" type="number" step="any"></label>
+          <label>Vacuum (bar) <input id="vacuum" type="number" step="any"></label>
+          <label>Liquid SG density (kg/m³) <input id="density" type="number" step="any"></label>
+          <label>Design temperature (°C) <input id="temperature" type="number" step="any"></label>
+          <label>A2 chemical factor <input id="a2" type="number" step="any"></label>
+          <label>Design method
+            <select id="method">
+              <option value="basic">Basic (Table 3 + 5 samples)</option>
+              <option value="advanced">Advanced (15 samples)</option>
+            </select>
+          </label>
+          <label>A1 basis
+            <select id="a1">
+              <option value="historical_test_data_18m">Historical data ≤ 18 months</option>
+              <option value="historical_test_data_12m">Historical data ≤ 12 months</option>
+              <option value="sample_laminates_basic">Sample laminates (basic)</option>
+              <option value="vessel_cutouts_basic">Vessel cut-outs (basic)</option>
+              <option value="sample_laminates_advanced">Sample laminates (advanced)</option>
+              <option value="vessel_cutouts_advanced">Vessel cut-outs (advanced)</option>
+              <option value="historic_with_verification">Historic + verification</option>
+            </select>
+          </label>
+          <label>A5 source
+            <select id="a5-source">
+              <option value="table">Table 5</option>
+              <option value="test">Long-term test (D.16)</option>
+            </select>
+          </label>
+          <label>Design life (years) <input id="life" type="number" step="any"></label>
+          <label>Thermoplastic liner
+            <select id="liner">
+              <option value="">None</option>
+              <option value="PVC-U">PVC-U</option>
+            </select>
+          </label>
+          <label>Wind pressure (kN/m²) <input id="wind" type="number" step="any"></label>
+          <label>Snow load (kN/m²) <input id="snow" type="number" step="any"></label>
+          <label class="inline"><input id="walkable" type="checkbox"> Walkable top</label>
+          <label>Test pressure (bar, optional) <input id="test-pressure" type="number" step="any"></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Resin systems</legend>
+        <p class="hint">
+          Each layer picks its resin system by name. HDT, elongation and price are
+          evaluated per resin; the design uses the lowest HDT and the strictest
+          strain limit.
+        </p>
+        <div id="resin-editors"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Section laminates</legend>
+        <p class="hint">
+          Layers are stacked from the inner surface outwards. Order matters: it changes
+          the flexural modulus used by the buckling checks, and the stack should be
+          symmetrical about the mid-plane (EN 13121-3, 8.5). CSM is the binding layer
+          and is required between dissimilar reinforcement types (WR/WR or WR/FW stacks
+          are rejected); FW layers may be stacked directly. The thickness of every
+          layer and of the section is shown as you edit.
+        </p>
+        <div id="section-editors"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Raw material prices &amp; commercial rates</legend>
+        <div class="grid">
+          <label>Currency <input id="currency" type="text"></label>
+          <label>Glass price / kg <input id="price-glass" type="number" step="any"></label>
+          <label>Gel coat price / kg <input id="price-gelcoat" type="number" step="any"></label>
+          <label>Catalyst price / kg <input id="price-catalyst" type="number" step="any"></label>
+          <label>Filler price / kg <input id="price-filler" type="number" step="any"></label>
+          <label>Hand moulding rate / m² <input id="moulding-rate" type="number" step="any"></label>
+          <label>Overhead % <input id="overhead" type="number" step="any"></label>
+          <label>Margin % <input id="margin" type="number" step="any"></label>
+          <label>Packing % <input id="packing" type="number" step="any"></label>
+          <label>Freight (flat) <input id="freight" type="number" step="any"></label>
+          <label>Tax % <input id="tax" type="number" step="any"></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Accessories <span class="hint">JSON list</span></legend>
+        <textarea id="accessories" rows="4"></textarea>
+        <p class="hint">Each item: {"name": "Ladder", "quantity": 1, "unit_price": 25000}.</p>
+      </fieldset>
+    </section>
+
+    <section class="panel result-panel">
+      <div id="results" class="results-empty">
+        <p>Run a design to see validation checks, pricing and downloads.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

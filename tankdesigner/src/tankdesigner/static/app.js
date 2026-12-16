@@ -1,0 +1,724 @@
+/* GRP Tank Designer front end – plain ES2017, no framework. */
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+let lastRun = null;
+
+const SECTION_DEFS = [
+  { key: "shell", label: "Shell" },
+  { key: "bottom", label: "Bottom" },
+  { key: "top", label: "Top cover" },
+  { key: "knuckle", label: "Knuckle" },
+];
+
+const REINFORCEMENT_DEFAULTS = {
+  CSM: { mass_g: 450, glass: 30 },
+  WR: { mass_g: 600, glass: 50 },
+  FW: { mass_g: 600, glass: 65 },
+};
+
+const GLASS_DENSITY_KG_M3 = 2560;
+
+const PRICING_FIELDS = {
+  glass_price_per_kg: "price-glass",
+  gelcoat_price_per_kg: "price-gelcoat",
+  catalyst_price_per_kg: "price-catalyst",
+  filler_price_per_kg: "price-filler",
+  hand_moulding_rate_per_m2: "moulding-rate",
+  overhead_pct: "overhead",
+  margin_pct: "margin",
+  packing_pct: "packing",
+  freight_flat: "freight",
+  tax_pct: "tax",
+};
+
+/* Layer rows live here while editing: {reinforcement, mass_g, count, glass, warp, angle, resin} */
+let layerState = { shell: [], bottom: [], top: [], knuckle: [] };
+/* Resin systems: {name, kind, density, hdt, elong, price} */
+let resinState = [];
+
+/* ---------------------------------------------------------------- helpers */
+
+function num(id, fallback = 0) {
+  const value = parseFloat($(id).value);
+  return Number.isFinite(value) ? value : fallback;
+}
+
+function text(id) {
+  return $(id).value;
+}
+
+function parseJsonField(id) {
+  const raw = $(id).value.trim();
+  if (!raw) return [];
+  try {
+    return JSON.parse(raw);
+  } catch (error) {
+    throw new Error(`Invalid JSON in "${id}": ${error.message}`);
+  }
+}
+
+function esc(value) {
+  return String(value).replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
+  );
+}
+
+function rowFromLayer(layer) {
+  return {
+    reinforcement: String(layer.reinforcement || "CSM").toUpperCase(),
+    mass_g: (layer.mass_kg_m2 ?? 0.45) * 1000,
+    count: layer.count ?? 1,
+    glass: layer.glass_content_pct ?? 30,
+    warp: layer.warp_fraction ?? 0.5,
+    angle: layer.winding_angle_deg ?? 90,
+    resin: layer.resin ?? "",
+  };
+}
+
+function layerFromRow(row) {
+  return {
+    reinforcement: row.reinforcement,
+    mass_kg_m2: row.mass_g / 1000,
+    count: Math.max(1, Math.round(row.count)),
+    glass_content_pct: row.glass,
+    orientation:
+      row.reinforcement === "CSM" ? "isotropic" : row.reinforcement === "WR" ? "hoop" : "wound",
+    winding_angle_deg: row.angle,
+    warp_fraction: row.warp,
+    resin: row.resin,
+  };
+}
+
+function rowFromResin(resin) {
+  return {
+    name: resin.name ?? "Resin",
+    kind: resin.kind ?? "polyester",
+    density: resin.density_kg_m3 ?? 1200,
+    hdt: resin.hdt_c ?? 70,
+    elong: resin.elongation_at_break_pct ?? 2.5,
+    price: resin.price_per_kg ?? 250,
+  };
+}
+
+function resinFromRow(row) {
+  return {
+    name: row.name,
+    kind: row.kind,
+    density_kg_m3: row.density,
+    hdt_c: row.hdt,
+    elongation_at_break_pct: row.elong,
+    price_per_kg: row.price,
+  };
+}
+
+function resinByName(name) {
+  return (
+    resinState.find((r) => r.name === name) ||
+    resinState[0] || { name: "Resin", density: 1200 }
+  );
+}
+
+function reconcileLayerResins() {
+  const names = new Set(resinState.map((r) => r.name));
+  const fallback = resinState[0]?.name ?? "";
+  for (const rows of Object.values(layerState)) {
+    for (const row of rows) {
+      if (!names.has(row.resin)) row.resin = fallback;
+    }
+  }
+}
+
+function signature(row) {
+  return JSON.stringify([row.reinforcement, row.mass_g, row.glass, row.warp, row.angle]);
+}
+
+function expandRows(rows) {
+  const flat = [];
+  for (const row of rows) for (let i = 0; i < row.count; i += 1) flat.push({ ...row, count: 1 });
+  return flat;
+}
+
+function compressRows(flat) {
+  const out = [];
+  for (const row of flat) {
+    const last = out[out.length - 1];
+    if (last && signature(last) === signature(row)) last.count += 1;
+    else out.push({ ...row, count: 1 });
+  }
+  return out;
+}
+
+function symmetryInfo(rows) {
+  const flat = expandRows(rows);
+  let mismatches = 0;
+  for (let i = 0; i < Math.floor(flat.length / 2); i += 1) {
+    if (signature(flat[i]) !== signature(flat[flat.length - 1 - i])) mismatches += 1;
+  }
+  return { symmetric: mismatches === 0, mismatches, total: flat.length };
+}
+
+function makeSymmetric(rows) {
+  const flat = expandRows(rows);
+  if (!flat.length) return rows;
+  const half = flat.slice(0, Math.ceil(flat.length / 2));
+  const mirrored = half.concat(half.slice(0, flat.length - half.length).reverse());
+  return compressRows(mirrored);
+}
+
+/* Lay-up rule: CSM binds dissimilar reinforcement types; FW may follow FW. */
+function sequenceInfo(rows) {
+  const flat = expandRows(rows).map((row) => row.reinforcement);
+  const violations = [];
+  for (let i = 0; i < flat.length - 1; i += 1) {
+    const a = flat[i];
+    const b = flat[i + 1];
+    if (a !== "CSM" && b !== "CSM" && !(a === "FW" && b === "FW")) {
+      violations.push(`${a}/${b}`);
+    }
+  }
+  return { valid: violations.length === 0, violations };
+}
+
+function resinDensityFor(row) {
+  return resinByName(row.resin).density || 1200;
+}
+
+function laminaThicknessMm(row, density = null) {
+  const rho = density ?? resinDensityFor(row);
+  const perKg =
+    1000 * (1 / GLASS_DENSITY_KG_M3 + (100 - row.glass) / (row.glass * rho));
+  return perKg * (row.mass_g / 1000) * row.count;
+}
+
+function sectionThicknessMm(rows) {
+  return rows.reduce((sum, row) => sum + laminaThicknessMm(row), 0);
+}
+
+/* ------------------------------------------------------------- collection */
+
+function collectSpec() {
+  const sections = {};
+  for (const def of SECTION_DEFS) {
+    const layers = layerState[def.key].map(layerFromRow);
+    if (layers.length) sections[def.key] = layers;
+  }
+
+  const spec = {
+    project: {
+      name: text("project-name"),
+      customer: text("project-customer"),
+      vendor: text("project-vendor"),
+      location: text("project-location"),
+      document_no: text("project-doc"),
+      revision: text("project-rev"),
+      date: new Date().toISOString().slice(0, 10),
+    },
+    diameter_mm: num("diameter"),
+    shell_height_mm: num("height"),
+    liquid_level_mm: num("liquid-level") || null,
+    knuckle_radius_mm: num("knuckle"),
+    top_type: text("top-type"),
+    top_edge_type: text("top-edge"),
+    design_pressure_bar: num("pressure"),
+    vacuum_pressure_bar: num("vacuum"),
+    liquid_density_kg_m3: num("density"),
+    design_temperature_c: num("temperature"),
+    chemical_factor_a2: num("a2", 1.15),
+    design_method: text("method"),
+    a1_basis: text("a1"),
+    a5_source: text("a5-source"),
+    design_life_years: num("life", 10),
+    thermoplastic_liner: text("liner") || null,
+    wind_pressure_kn_m2: num("wind"),
+    snow_load_kn_m2: num("snow"),
+    top_walkable: $("walkable").checked,
+    test_pressure_bar: $("test-pressure").value === "" ? null : num("test-pressure"),
+    resins: resinState.map(resinFromRow),
+    sections,
+    accessories: parseJsonField("accessories"),
+    pricing: { currency: text("currency") },
+  };
+  for (const [key, id] of Object.entries(PRICING_FIELDS)) {
+    spec.pricing[key] = num(id);
+  }
+  return spec;
+}
+
+/* ------------------------------------------------------------------ form */
+
+function fillForm(spec) {
+  $("project-name").value = spec.project?.name ?? "";
+  $("project-customer").value = spec.project?.customer ?? "";
+  $("project-vendor").value = spec.project?.vendor ?? "";
+  $("project-location").value = spec.project?.location ?? "";
+  $("project-doc").value = spec.project?.document_no ?? "";
+  $("project-rev").value = spec.project?.revision ?? "0";
+
+  $("diameter").value = spec.diameter_mm;
+  $("height").value = spec.shell_height_mm;
+  $("liquid-level").value = spec.liquid_level_mm ?? spec.shell_height_mm;
+  $("knuckle").value = spec.knuckle_radius_mm;
+  $("top-type").value = spec.top_type;
+  $("top-edge").value = spec.top_edge_type ?? "type1";
+
+  $("pressure").value = spec.design_pressure_bar;
+  $("vacuum").value = spec.vacuum_pressure_bar;
+  $("density").value = spec.liquid_density_kg_m3;
+  $("temperature").value = spec.design_temperature_c;
+  $("a2").value = spec.chemical_factor_a2;
+  $("method").value = spec.design_method;
+  $("a1").value = spec.a1_basis;
+  $("a5-source").value = spec.a5_source ?? "table";
+  $("life").value = spec.design_life_years;
+  $("liner").value = spec.thermoplastic_liner ?? "";
+  $("wind").value = spec.wind_pressure_kn_m2 ?? 0;
+  $("snow").value = spec.snow_load_kn_m2 ?? 0;
+  $("walkable").checked = !!spec.top_walkable;
+  $("test-pressure").value = spec.test_pressure_bar ?? "";
+
+  resinState = (spec.resins ?? (spec.resin ? [spec.resin] : [])).map(rowFromResin);
+  if (!resinState.length) {
+    resinState = [{ name: "Resin 1", kind: "polyester", density: 1200, hdt: 70, elong: 2.5, price: 250 }];
+  }
+  renderResinEditors();
+
+  for (const def of SECTION_DEFS) {
+    layerState[def.key] = (spec.sections[def.key] ?? []).map(rowFromLayer);
+  }
+  reconcileLayerResins();
+  renderSectionEditors();
+
+  $("accessories").value = JSON.stringify(spec.accessories ?? [], null, 2);
+  $("currency").value = spec.pricing.currency;
+  for (const [key, id] of Object.entries(PRICING_FIELDS)) {
+    $(id).value = spec.pricing[key];
+  }
+}
+
+/* --------------------------------------------------------- layer editor */
+
+const MASS_OPTIONS = [300, 450, 600, 900, 1200];
+
+function layerRowHtml(section, row, index) {
+  let extra;
+  if (row.reinforcement === "WR") {
+    extra = `<label class="mini">warp fraction
+      <input type="number" step="0.05" min="0" max="1" data-section="${section}"
+             data-index="${index}" data-field="warp" value="${row.warp}"></label>`;
+  } else if (row.reinforcement === "FW") {
+    extra = `<label class="mini">winding angle °
+      <input type="number" step="5" min="0" max="90" data-section="${section}"
+             data-index="${index}" data-field="angle" value="${row.angle}"></label>`;
+  } else {
+    extra = `<span class="hint">isotropic</span>`;
+  }
+  const options = ["CSM", "WR", "FW"]
+    .map((r) => `<option${r === row.reinforcement ? " selected" : ""}>${r}</option>`)
+    .join("");
+  const resinOptions = resinState
+    .map((r) => `<option${r.name === row.resin ? " selected" : ""}>${esc(r.name)}</option>`)
+    .join("");
+  const attrs = `data-section="${section}" data-index="${index}"`;
+  return `<tr>
+    <td class="seq">${index + 1}</td>
+    <td><select ${attrs} data-field="reinforcement">${options}</select></td>
+    <td><select ${attrs} data-field="resin">${resinOptions}</select></td>
+    <td><input type="number" list="mass-options" min="0" step="50" ${attrs}
+               data-field="mass_g" value="${row.mass_g}"></td>
+    <td><input type="number" min="1" step="1" ${attrs} data-field="count" value="${row.count}"></td>
+    <td><input type="number" min="1" max="99" step="1" ${attrs} data-field="glass" value="${row.glass}"></td>
+    <td>${extra}</td>
+    <td class="num" data-thickness="${section}:${index}">${laminaThicknessMm(row).toFixed(2)}</td>
+    <td class="row-actions">
+      <button type="button" title="move up" data-action="up" ${attrs}>↑</button>
+      <button type="button" title="move down" data-action="down" ${attrs}>↓</button>
+      <button type="button" title="remove" data-action="remove" ${attrs}>✕</button>
+    </td>
+  </tr>`;
+}
+
+function symmetryBadgeHtml(rows) {
+  if (!rows.length) return `<span class="sym" data-badge="symmetry">empty</span>`;
+  const info = symmetryInfo(rows);
+  if (info.symmetric) return `<span class="sym ok" data-badge="symmetry">symmetric</span>`;
+  return `<span class="sym warn" data-badge="symmetry">not symmetric (${info.mismatches} pair${info.mismatches > 1 ? "s" : ""})</span>`;
+}
+
+function sequenceBadgeHtml(rows) {
+  if (!rows.length) return "";
+  const info = sequenceInfo(rows);
+  if (info.valid) return `<span class="sym ok" data-badge="sequence">layup ok</span>`;
+  const kinds = [...new Set(info.violations)].join(", ");
+  return `<span class="sym warn" data-badge="sequence">CSM required: ${kinds}</span>`;
+}
+
+function renderSectionEditors() {
+  const blocks = SECTION_DEFS.map((def) => {
+    const rows = layerState[def.key];
+    const table = rows.length
+      ? `<table class="layer-table">
+          <thead><tr><th>#</th><th>Reinforcement</th><th>Resin</th><th>Mass g/m²</th><th>Layers</th>
+          <th>Glass %</th><th>Extra</th><th class="num">t mm</th><th></th></tr></thead>
+          <tbody>${rows.map((row, i) => layerRowHtml(def.key, row, i)).join("")}</tbody>
+        </table>`
+      : `<p class="hint">No layers in this section.</p>`;
+    return `<div class="laminate-block" data-block="${def.key}">
+      <div class="laminate-head">
+        <h4>${def.label}</h4>
+        ${symmetryBadgeHtml(rows)}
+        ${sequenceBadgeHtml(rows)}
+        <span class="thick" data-total-thickness="${def.key}">t = ${sectionThicknessMm(rows).toFixed(2)} mm</span>
+        <span class="spacer"></span>
+        <button class="btn small" type="button" data-action="mirror" data-section="${def.key}">Make symmetric</button>
+        <button class="btn small" type="button" data-action="add" data-section="${def.key}">+ Add layer</button>
+      </div>
+      ${table}
+    </div>`;
+  }).join("");
+  $("section-editors").innerHTML =
+    `<datalist id="mass-options">${MASS_OPTIONS.map((v) => `<option value="${v}">`).join("")}</datalist>` +
+    blocks;
+}
+
+function refreshBadges(section) {
+  const rows = layerState[section];
+  const block = document.querySelector(`.laminate-block[data-block="${section}"]`);
+  if (!block) return;
+  const sym = block.querySelector('[data-badge="symmetry"]');
+  if (sym) {
+    const info = symmetryInfo(rows);
+    sym.className = `sym ${info.symmetric ? "ok" : "warn"}`;
+    sym.textContent = rows.length
+      ? info.symmetric
+        ? "symmetric"
+        : `not symmetric (${info.mismatches} pair${info.mismatches > 1 ? "s" : ""})`
+      : "empty";
+  }
+  const seq = block.querySelector('[data-badge="sequence"]');
+  if (seq) {
+    const info = sequenceInfo(rows);
+    seq.className = `sym ${info.valid ? "ok" : "warn"}`;
+    seq.textContent = info.valid
+      ? "layup ok"
+      : `CSM required: ${[...new Set(info.violations)].join(", ")}`;
+  }
+}
+
+function refreshThickness(section) {
+  const rows = layerState[section];
+  const block = document.querySelector(`.laminate-block[data-block="${section}"]`);
+  if (!block) return;
+  rows.forEach((row, index) => {
+    const cell = block.querySelector(`[data-thickness="${section}:${index}"]`);
+    if (cell) cell.textContent = laminaThicknessMm(row).toFixed(2);
+  });
+  const total = block.querySelector(`[data-total-thickness="${section}"]`);
+  if (total) total.textContent = `t = ${sectionThicknessMm(rows).toFixed(2)} mm`;
+}
+
+function bindSectionEditors() {
+  const container = $("section-editors");
+
+  const updateFromInput = (input) => {
+    const section = input.dataset.section;
+    const index = Number(input.dataset.index);
+    const field = input.dataset.field;
+    const row = layerState[section]?.[index];
+    if (!row || !field) return;
+    if (field === "reinforcement") {
+      row.reinforcement = input.value;
+      const defaults = REINFORCEMENT_DEFAULTS[input.value];
+      row.mass_g = defaults.mass_g;
+      row.glass = defaults.glass;
+      renderSectionEditors();
+      return;
+    }
+    row[field] = input.type === "number" ? parseFloat(input.value) || 0 : input.value;
+    refreshBadges(section);
+    refreshThickness(section);
+  };
+
+  container.addEventListener("input", (event) => {
+    if (event.target.matches("input, select")) updateFromInput(event.target);
+  });
+  container.addEventListener("change", (event) => {
+    if (event.target.matches("select")) updateFromInput(event.target);
+  });
+
+  container.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+    const action = button.dataset.action;
+    const section = button.dataset.section;
+    const rows = layerState[section];
+    const index = Number(button.dataset.index);
+
+    if (action === "add") {
+      rows.push({ reinforcement: "CSM", mass_g: 450, count: 1, glass: 30, warp: 0.5, angle: 90 });
+    } else if (action === "mirror") {
+      layerState[section] = makeSymmetric(rows);
+    } else if (action === "remove") {
+      rows.splice(index, 1);
+    } else if (action === "up" && index > 0) {
+      [rows[index - 1], rows[index]] = [rows[index], rows[index - 1]];
+    } else if (action === "down" && index < rows.length - 1) {
+      [rows[index + 1], rows[index]] = [rows[index], rows[index + 1]];
+    } else {
+      return;
+    }
+    renderSectionEditors();
+  });
+}
+
+/* -------------------------------------------------------------------- api */
+
+async function apiJson(url, payload) {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) {
+    let message = `${response.status} ${response.statusText}`;
+    try {
+      const body = await response.json();
+      if (Array.isArray(body.detail)) message = body.detail.join("; ");
+      else if (body.detail) message = body.detail;
+    } catch (_) {
+      /* keep the status text */
+    }
+    throw new Error(message);
+  }
+  return response;
+}
+
+async function apiText(url, payload) {
+  return (await apiJson(url, payload)).text();
+}
+
+function showError(message) {
+  const box = $("error-box");
+  if (!message) {
+    box.classList.add("hidden");
+    box.textContent = "";
+    return;
+  }
+  box.classList.remove("hidden");
+  box.textContent = message;
+}
+
+function fmt(value, digits = 2) {
+  if (value === null || value === undefined) return "–";
+  return Number(value).toLocaleString(undefined, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+}
+
+function badge(passed) {
+  return `<span class="tag ${passed ? "pass" : "fail"}">${passed ? "PASS" : "FAIL"}</span>`;
+}
+
+/* --------------------------------------------------------------- results */
+
+function checksTable(checks) {
+  const rows = checks
+    .map(
+      (c) => `<tr>
+        <td class="mono">${c.check_id}</td>
+        <td>${c.title}${c.details ? `<div class="small">${c.details}</div>` : ""}</td>
+        <td class="mono">${c.clause}</td>
+        <td class="num">${fmt(c.actual, 4)}</td>
+        <td class="num">${fmt(c.required, 4)}</td>
+        <td>${c.unit}</td>
+        <td class="num">${c.margin === null ? "–" : fmt(c.margin * 100, 1) + " %"}</td>
+        <td>${badge(c.passed)}</td>
+      </tr>`
+    )
+    .join("");
+  return `<table class="checks">
+    <thead><tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th>
+    <th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+}
+
+function renderResult(data, note = "") {
+  const passed = data.checks.filter((c) => c.passed).length;
+  const total = data.checks.length;
+  const globalChecks = data.checks.filter((c) => c.section === "Global");
+  const factors = data.design.factors;
+  const pricing = data.pricing;
+  const currency = data.input.pricing.currency;
+
+  let delta = "";
+  if (lastRun) {
+    const dPrice = pricing.grand_total - lastRun.price;
+    const dChecks = passed - lastRun.passed;
+    delta = `<p class="hint">Δ vs previous run: price ${dPrice >= 0 ? "+" : ""}${fmt(dPrice)} ${currency}, checks ${dChecks >= 0 ? "+" : ""}${dChecks} passed.</p>`;
+  }
+  lastRun = { price: pricing.grand_total, passed };
+
+  const sectionBlocks = data.sections
+    .map(
+      (s) => `<h3>${s.name} <span class="hint">${fmt(s.area_m2)} m² · t = ${fmt(s.laminate.thickness_mm)} mm · glass ${fmt(s.laminate.glass_mass_kg_m2)} kg/m²</span></h3>
+      <details class="layers">
+        <summary>Layer sequence (${s.laminate.layers.length} entries, inner → outer)</summary>
+        <table class="checks">
+          <thead><tr><th>#</th><th>Reinf.</th><th>Orient.</th><th class="num">g/m²</th><th class="num">Layers</th><th class="num">Glass %</th><th class="num">t mm</th><th class="num">U<sub>i</sub></th><th class="num">X<sub>i</sub></th><th class="num">All. u<sub>i</sub></th></tr></thead>
+          <tbody>${s.laminate.layers
+            .map(
+              (l, i) => `<tr><td>${i + 1}</td><td>${l.reinforcement}</td><td>${l.orientation}</td><td class="num">${fmt(l.mass_kg_m2 * 1000, 0)}</td><td class="num">${l.count}</td><td class="num">${fmt(l.glass_content_pct, 0)}</td><td class="num">${fmt(l.thickness_mm, 3)}</td><td class="num">${fmt(l.utus, 1)}</td><td class="num">${fmt(l.unit_modulus, 0)}</td><td class="num">${fmt(l.allowable_unit_load, 2)}</td></tr>`
+            )
+            .join("")}</tbody>
+        </table>
+      </details>
+      ${checksTable(s.checks)}`
+    )
+    .join("");
+
+  const sectionCosts = pricing.section_costs
+    .map((s) => `<tr><td>${s.section}</td><td class="num">${fmt(s.subtotal)}</td></tr>`)
+    .join("");
+
+  $("results").className = "results";
+  $("results").innerHTML = `
+    <div class="result-head">
+      <span class="badge ${data.overall_pass ? "pass" : "fail"}">${data.overall_pass ? "ELIGIBLE" : "NOT ELIGIBLE"}</span>
+      <span class="hint">${passed}/${total} checks passed · ${data.standard_edition}</span>
+    </div>
+    ${note ? `<p class="note">${note}</p>` : ""}
+    ${delta}
+    <div class="cards">
+      <div class="card"><span class="card-label">Grand total</span><span class="card-value">${fmt(pricing.grand_total)} ${currency}</span></div>
+      <div class="card"><span class="card-label">K / F factors</span><span class="card-value">${fmt(factors.k_tension)} / ${fmt(factors.f_buckling)}</span></div>
+      <div class="card"><span class="card-label">Design strain</span><span class="card-value">${fmt(data.sections[0].laminate.design_strain_pct, 3)} %</span></div>
+      <div class="card"><span class="card-label">Shell thickness</span><span class="card-value">${fmt(data.sections[0].laminate.thickness_mm)} mm</span></div>
+    </div>
+
+    <h2>Validation checks</h2>
+    ${sectionBlocks}
+    <h3>Global</h3>
+    ${checksTable(globalChecks)}
+
+    <h2>Pricing</h2>
+    <table class="checks">
+      <thead><tr><th>Section</th><th class="num">Subtotal (${currency})</th></tr></thead>
+      <tbody>
+        ${sectionCosts}
+        <tr><td>Raw material total</td><td class="num">${fmt(pricing.material_total)}</td></tr>
+        <tr><td>Hand moulding labour</td><td class="num">${fmt(pricing.labour_total)}</td></tr>
+        <tr><td>Consumables</td><td class="num">${fmt(pricing.consumables)}</td></tr>
+        <tr><td>Overhead</td><td class="num">${fmt(pricing.overhead)}</td></tr>
+        <tr><td>Margin</td><td class="num">${fmt(pricing.margin)}</td></tr>
+        <tr><td>Packing</td><td class="num">${fmt(pricing.packing)}</td></tr>
+        <tr><td>Freight</td><td class="num">${fmt(pricing.freight)}</td></tr>
+        <tr><td>Accessories</td><td class="num">${fmt(pricing.accessories_total)}</td></tr>
+        <tr><td>Subtotal before tax</td><td class="num">${fmt(pricing.subtotal_before_tax)}</td></tr>
+        <tr><td>Tax</td><td class="num">${fmt(pricing.tax)}</td></tr>
+        <tr class="total"><td>Grand total</td><td class="num">${fmt(pricing.grand_total)}</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Downloads</h2>
+    <div class="downloads">
+      <button class="btn" type="button" data-download="design">Design &amp; validation report</button>
+      <button class="btn" type="button" data-download="pricing">Pricing report</button>
+      <button class="btn" type="button" data-download="quotation">Quotation</button>
+      <button class="btn" type="button" data-download="gad">GAD drawing (SVG)</button>
+    </div>
+
+    <h2>Assumptions</h2>
+    <ul class="assumptions">${data.assumptions.map((a) => `<li>${a}</li>`).join("")}</ul>
+  `;
+  for (const button of document.querySelectorAll("[data-download]")) {
+    button.addEventListener("click", () => download(button.dataset.download));
+  }
+}
+
+/* ---------------------------------------------------------------- actions */
+
+function setBusy(button, busy, label) {
+  button.disabled = busy;
+  button.textContent = label;
+}
+
+async function runDesign() {
+  showError("");
+  const button = $("btn-run");
+  setBusy(button, true, "Running…");
+  try {
+    const response = await apiJson("/api/design", collectSpec());
+    renderResult(await response.json());
+  } catch (error) {
+    showError(error.message);
+  } finally {
+    setBusy(button, false, "Run design");
+  }
+}
+
+async function suggestDesign() {
+  showError("");
+  const button = $("btn-suggest");
+  setBusy(button, true, "Suggesting…");
+  try {
+    const response = await apiJson("/api/suggest", collectSpec());
+    const body = await response.json();
+    fillForm(body.spec);
+    renderResult(body.result, `Suggested design after ${body.rounds} symmetric thickening round(s).`);
+  } catch (error) {
+    showError(error.message);
+  } finally {
+    setBusy(button, false, "Suggest layers");
+  }
+}
+
+async function download(kind) {
+  showError("");
+  try {
+    const spec = collectSpec();
+    if (kind === "gad") {
+      const svg = await apiText("/api/gad.svg", spec);
+      triggerDownload(new Blob([svg], { type: "image/svg+xml" }), "gad.svg");
+      return;
+    }
+    const html = await apiText(`/api/reports/${kind}`, spec);
+    triggerDownload(new Blob([html], { type: "text/html" }), `${kind}_report.html`);
+  } catch (error) {
+    showError(error.message);
+  }
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function loadDefault() {
+  showError("");
+  try {
+    const response = await fetch("/api/default-spec");
+    if (!response.ok) throw new Error("Could not load the example specification");
+    fillForm(await response.json());
+  } catch (error) {
+    showError(error.message);
+  }
+}
+
+/* ------------------------------------------------------------------- init */
+
+$("btn-run").addEventListener("click", runDesign);
+$("btn-suggest").addEventListener("click", suggestDesign);
+$("btn-load-default").addEventListener("click", loadDefault);
+$("resin-density").addEventListener("input", () => {
+  for (const def of SECTION_DEFS) refreshThickness(def.key);
+});
+bindSectionEditors();
+loadDefault();

@@ -1,0 +1,527 @@
+"""Domain models for the tank designer.
+
+Two families of dataclasses live here:
+
+* input models (``ProjectInfo`` ... ``TankSpec``) parsed from JSON, and
+* result models (``LayerResult`` ... ``DesignResult``) produced by the
+  calculation engine and serialised back to JSON for the CLI/API.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+
+def _get(data: dict[str, Any], key: str, default: Any) -> Any:
+    value = data.get(key)
+    return default if value is None else value
+
+
+# --------------------------------------------------------------------------
+# Input models
+# --------------------------------------------------------------------------
+
+
+@dataclass
+class ProjectInfo:
+    name: str = "GRP Tank Project"
+    customer: str = ""
+    vendor: str = ""
+    location: str = ""
+    document_no: str = ""
+    revision: str = "0"
+    date: str = ""
+    prepared_by: str = ""
+    checked_by: str = ""
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any] | None) -> "ProjectInfo":
+        d = d or {}
+        return cls(**{f: str(_get(d, f, getattr(cls, f))) for f in cls.__dataclass_fields__})
+
+
+@dataclass
+class ResinSystem:
+    name: str = "UP general purpose"
+    kind: str = "polyester"  # polyester | vinylester | furane | phenolic | epoxy
+    density_kg_m3: float = 1200.0
+    hdt_c: float = 70.0
+    elongation_at_break_pct: float = 2.5
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any] | None) -> "ResinSystem":
+        d = d or {}
+        return cls(
+            name=str(_get(d, "name", cls.name)),
+            kind=str(_get(d, "kind", cls.kind)).lower(),
+            density_kg_m3=float(_get(d, "density_kg_m3", cls.density_kg_m3)),
+            hdt_c=float(_get(d, "hdt_c", cls.hdt_c)),
+            elongation_at_break_pct=float(
+                _get(d, "elongation_at_break_pct", cls.elongation_at_break_pct)
+            ),
+        )
+
+
+@dataclass
+class Layer:
+    """One lamina layer.
+
+    ``mass_kg_m2`` is the glass mass per square metre of a single layer
+    (0.45 = 450 g/m^2 CSM).  ``count`` layers of the same type are stacked.
+    ``orientation`` is one of ``isotropic`` (CSM), ``hoop``, ``axial`` or
+    ``wound`` (filament winding at ``winding_angle`` degrees to the axis).
+    For woven roving ``warp_fraction`` is the fraction of glass mass in the
+    warp direction (Table 3 uses the symbol xi).
+    """
+
+    reinforcement: str = "CSM"  # CSM | WR | FW
+    mass_kg_m2: float = 0.45
+    count: int = 1
+    glass_content_pct: float = 30.0
+    orientation: str = "isotropic"
+    winding_angle_deg: float = 90.0
+    warp_fraction: float = 0.5
+
+    def __post_init__(self) -> None:
+        self.reinforcement = self.reinforcement.upper()
+        if self.reinforcement in {"CSM", "WR"}:
+            self.glass_content_pct = 30.0 if self.reinforcement == "CSM" else 50.0
+        if self.reinforcement == "FW":
+            self.glass_content_pct = 65.0
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> "Layer":
+        return cls(
+            reinforcement=str(_get(d, "reinforcement", "CSM")),
+            mass_kg_m2=float(_get(d, "mass_kg_m2", 0.45)),
+            count=int(_get(d, "count", 1)),
+            glass_content_pct=float(_get(d, "glass_content_pct", 30.0)),
+            orientation=str(_get(d, "orientation", "isotropic")),
+            winding_angle_deg=float(_get(d, "winding_angle_deg", 90.0)),
+            warp_fraction=float(_get(d, "warp_fraction", 0.5)),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "reinforcement": self.reinforcement,
+            "mass_kg_m2": self.mass_kg_m2,
+            "count": self.count,
+            "glass_content_pct": self.glass_content_pct,
+            "orientation": self.orientation,
+            "winding_angle_deg": self.winding_angle_deg,
+            "warp_fraction": self.warp_fraction,
+        }
+
+
+@dataclass
+class Accessory:
+    name: str = ""
+    quantity: float = 1.0
+    unit_price: float = 0.0
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> "Accessory":
+        return cls(
+            name=str(_get(d, "name", "")),
+            quantity=float(_get(d, "quantity", 1.0)),
+            unit_price=float(_get(d, "unit_price", 0.0)),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "quantity": self.quantity,
+            "unit_price": self.unit_price,
+        }
+
+
+@dataclass
+class PricingInput:
+    """User-supplied economics.  All prices are per kilogram unless stated."""
+
+    currency: str = "INR"
+    resin_price_per_kg: float = 250.0
+    glass_price_per_kg: float = 180.0
+    gelcoat_price_per_kg: float = 400.0
+    catalyst_price_per_kg: float = 300.0
+    filler_price_per_kg: float = 50.0
+    pigment_price_per_kg: float = 350.0
+    catalyst_pct_of_resin: float = 1.5
+    filler_pct_of_resin: float = 5.0
+    gelcoat_mass_kg_m2: float = 0.6
+    topcoat_mass_kg_m2: float = 0.3
+    resin_wastage_pct: float = 5.0
+    glass_wastage_pct: float = 5.0
+    hand_moulding_rate_per_m2: float = 150.0
+    consumables_pct: float = 3.0
+    overhead_pct: float = 10.0
+    margin_pct: float = 20.0
+    packing_pct: float = 1.0
+    freight_flat: float = 0.0
+    tax_pct: float = 18.0
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any] | None) -> "PricingInput":
+        d = d or {}
+        kwargs: dict[str, Any] = {}
+        for name, f in cls.__dataclass_fields__.items():
+            default = getattr(cls, name)
+            value = _get(d, name, default)
+            kwargs[name] = str(value) if name == "currency" else float(value)
+        return cls(**kwargs)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {f: getattr(self, f) for f in self.__dataclass_fields__}
+
+
+@dataclass
+class TankSpec:
+    project: ProjectInfo = field(default_factory=ProjectInfo)
+    diameter_mm: float = 2000.0
+    shell_height_mm: float = 3000.0
+    bottom_type: str = "flat_supported"
+    top_type: str = "flat_cover"  # flat_cover | open
+    top_edge_type: str = "type1"  # type1 (built-in) | type2 (simply supported)
+    knuckle_radius_mm: float = 25.0
+    design_pressure_bar: float = 0.0
+    vacuum_pressure_bar: float = 0.0
+    liquid_density_kg_m3: float = 1000.0
+    liquid_level_mm: float | None = None
+    design_temperature_c: float = 40.0
+    insulated: bool = False
+    chemical_factor_a2: float = 1.15
+    design_method: str = "basic"  # basic | advanced
+    a1_basis: str = "sample_laminates_basic"
+    a5_source: str = "table"  # table | test
+    a5_tension: float | None = None
+    a5_flexural: float | None = None
+    design_life_years: float = 10.0
+    resin: ResinSystem = field(default_factory=ResinSystem)
+    sections: dict[str, list[Layer]] = field(default_factory=dict)
+    thermoplastic_liner: str | None = None  # e.g. "PVC-U"
+    wind_pressure_kn_m2: float = 0.0
+    snow_load_kn_m2: float = 0.0
+    top_walkable: bool = False
+    test_pressure_bar: float | None = None
+    accessories: list[Accessory] = field(default_factory=list)
+    pricing: PricingInput = field(default_factory=PricingInput)
+
+    # -- helpers -------------------------------------------------------
+    @property
+    def liquid_level(self) -> float:
+        return self.shell_height_mm if self.liquid_level_mm is None else self.liquid_level_mm
+
+    @property
+    def radius_mm(self) -> float:
+        return self.diameter_mm / 2.0
+
+    def section_layers(self, name: str) -> list[Layer]:
+        return list(self.sections.get(name, []))
+
+    def validate(self) -> list[str]:
+        errors: list[str] = []
+        if self.diameter_mm <= 0:
+            errors.append("diameter_mm must be positive")
+        if self.shell_height_mm <= 0:
+            errors.append("shell_height_mm must be positive")
+        if self.design_pressure_bar < 0:
+            errors.append("design_pressure_bar must be >= 0")
+        if self.vacuum_pressure_bar < 0:
+            errors.append("vacuum_pressure_bar must be >= 0")
+        if self.liquid_density_kg_m3 <= 0:
+            errors.append("liquid_density_kg_m3 must be positive")
+        if not (0 < self.chemical_factor_a2):
+            errors.append("chemical_factor_a2 must be positive")
+        if self.design_method not in {"basic", "advanced"}:
+            errors.append("design_method must be 'basic' or 'advanced'")
+        if self.a1_basis not in {
+            "historical_test_data_18m",
+            "historical_test_data_12m",
+            "sample_laminates_basic",
+            "vessel_cutouts_basic",
+            "sample_laminates_advanced",
+            "vessel_cutouts_advanced",
+            "historic_with_verification",
+        }:
+            errors.append(f"unknown a1_basis '{self.a1_basis}'")
+        if not self.section_layers("shell"):
+            errors.append("sections.shell must contain at least one layer")
+        if not self.section_layers("bottom"):
+            errors.append("sections.bottom must contain at least one layer")
+        if self.top_type == "flat_cover" and not self.section_layers("top"):
+            errors.append("sections.top is required for a flat cover top")
+        if self.resin.hdt_c <= 40:
+            errors.append("resin.hdt_c must be greater than 40 C for the A3 factor")
+        for name, layers in self.sections.items():
+            if not layers:
+                errors.append(f"sections.{name} is empty")
+            for layer in layers:
+                if layer.mass_kg_m2 <= 0:
+                    errors.append(f"sections.{name}: layer mass must be positive")
+                if not (0 < layer.glass_content_pct < 100):
+                    errors.append(f"sections.{name}: glass content must be between 0 and 100 %")
+        return errors
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> "TankSpec":
+        sections_raw = d.get("sections") or {}
+        sections = {
+            str(name): [Layer.from_dict(x) for x in layers]
+            for name, layers in sections_raw.items()
+        }
+        return cls(
+            project=ProjectInfo.from_dict(d.get("project")),
+            diameter_mm=float(_get(d, "diameter_mm", 2000.0)),
+            shell_height_mm=float(_get(d, "shell_height_mm", 3000.0)),
+            bottom_type=str(_get(d, "bottom_type", "flat_supported")),
+            top_type=str(_get(d, "top_type", "flat_cover")),
+            top_edge_type=str(_get(d, "top_edge_type", "type1")),
+            knuckle_radius_mm=float(_get(d, "knuckle_radius_mm", 25.0)),
+            design_pressure_bar=float(_get(d, "design_pressure_bar", 0.0)),
+            vacuum_pressure_bar=float(_get(d, "vacuum_pressure_bar", 0.0)),
+            liquid_density_kg_m3=float(_get(d, "liquid_density_kg_m3", 1000.0)),
+            liquid_level_mm=(
+                None if d.get("liquid_level_mm") is None else float(d["liquid_level_mm"])
+            ),
+            design_temperature_c=float(_get(d, "design_temperature_c", 40.0)),
+            insulated=bool(_get(d, "insulated", False)),
+            chemical_factor_a2=float(_get(d, "chemical_factor_a2", 1.15)),
+            design_method=str(_get(d, "design_method", "basic")),
+            a1_basis=str(_get(d, "a1_basis", "sample_laminates_basic")),
+            a5_source=str(_get(d, "a5_source", "table")),
+            a5_tension=(None if d.get("a5_tension") is None else float(d["a5_tension"])),
+            a5_flexural=(None if d.get("a5_flexural") is None else float(d["a5_flexural"])),
+            design_life_years=float(_get(d, "design_life_years", 10.0)),
+            resin=ResinSystem.from_dict(d.get("resin")),
+            sections=sections,
+            thermoplastic_liner=d.get("thermoplastic_liner"),
+            wind_pressure_kn_m2=float(_get(d, "wind_pressure_kn_m2", 0.0)),
+            snow_load_kn_m2=float(_get(d, "snow_load_kn_m2", 0.0)),
+            top_walkable=bool(_get(d, "top_walkable", False)),
+            test_pressure_bar=(
+                None if d.get("test_pressure_bar") is None else float(d["test_pressure_bar"])
+            ),
+            accessories=[Accessory.from_dict(x) for x in (d.get("accessories") or [])],
+            pricing=PricingInput.from_dict(d.get("pricing")),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "project": {f: getattr(self.project, f) for f in self.project.__dataclass_fields__},
+            "diameter_mm": self.diameter_mm,
+            "shell_height_mm": self.shell_height_mm,
+            "bottom_type": self.bottom_type,
+            "top_type": self.top_type,
+            "top_edge_type": self.top_edge_type,
+            "knuckle_radius_mm": self.knuckle_radius_mm,
+            "design_pressure_bar": self.design_pressure_bar,
+            "vacuum_pressure_bar": self.vacuum_pressure_bar,
+            "liquid_density_kg_m3": self.liquid_density_kg_m3,
+            "liquid_level_mm": self.liquid_level_mm,
+            "design_temperature_c": self.design_temperature_c,
+            "insulated": self.insulated,
+            "chemical_factor_a2": self.chemical_factor_a2,
+            "design_method": self.design_method,
+            "a1_basis": self.a1_basis,
+            "a5_source": self.a5_source,
+            "a5_tension": self.a5_tension,
+            "a5_flexural": self.a5_flexural,
+            "design_life_years": self.design_life_years,
+            "resin": {f: getattr(self.resin, f) for f in self.resin.__dataclass_fields__},
+            "sections": {k: [x.to_dict() for x in v] for k, v in self.sections.items()},
+            "thermoplastic_liner": self.thermoplastic_liner,
+            "wind_pressure_kn_m2": self.wind_pressure_kn_m2,
+            "snow_load_kn_m2": self.snow_load_kn_m2,
+            "top_walkable": self.top_walkable,
+            "test_pressure_bar": self.test_pressure_bar,
+            "accessories": [x.to_dict() for x in self.accessories],
+            "pricing": self.pricing.to_dict(),
+        }
+
+
+# --------------------------------------------------------------------------
+# Result models
+# --------------------------------------------------------------------------
+
+
+@dataclass
+class LayerResult:
+    reinforcement: str
+    orientation: str
+    mass_kg_m2: float
+    count: int
+    glass_content_pct: float
+    thickness_mm: float
+    utus: float
+    unit_modulus: float
+    allowable_unit_load: float
+    glass_mass_kg_m2: float
+    resin_mass_kg_m2: float
+
+    def to_dict(self) -> dict[str, Any]:
+        return {f: getattr(self, f) for f in self.__dataclass_fields__}
+
+
+@dataclass
+class LaminateResult:
+    name: str
+    layers: list[LayerResult]
+    thickness_mm: float
+    glass_mass_kg_m2: float
+    resin_mass_kg_m2: float
+    utus: float
+    unit_modulus: float
+    tensile_modulus_n_mm2: float
+    flexural_modulus_n_mm2: float
+    allowable_unit_load: float
+    design_strain_pct: float
+    directions: dict[str, dict[str, float]] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "layers": [x.to_dict() for x in self.layers],
+            "thickness_mm": self.thickness_mm,
+            "glass_mass_kg_m2": self.glass_mass_kg_m2,
+            "resin_mass_kg_m2": self.resin_mass_kg_m2,
+            "utus": self.utus,
+            "unit_modulus": self.unit_modulus,
+            "tensile_modulus_n_mm2": self.tensile_modulus_n_mm2,
+            "flexural_modulus_n_mm2": self.flexural_modulus_n_mm2,
+            "allowable_unit_load": self.allowable_unit_load,
+            "design_strain_pct": self.design_strain_pct,
+            "directions": self.directions,
+        }
+
+
+@dataclass
+class CheckResult:
+    check_id: str
+    title: str
+    clause: str
+    passed: bool
+    required: float | None = None
+    actual: float | None = None
+    unit: str = ""
+    margin: float | None = None  # actual/required - 1 for ">=" checks
+    details: str = ""
+    section: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        return {f: getattr(self, f) for f in self.__dataclass_fields__}
+
+
+@dataclass
+class SectionResult:
+    name: str
+    kind: str
+    area_m2: float
+    laminate: LaminateResult
+    applied_unit_load: float
+    checks: list[CheckResult] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "kind": self.kind,
+            "area_m2": self.area_m2,
+            "laminate": self.laminate.to_dict(),
+            "applied_unit_load": self.applied_unit_load,
+            "checks": [c.to_dict() for c in self.checks],
+        }
+
+
+@dataclass
+class CostLine:
+    category: str
+    item: str
+    quantity: float
+    unit: str
+    unit_price: float
+    amount: float
+
+    def to_dict(self) -> dict[str, Any]:
+        return {f: getattr(self, f) for f in self.__dataclass_fields__}
+
+
+@dataclass
+class SectionCost:
+    section: str
+    lines: list[CostLine]
+    subtotal: float
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "section": self.section,
+            "lines": [x.to_dict() for x in self.lines],
+            "subtotal": self.subtotal,
+        }
+
+
+@dataclass
+class PricingResult:
+    currency: str
+    section_costs: list[SectionCost]
+    accessory_lines: list[CostLine]
+    material_total: float
+    labour_total: float
+    consumables: float
+    overhead: float
+    margin: float
+    packing: float
+    freight: float
+    accessories_total: float
+    subtotal_before_tax: float
+    tax: float
+    grand_total: float
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "currency": self.currency,
+            "section_costs": [x.to_dict() for x in self.section_costs],
+            "accessory_lines": [x.to_dict() for x in self.accessory_lines],
+            "material_total": self.material_total,
+            "labour_total": self.labour_total,
+            "consumables": self.consumables,
+            "overhead": self.overhead,
+            "margin": self.margin,
+            "packing": self.packing,
+            "freight": self.freight,
+            "accessories_total": self.accessories_total,
+            "subtotal_before_tax": self.subtotal_before_tax,
+            "tax": self.tax,
+            "grand_total": self.grand_total,
+        }
+
+
+@dataclass
+class DesignResult:
+    spec: TankSpec
+    standard_edition: str
+    design: dict[str, Any]
+    sections: list[SectionResult]
+    checks: list[CheckResult]
+    overall_pass: bool
+    assumptions: list[str]
+    pricing: PricingResult | None = None
+    gad_svg: str | None = None
+
+    def to_dict(self, include_svg: bool = False) -> dict[str, Any]:
+        d: dict[str, Any] = {
+            "standard_edition": self.standard_edition,
+            "project": {
+                f: getattr(self.spec.project, f)
+                for f in self.spec.project.__dataclass_fields__
+            },
+            "input": self.spec.to_dict(),
+            "design": self.design,
+            "sections": [s.to_dict() for s in self.sections],
+            "checks": [c.to_dict() for c in self.checks],
+            "overall_pass": self.overall_pass,
+            "assumptions": self.assumptions,
+            "pricing": self.pricing.to_dict() if self.pricing else None,
+        }
+        if include_svg:
+            d["gad_svg"] = self.gad_svg
+        return d

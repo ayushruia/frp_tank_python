@@ -1,0 +1,196 @@
+{
+  "project": {
+    "name": "Vertical GRP Pressure Tank \u2013 1,7 m\u00b3",
+    "customer": "Example Customer Ltd.",
+    "vendor": "Example GRP Fabrication Works",
+    "location": "Workshop, Unit 4",
+    "document_no": "FRP-TD-2026-002",
+    "revision": "0",
+    "date": "",
+    "prepared_by": "Design Engineering",
+    "checked_by": "Quality"
+  },
+  "diameter_mm": 1200.0,
+  "shell_height_mm": 1500.0,
+  "bottom_type": "flat_supported",
+  "top_type": "flat_cover",
+  "top_edge_type": "type1",
+  "knuckle_radius_mm": 25.0,
+  "design_pressure_bar": 0.3,
+  "vacuum_pressure_bar": 0.005,
+  "liquid_density_kg_m3": 1000.0,
+  "liquid_level_mm": 1400.0,
+  "design_temperature_c": 40.0,
+  "insulated": false,
+  "chemical_factor_a2": 1.15,
+  "design_method": "basic",
+  "a1_basis": "sample_laminates_basic",
+  "a5_source": "table",
+  "a5_tension": null,
+  "a5_flexural": null,
+  "design_life_years": 10.0,
+  "resin": {
+    "name": "Isophthalic polyester",
+    "kind": "polyester",
+    "density_kg_m3": 1200.0,
+    "hdt_c": 70.0,
+    "elongation_at_break_pct": 2.5
+  },
+  "sections": {
+    "shell": [
+      {
+        "reinforcement": "CSM",
+        "mass_kg_m2": 0.45,
+        "count": 2,
+        "glass_content_pct": 30.0,
+        "orientation": "isotropic",
+        "winding_angle_deg": 90.0,
+        "warp_fraction": 0.5
+      },
+      {
+        "reinforcement": "WR",
+        "mass_kg_m2": 0.6,
+        "count": 1,
+        "glass_content_pct": 50.0,
+        "orientation": "isotropic",
+        "winding_angle_deg": 90.0,
+        "warp_fraction": 0.5
+      },
+      {
+        "reinforcement": "CSM",
+        "mass_kg_m2": 0.45,
+        "count": 1,
+        "glass_content_pct": 30.0,
+        "orientation": "isotropic",
+        "winding_angle_deg": 90.0,
+        "warp_fraction": 0.5
+      },
+      {
+        "reinforcement": "WR",
+        "mass_kg_m2": 0.6,
+        "count": 1,
+        "glass_content_pct": 50.0,
+        "orientation": "isotropic",
+        "winding_angle_deg": 90.0,
+        "warp_fraction": 0.5
+      },
+      {
+        "reinforcement": "CSM",
+        "mass_kg_m2": 0.45,
+        "count": 1,
+        "glass_content_pct": 30.0,
+        "orientation": "isotropic",
+        "winding_angle_deg": 90.0,
+        "warp_fraction": 0.5
+      },
+      {
+        "reinforcement": "WR",
+        "mass_kg_m2": 0.6,
+        "count": 1,
+        "glass_content_pct": 50.0,
+        "orientation": "isotropic",
+        "winding_angle_deg": 90.0,
+        "warp_fraction": 0.5
+      },
+      {
+        "reinforcement": "CSM",
+        "mass_kg_m2": 0.45,
+        "count": 2,
+        "glass_content_pct": 30.0,
+        "orientation": "isotropic",
+        "winding_angle_deg": 90.0,
+        "warp_fraction": 0.5
+      }
+    ],
+    "bottom": [
+      {
+        "reinforcement": "CSM",
+        "mass_kg_m2": 0.45,
+        "count": 2,
+        "glass_content_pct": 30.0,
+        "orientation": "isotropic",
+        "winding_angle_deg": 90.0,
+        "warp_fraction": 0.5
+      },
+      {
+        "reinforcement": "WR",
+        "mass_kg_m2": 0.6,
+        "count": 1,
+        "glass_content_pct": 50.0,
+        "orientation": "isotropic",
+        "winding_angle_deg": 90.0,
+        "warp_fraction": 0.5
+      },
+      {
+        "reinforcement": "CSM",
+        "mass_kg_m2": 0.45,
+        "count": 2,
+        "glass_content_pct": 30.0,
+        "orientation": "isotropic",
+        "winding_angle_deg": 90.0,
+        "warp_fraction": 0.5
+      }
+    ],
+    "top": [
+      {
+        "reinforcement": "CSM",
+        "mass_kg_m2": 0.45,
+        "count": 27,
+        "glass_content_pct": 30.0,
+        "orientation": "isotropic",
+        "winding_angle_deg": 90.0,
+        "warp_fraction": 0.5
+      }
+    ],
+    "knuckle": [
+      {
+        "reinforcement": "CSM",
+        "mass_kg_m2": 0.45,
+        "count": 5,
+        "glass_content_pct": 30.0,
+        "orientation": "isotropic",
+        "winding_angle_deg": 90.0,
+        "warp_fraction": 0.5
+      }
+    ]
+  },
+  "thermoplastic_liner": null,
+  "wind_pressure_kn_m2": 0.0,
+  "snow_load_kn_m2": 0.0,
+  "top_walkable": false,
+  "test_pressure_bar": null,
+  "accessories": [
+    {
+      "name": "Ladder with safety cage",
+      "quantity": 1,
+      "unit_price": 25000.0
+    },
+    {
+      "name": "Manhole cover DN 500",
+      "quantity": 1,
+      "unit_price": 8000.0
+    }
+  ],
+  "pricing": {
+    "currency": "INR",
+    "resin_price_per_kg": 250.0,
+    "glass_price_per_kg": 180.0,
+    "gelcoat_price_per_kg": 400.0,
+    "catalyst_price_per_kg": 300.0,
+    "filler_price_per_kg": 50.0,
+    "pigment_price_per_kg": 350.0,
+    "catalyst_pct_of_resin": 1.5,
+    "filler_pct_of_resin": 5.0,
+    "gelcoat_mass_kg_m2": 0.6,
+    "topcoat_mass_kg_m2": 0.3,
+    "resin_wastage_pct": 5.0,
+    "glass_wastage_pct": 5.0,
+    "hand_moulding_rate_per_m2": 150.0,
+    "consumables_pct": 3.0,
+    "overhead_pct": 10.0,
+    "margin_pct": 20.0,
+    "packing_pct": 1.0,
+    "freight_flat": 0.0,
+    "tax_pct": 18.0
+  }
+}

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tankdesigner"
+version = "0.1.0"
+description = "GRP tank design, validation and pricing per EN 13121-3:2008"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["jinja2>=3.0"]
+
+[project.optional-dependencies]
+web = ["fastapi", "uvicorn[standard]", "httpx"]
+test = ["pytest", "coverage"]
+packaging = ["pyinstaller>=6.0"]
+
+[project.scripts]
+tankdesigner = "tankdesigner.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tankdesigner = ["templates/*.j2", "static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

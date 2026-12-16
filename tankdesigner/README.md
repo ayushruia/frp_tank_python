@@ -1,0 +1,284 @@
+# tankdesigner
+
+Design, validation and pricing software for vertical cylindrical GRP tanks with a
+continuously supported flat bottom, following the calculation clauses of
+**EN 13121-3:2008+A1:2010** (GRP tanks and vessels for use above ground – Part 3:
+Design and workmanship).
+
+The tool reads a JSON specification, designs each tank section (shell, bottom,
+knuckle, top cover), validates the design against the standard, prices it from
+user-supplied raw-material rates and produces:
+
+| Deliverable | Where |
+|---|---|
+| Layer sequence and laminate properties per section | design report, `result.json` |
+| All validation checks with margin and clause reference | design report, web UI |
+| Detailed pricing breakdown | pricing report |
+| Customer quotation (abridged) | quotation |
+| 2D GAD drawing | `gad.svg` |
+| Editable design → re-run → new checks and price | web UI / CLI |
+
+## Running the program
+
+**Prerequisites:** Python 3.10 or newer. The web UI additionally needs
+`fastapi` and `uvicorn` (installed by the `web` extra).
+
+### Step 1 – open a terminal in the project folder
+
+```bash
+cd tankdesigner            # Linux / macOS
+cd tankdesigner            # Windows (cmd or PowerShell)
+```
+
+### Step 2 – create the environment and install
+
+Linux / macOS:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e ".[web,test]"
+```
+
+Windows:
+
+```bat
+py -3 -m venv .venv-win
+.venv-win\Scripts\activate
+pip install -e ".[web,test]"
+```
+
+### Step 3 – run it
+
+**Option A – web interface (recommended):**
+
+```bash
+tankdesigner web                 # Linux/macOS: .venv/bin/tankdesigner web
+```
+
+then open http://127.0.0.1:8000 in a browser. Use the form and the layer editor,
+press **Run design** (or **Suggest layers**), inspect the checks and pricing on
+the right, and download the design report, pricing report, quotation and GAD.
+
+**Option B – command line:**
+
+```bash
+# Linux / macOS
+.venv/bin/tankdesigner default-spec --out tank.json
+.venv/bin/tankdesigner validate --spec tank.json
+.venv/bin/tankdesigner design --spec tank.json --out out
+
+# Windows (with the venv activated)
+tankdesigner default-spec --out tank.json
+tankdesigner validate --spec tank.json
+tankdesigner design --spec tank.json --out out
+```
+
+`design` writes `design_report.html`, `pricing_report.html`,
+`quotation.html`, `gad.svg` and `result.json` into the output directory.
+`validate` prints every check and exits with code 1 if any check fails.
+`python -m tankdesigner ...` is equivalent to the `tankdesigner` command.
+
+### Step 4 – run the tests (optional)
+
+```bash
+python -m pytest
+coverage run -m pytest && coverage report
+```
+
+### Troubleshooting
+
+- `tankdesigner: command not found` – either activate the environment or call
+  the executable by path (`.venv/bin/tankdesigner`,
+  `.venv-win\Scripts\tankdesigner.exe`).
+- `cannot execute: required file not found` after moving or copying the project
+  folder – a virtual environment contains absolute paths and cannot be
+  relocated. Delete and recreate it:
+  `rm -rf .venv && python3 -m venv .venv && .venv/bin/pip install -e ".[web,test]"`
+  (Windows: `rmdir /s /q .venv-win`, then recreate as in Step 2).
+- Port 8000 already in use – run `tankdesigner web --port 8080`.
+- Windows without Python – use the standalone executable built with
+  `packaging\build_windows.bat` (see [Windows](#windows)).
+
+## CLI reference
+
+```bash
+# write an example specification
+.venv/bin/tankdesigner default-spec --out tank.json
+
+# full run: reports, GAD and result.json in ./out
+.venv/bin/tankdesigner design --spec tank.json --out out
+
+# assisted design: thicken failing sections symmetrically until checks pass
+.venv/bin/tankdesigner design --spec tank.json --out out --auto-design
+
+# print every check (exit code 1 if any check fails)
+.venv/bin/tankdesigner validate --spec tank.json
+
+# quotation only
+.venv/bin/tankdesigner quote --spec tank.json --out out
+
+# web interface
+.venv/bin/tankdesigner web            # http://127.0.0.1:8000
+```
+
+## Web interface
+
+`tankdesigner web` (or `uvicorn tankdesigner.web:app`) serves a single-page form:
+edit geometry, design conditions, resin, section laminates, raw material prices
+and accessories, then run the design. Section laminates are edited as a row per
+layer (reinforcement dropdown, mass, number of layers, glass content, and only the
+fields relevant to that reinforcement: warp fraction for WR, winding angle for
+FW), with reordering, add/remove and a "Make symmetric" helper. Each row shows its
+calculated thickness and each section its total thickness. "Suggest layers"
+thickens failing sections symmetrically until every check passes. The right-hand
+panel shows the validation checks, pricing and download buttons for the design
+report, pricing report, quotation and GAD.
+
+The API is stateless JSON:
+
+```
+GET  /api/default-spec
+POST /api/design          {"diameter_mm": 2000, ...}   -> full result
+POST /api/reports/design | pricing | quotation         -> HTML
+POST /api/gad.svg                                      -> SVG
+```
+
+## Windows
+
+The code is pure Python and runs unchanged on Windows. Three ways to use it:
+
+### 1. Standalone executable (no Python needed at runtime)
+
+On a Windows machine with Python 3.10+ installed:
+
+```bat
+cd tankdesigner
+packaging\build_windows.bat
+```
+
+This creates `.venv-win`, installs the dependencies and produces
+`dist\tankdesigner.exe` with the templates and web front end bundled in.
+Then double-click `packaging\Start Tank Designer.bat` to open the web UI, or
+use the exe directly:
+
+```bat
+dist\tankdesigner.exe validate --spec examples\vertical_tank_open.json
+```
+
+### 2. From the universal wheel
+
+```bat
+pip install tankdesigner-0.1.0-py3-none-any.whl
+pip install fastapi "uvicorn[standard]"
+tankdesigner web
+```
+
+### 3. From source
+
+```bat
+py -3 -m venv .venv-win
+.venv-win\Scripts\activate
+pip install -e ".[web,test]"
+python -m pytest
+tankdesigner web
+```
+
+Either way the web UI is at http://127.0.0.1:8000 and `python -m tankdesigner`
+also works. The GitHub Actions workflow `tankdesigner-windows.yml` runs the test
+suite and builds both artifacts on `windows-latest`.
+
+## Specification format
+
+See `examples/vertical_tank_open.json`. Key fields:
+
+- Geometry: `diameter_mm`, `shell_height_mm`, `liquid_level_mm`, `knuckle_radius_mm`,
+  `top_type` (`open` or `flat_cover`), `top_edge_type` (`type1`/`type2`).
+- Design: `design_pressure_bar`, `vacuum_pressure_bar`, `liquid_density_kg_m3`,
+  `design_temperature_c`, `chemical_factor_a2`, `design_method`
+  (`basic`/`advanced`), `a1_basis`, `a5_source` (`table`/`test`),
+  `design_life_years`, `wind_pressure_kn_m2`, `snow_load_kn_m2`,
+  `top_walkable`, `test_pressure_bar`.
+- `resin`: `kind`, `density_kg_m3`, `hdt_c`, `elongation_at_break_pct`.
+- `sections`: lists of layers under `shell`, `bottom`, `top`, `knuckle`.
+  A layer is `{reinforcement: CSM|WR|FW, mass_kg_m2, count, glass_content_pct,
+  orientation, winding_angle_deg, warp_fraction}`.
+- `pricing`: raw material prices per kg, the flat hand-moulding rate per m²
+  (applied only to hand-laid CSM/WR layers; filament winding carries no
+  moulding charge), overhead/margin/tax percentages and currency.
+- `accessories`: `[{name, quantity, unit_price}]`.
+
+## Calculations implemented
+
+- 7.2 HDT requirement; 7.4 lamina thickness; Table 3 unit strengths/moduli.
+- 7.8.4 partial design factors A1–A5, K (Eq 4) and F (Eq 5).
+- 8.2 allowable design strains, 8.2.5 test strain limits.
+- 8.3/8.4 laminate design capacity (Eq 9, 10) and 8.4/8.5 laminate symmetry.
+- Lay-up sequence: CSM binding layer between dissimilar reinforcements; FW
+  layers may be stacked (workshop lay-up practice, 7.3/15.4).
+- 10.2 shell membrane loads (Eq 11–14); 10.3 buckling (Eq 18, 21/22, 23).
+- 10.6.1 flat bottom knuckle (Eq 43–52).
+- 10.9.6 circular flat cover/pans (Eq 92, 96, 97).
+
+Every check in the output carries its clause/equation reference so a reviewer can
+trace it back to the standard.
+
+## Assumptions and limitations
+
+- The shell is analysed as one uniform laminate at the most severe (bottom)
+  pressure; multiple courses with different lay-ups are not yet modelled.
+- Layer order is preserved and matters: the tensile capacity is a sum over the
+  laminae, while the flexural modulus (Annex B.5) depends on each layer's
+  distance from the mid-plane and therefore on the stacking sequence. The
+  symmetry check enforces 8.5 for the structural laminate, and the lay-up
+  sequence check enforces a CSM binding layer between dissimilar
+  reinforcements (FW stacks excepted).
+- "Suggest layers" is a heuristic: it adds symmetric layers to failing sections
+  until the checks pass (or a limit is reached). It is not an optimiser – review
+  the suggested lay-up.
+- Contents are carried by the base, so they are excluded from shell axial
+  compression; wind, snow and access loads are treated as short-term.
+- Filament winding outside 85–90° is extrapolated by cos²/sin² projection.
+- The knuckle `k_n` in Eq 46 uses the first term only (conservative).
+- Test pressure defaults to 1,5 × PS + hydrostatic if not supplied; confirm with
+  EN 13121-3 Annex C before testing.
+- This is a design aid, not a substitute for independent review and the
+  manufacturer's quality system.
+
+## Customising documents
+
+Reports are Jinja templates in `src/tankdesigner/templates/`. Override them
+without touching the code by pointing `--templates` (CLI) or the
+`TANKDESIGNER_TEMPLATES` environment variable at your own directory that contains
+files with the same names (`design_report.html.j2`, `pricing_report.html.j2`,
+`quotation.html.j2`).
+
+## Tests
+
+```bash
+.venv/bin/python -m pytest          # unit + integration
+.venv/bin/coverage run -m pytest && .venv/bin/coverage report
+```
+
+`tests/unit` covers the laminate engine, design factors, pricing, models, report
+rendering and GAD; `tests/integration` covers the CLI end-to-end, the FastAPI
+endpoints and the full design pipeline.
+
+## Project layout
+
+```
+src/tankdesigner/
+  models.py         input and result dataclasses
+  standards.py      numeric tables from EN 13121-3
+  laminate.py       lamina/laminate properties (Clause 7, Annex B)
+  design_factors.py A1–A5, K, F, HDT
+  design.py         shell/bottom/knuckle/top analysis and checks
+  checks.py         check result helpers
+  pricing.py        cost build-up
+  gad.py            SVG general arrangement drawing
+  reports.py        Jinja rendering
+  service.py        pipeline orchestration + example spec
+  cli.py            command line
+  web.py            FastAPI app
+  templates/        editable report templates
+  static/           web front end
+```

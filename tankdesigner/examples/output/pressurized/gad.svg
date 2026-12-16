@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="680" viewBox="0 0 900 680" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,1 L6,4 L0,7 z" fill="#333"/></marker><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0,6 L6,0" stroke="#888" stroke-width="0.7"/></pattern></defs>
+<rect x="0" y="0" width="900" height="680" fill="#ffffff"/>
+<text x="260.0" y="100.0" font-size="13" text-anchor="middle" font-weight="bold">SIDE ELEVATION</text>
+<rect x="130.0" y="140.0" width="260.0" height="325.0" fill="#f4f7fb" stroke="#1f3b5c" stroke-width="1.6"/>
+<rect x="130.0" y="140.0" width="3.1" height="325.0" fill="url(#hatch)" stroke="none"/>
+<rect x="386.9" y="140.0" width="3.1" height="325.0" fill="url(#hatch)" stroke="none"/>
+<path d="M 130.0 465.0 Q 130.0 479.0 144.0 479.0 L 376.0 479.0 Q 390.0 479.0 390.0 465.0" fill="none" stroke="#1f3b5c" stroke-width="1.6"/>
+<line x1="144.0" y1="479.0" x2="376.0" y2="479.0" stroke="#1f3b5c" stroke-width="1.6"/>
+<line x1="130.0" y1="140.0" x2="390.0" y2="140.0" stroke="#1f3b5c" stroke-width="2.2"/>
+<line x1="132.0" y1="161.7" x2="388.0" y2="161.7" stroke="#2b7bb9" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="398.0" y="165.7" font-size="10" text-anchor="start" font-weight="normal">LL</text>
+<rect x="132.0" y="161.7" width="256.0" height="317.3" fill="#2b7bb9" opacity="0.08"/>
+<line x1="70.0" y1="479.0" x2="450.0" y2="479.0" stroke="#555" stroke-width="1.2"/>
+<line x1="221.0" y1="237.5" x2="50.0" y2="211.5" stroke="#666" stroke-width="0.8"/>
+<text x="50.0" y="207.5" font-size="10" text-anchor="end" font-weight="normal">SHELL</text>
+<line x1="260.0" y1="479.0" x2="150.0" y2="524.0" stroke="#666" stroke-width="0.8"/>
+<text x="150.0" y="520.0" font-size="10" text-anchor="end" font-weight="normal">BOTTOM</text>
+<line x1="130.0" y1="465.0" x2="50.0" y2="510.0" stroke="#666" stroke-width="0.8"/>
+<text x="50.0" y="506.0" font-size="10" text-anchor="end" font-weight="normal">KNUCKLE r=25</text>
+<line x1="390.0" y1="140.0" x2="430.0" y2="122.0" stroke="#666" stroke-width="0.8"/>
+<text x="430.0" y="118.0" font-size="10" text-anchor="start" font-weight="normal">TOP COVER</text>
+<line x1="130.0" y1="549.0" x2="390.0" y2="549.0" stroke="#333" marker-start="url(#arrow)" marker-end="url(#arrow)"/><text x="260.0" y="543.0" font-size="11" text-anchor="middle" font-weight="normal">Ø1200 mm</text>
+<line x1="436.0" y1="140.0" x2="436.0" y2="465.0" stroke="#333" marker-start="url(#arrow)" marker-end="url(#arrow)"/><text x="442.0" y="302.5" font-size="11" text-anchor="start">H = 1500 mm</text>
+<line x1="486.0" y1="140.0" x2="486.0" y2="479.0" stroke="#333" marker-start="url(#arrow)" marker-end="url(#arrow)"/><text x="492.0" y="309.5" font-size="11" text-anchor="start">1,565 mm overall</text>
+<text x="50.0" y="575.0" font-size="10" text-anchor="start" font-weight="normal">Shell t = 8.5 mm</text>
+<text x="50.0" y="591.0" font-size="10" text-anchor="start" font-weight="normal">Bottom t = 4.9 mm</text>
+<text x="50.0" y="607.0" font-size="10" text-anchor="start" font-weight="normal">Top t = 28.4 mm</text>
+<text x="650.0" y="130.0" font-size="13" text-anchor="middle" font-weight="bold">PLAN VIEW</text>
+<circle cx="650.0" cy="280.0" r="110.0" fill="#f4f7fb" stroke="#1f3b5c" stroke-width="1.6"/>
+<circle cx="650.0" cy="280.0" r="105.0" fill="none" stroke="#888" stroke-width="0.8" stroke-dasharray="4 3"/>
+<line x1="540.0" y1="280.0" x2="760.0" y2="280.0" stroke="#333" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="650.0" y="272.0" font-size="11" text-anchor="middle" font-weight="normal">Ø1200 mm</text>
+<rect x="40.0" y="560.0" width="820.0" height="95.0" fill="#ffffff" stroke="#1f3b5c" stroke-width="1.2"/>
+<line x1="40.0" y1="590.0" x2="860.0" y2="590.0" stroke="#1f3b5c"/>
+<line x1="40.0" y1="622.0" x2="860.0" y2="622.0" stroke="#1f3b5c"/>
+<line x1="490.0" y1="560.0" x2="490.0" y2="655.0" stroke="#1f3b5c"/>
+<text x="50.0" y="580.0" font-size="12" text-anchor="start" font-weight="bold">Vertical GRP Pressure Tank – 1,7 m³</text>
+<text x="50.0" y="610.0" font-size="10" text-anchor="start" font-weight="normal">Document: FRP-TD-2026-002</text>
+<text x="50.0" y="642.0" font-size="11" text-anchor="start" font-weight="bold">GENERAL ARRANGEMENT DRAWING</text>
+<text x="500.0" y="580.0" font-size="10" text-anchor="start" font-weight="normal">Customer: Example Customer Ltd.</text>
+<text x="500.0" y="610.0" font-size="10" text-anchor="start" font-weight="normal">Rev: 0    Date: -</text>
+<text x="500.0" y="642.0" font-size="10" text-anchor="start" font-weight="normal">Designed to EN 13121-3:2008+A1:2010</text>
+<text x="50.0" y="578.0" font-size="10" text-anchor="start" font-weight="normal"></text>
+</svg>

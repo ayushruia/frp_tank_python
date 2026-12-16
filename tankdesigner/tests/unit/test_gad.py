@@ -1,0 +1,48 @@
+from tankdesigner.gad import render_gad
+from tankdesigner.service import default_spec, run_design
+
+
+def _gad(spec=None):
+    spec = spec or default_spec()
+    result = run_design(spec, include_pricing=False)
+    return spec, result.gad_svg
+
+
+def test_gad_is_svg_with_views():
+    _, svg = _gad()
+    assert svg.startswith("<svg")
+    assert svg.rstrip().endswith("</svg>")
+    assert "SIDE ELEVATION" in svg
+    assert "PLAN VIEW" in svg
+    assert "GENERAL ARRANGEMENT DRAWING" in svg
+
+
+def test_gad_dimensions_and_labels():
+    spec, svg = _gad()
+    assert f"Ø{spec.diameter_mm:g} mm" in svg
+    assert f"H = {spec.shell_height_mm:g} mm" in svg
+    assert "KNUCKLE" in svg
+    assert "SHELL" in svg
+
+
+def test_gad_escapes_project_name():
+    spec = default_spec()
+    spec.project.name = "Tank <A> & B"
+    _, svg = _gad(spec)
+    assert "Tank &lt;A&gt; &amp; B" in svg
+    assert "Tank <A> & B" not in svg
+
+
+def test_gad_open_top_uses_rim():
+    spec = default_spec()
+    spec.top_type = "open"
+    _, svg = _gad(spec)
+    assert "TOP COVER" not in svg
+
+
+def test_gad_flat_cover_label():
+    spec = default_spec()
+    spec.top_type = "flat_cover"
+    spec.sections["top"] = spec.sections["top"]
+    _, svg = _gad(spec)
+    assert "TOP COVER" in svg

@@ -1,0 +1,48 @@
+name: tankdesigner Windows package
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tankdesigner/**"
+      - ".github/workflows/tankdesigner-windows.yml"
+  pull_request:
+    paths:
+      - "tankdesigner/**"
+
+jobs:
+  test-and-package:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: tankdesigner
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[web,test,packaging]"
+
+      - name: Unit and integration tests
+        run: python -m pytest
+
+      - name: Build universal wheel
+        run: python -m pip wheel . --no-deps -w dist-wheel
+
+      - name: Build standalone executable
+        run: pyinstaller packaging/tankdesigner.spec --noconfirm --clean
+
+      - name: Smoke test executable
+        run: dist/tankdesigner.exe default-spec --out smoke.json && python -c "import json; d=json.load(open('smoke.json')); assert d['diameter_mm'] == 2000"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tankdesigner-windows
+          path: |
+            tankdesigner/dist/tankdesigner.exe
+            tankdesigner/dist-wheel/*.whl

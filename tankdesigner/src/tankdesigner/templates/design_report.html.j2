@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design &amp; Validation Report – {{ project.name }}</title>
+<style>
+{% autoescape false %}{% include "_styles.css.j2" %}{% endautoescape %}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>GRP Tank Design &amp; Validation Report</h1>
+    <p class="sub">{{ standard_edition }} &nbsp;·&nbsp; {{ project.name }}</p>
+  </div>
+  <div class="badge {{ 'pass' if overall_pass else 'fail' }}">
+    {{ "ELIGIBLE" if overall_pass else "NOT ELIGIBLE" }}
+  </div>
+</header>
+
+<table class="meta">
+  <tr><td>Project</td><td>{{ project.name }}</td><td>Customer</td><td>{{ project.customer or "–" }}</td></tr>
+  <tr><td>Vendor</td><td>{{ project.vendor or "–" }}</td><td>Location</td><td>{{ project.location or "–" }}</td></tr>
+  <tr><td>Document no.</td><td>{{ project.document_no or "–" }}</td><td>Revision</td><td>{{ project.revision }}</td></tr>
+  <tr><td>Prepared by</td><td>{{ project.prepared_by or "–" }}</td><td>Checked by</td><td>{{ project.checked_by or "–" }}</td></tr>
+  <tr><td>Date</td><td>{{ project.date or "–" }}</td><td>Standard</td><td>{{ standard_edition }}</td></tr>
+</table>
+
+<h2>1. Summary</h2>
+{% if overall_pass %}
+<p>The design satisfies all calculated checks of {{ standard_edition }} for the configuration covered by this report.</p>
+{% else %}
+<p><strong>The design does not satisfy all calculated checks.</strong> Failed checks are highlighted in the tables below.</p>
+{% endif %}
+<table>
+  <tr><th>Checks evaluated</th><td class="num">{{ check_count }}</td><th>Checks passed</th><td class="num">{{ check_passed }}</td></tr>
+  <tr><th>Tank diameter D</th><td class="num">{{ design["geometry"]["diameter_mm"]|num(0) }} mm</td><th>Shell height H</th><td class="num">{{ design["geometry"]["shell_height_mm"]|num(0) }} mm</td></tr>
+  <tr><th>Design liquid volume</th><td class="num">{{ volume_m3|num(2) }} m³</td><th>Liquid level</th><td class="num">{{ design["geometry"]["liquid_level_mm"]|num(0) }} mm</td></tr>
+  <tr><th>Design pressure (internal)</th><td class="num">{{ design["pressures_n_mm2"]["internal_design"]|num(4) }} N/mm²</td><th>External pressure</th><td class="num">{{ design["pressures_n_mm2"]["external"]|num(4) }} N/mm²</td></tr>
+  <tr><th>Design temperature</th><td class="num">{{ spec.design_temperature_c|num(0) }} °C</td><th>Resin HDT</th><td class="num">{{ spec.resin.hdt_c|num(0) }} °C</td></tr>
+</table>
+
+<h2>2. Design basis</h2>
+<h3>2.1 Geometry, pressures and loads</h3>
+<table>
+  <tr><th>Item</th><th class="num">Value</th><th>Unit</th><th>Remarks</th></tr>
+  <tr><td>Hydrostatic pressure at design level</td><td class="num">{{ design["pressures_n_mm2"]["hydrostatic"]|num(5) }}</td><td>N/mm²</td><td>ρ = {{ spec.liquid_density_kg_m3|num(0) }} kg/m³</td></tr>
+  <tr><td>Internal design pressure p<sub>D</sub></td><td class="num">{{ design["pressures_n_mm2"]["internal_design"]|num(5) }}</td><td>N/mm²</td><td>PS + hydrostatic, 9.4.2</td></tr>
+  <tr><td>External pressure</td><td class="num">{{ design["pressures_n_mm2"]["external"]|num(5) }}</td><td>N/mm²</td><td>vacuum + wind</td></tr>
+  <tr><td>Test pressure</td><td class="num">{{ design["pressures_n_mm2"]["test"]|num(5) }}</td><td>N/mm²</td><td>strain check only, 8.2.5</td></tr>
+  <tr><td>Circumferential unit load q<sub>φ</sub></td><td class="num">{{ design["loads"]["q_hoop_n_mm"]|num(3) }}</td><td>N/mm</td><td>Eq 11</td></tr>
+  <tr><td>Axial unit load from pressure</td><td class="num">{{ design["loads"]["qx_pressure_n_mm"]|num(3) }}</td><td>N/mm</td><td>Eq 12</td></tr>
+  <tr><td>Axial unit load from wind moment</td><td class="num">{{ design["loads"]["qx_from_moment_n_mm"]|num(3) }}</td><td>N/mm</td><td>Eq 13</td></tr>
+  <tr><td>Axial unit load from weight</td><td class="num">{{ design["loads"]["qx_weight_n_mm"]|num(3) }}</td><td>N/mm</td><td>Eq 14</td></tr>
+</table>
+
+<h3>2.2 Partial design factors (7.8.4)</h3>
+<table>
+  <tr><th>Factor</th><th class="num">Value</th><th>Basis</th></tr>
+  <tr><td>A1 – test verification</td><td class="num">{{ factors["a1"]|val(2) }}</td><td>7.8.4.3</td></tr>
+  <tr><td>A2 – chemical environment</td><td class="num">{{ factors["a2"]|val(2) }}</td><td>EN 13121-2 (user input)</td></tr>
+  <tr><td>A3 – temperature / HDT</td><td class="num">{{ factors["a3"]|val(3) }}</td><td>7.8.4.5, Eq 6</td></tr>
+  <tr><td>A4 – cyclic loading</td><td class="num">{{ factors["a4"]|val(2) }}</td><td>7.8.4.6</td></tr>
+  <tr><td>A5 – long-term behaviour (tension)</td><td class="num">{{ factors["a5_tension"]|val(2) }}</td><td>Table 5, row {{ factors["a5_row"] }}</td></tr>
+  <tr><td>A5 – long-term behaviour (flexural)</td><td class="num">{{ factors["a5_flexural"]|val(2) }}</td><td>Table 5, row {{ factors["a5_row"] }}</td></tr>
+  <tr class="total"><td>K – overall design factor (tension)</td><td class="num">{{ factors["k_tension"]|val(2) }}</td><td>Eq 4, min {{ factors["k_minimum"]|val(1) }} per Table 6</td></tr>
+  <tr class="total"><td>F – buckling design factor</td><td class="num">{{ factors["f_buckling"]|val(2) }}</td><td>Eq 5, min {{ factors["f_minimum"]|val(1) }} per Table 6</td></tr>
+</table>
+
+<h2>3. Sections and laminates</h2>
+{% for s in sections %}
+<h3>3.{{ loop.index }} {{ s.name }} <span class="small">({{ s.kind }} · {{ s.area_m2|num(2) }} m²)</span></h3>
+<table>
+  <tr><th>Laminate</th><th class="num">Thickness<br>mm</th><th class="num">Glass<br>kg/m²</th><th class="num">Resin<br>kg/m²</th><th class="num">U<sub>lam</sub><br>N/mm</th><th class="num">X<sub>lam</sub><br>N/mm</th><th class="num">E tension<br>N/mm²</th><th class="num">E flexural<br>N/mm²</th><th class="num">ε<sub>d</sub><br>%</th><th class="num">All. load<br>N/mm</th></tr>
+  <tr>
+    <td>{{ s.laminate.name }}</td>
+    <td class="num">{{ s.laminate.thickness_mm|num(2) }}</td>
+    <td class="num">{{ s.laminate.glass_mass_kg_m2|num(3) }}</td>
+    <td class="num">{{ s.laminate.resin_mass_kg_m2|num(3) }}</td>
+    <td class="num">{{ s.laminate.utus|num(1) }}</td>
+    <td class="num">{{ s.laminate.unit_modulus|num(0) }}</td>
+    <td class="num">{{ s.laminate.tensile_modulus_n_mm2|num(0) }}</td>
+    <td class="num">{{ s.laminate.flexural_modulus_n_mm2|num(0) }}</td>
+    <td class="num">{{ s.laminate.design_strain_pct|num(3) }}</td>
+    <td class="num">{{ s.laminate.allowable_unit_load|num(2) }}</td>
+  </tr>
+</table>
+<table>
+  <tr><th>Direction</th><th class="num">U<sub>lam</sub> N/mm</th><th class="num">X<sub>lam</sub> N/mm</th><th class="num">ε<sub>d</sub> %</th><th class="num">Allowable load N/mm</th><th class="num">E tension N/mm²</th><th class="num">E flexural N/mm²</th></tr>
+  {% for direction in ["hoop", "axial"] %}
+  <tr>
+    <td>{{ direction }}</td>
+    <td class="num">{{ s.laminate.directions[direction]["utus"]|num(1) }}</td>
+    <td class="num">{{ s.laminate.directions[direction]["unit_modulus"]|num(0) }}</td>
+    <td class="num">{{ s.laminate.directions[direction]["design_strain_pct"]|num(3) }}</td>
+    <td class="num">{{ s.laminate.directions[direction]["allowable_unit_load"]|num(2) }}</td>
+    <td class="num">{{ s.laminate.directions[direction]["tensile_modulus_n_mm2"]|num(0) }}</td>
+    <td class="num">{{ s.laminate.directions[direction]["flexural_modulus_n_mm2"]|num(0) }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h3>Layer sequence</h3>
+<table>
+  <tr><th>#</th><th>Reinforcement</th><th>Resin</th><th>Orientation</th><th class="num">g/m² / layer</th><th class="num">Layers</th><th class="num">Glass content %</th><th class="num">Thickness mm</th><th class="num">U<sub>i</sub></th><th class="num">X<sub>i</sub></th><th class="num">All. u<sub>i</sub> N/mm per kg/m²</th></tr>
+  {% for l in s.laminate.layers %}
+  <tr>
+    <td>{{ loop.index }}</td>
+    <td>{{ l.reinforcement }}</td>
+    <td>{{ l.resin }}</td>
+    <td>{{ l.orientation }}</td>
+    <td class="num">{{ (l.mass_kg_m2 * 1000)|num(0) }}</td>
+    <td class="num">{{ l.count }}</td>
+    <td class="num">{{ l.glass_content_pct|num(0) }}</td>
+    <td class="num">{{ l.thickness_mm|num(3) }}</td>
+    <td class="num">{{ l.utus|num(1) }}</td>
+    <td class="num">{{ l.unit_modulus|num(0) }}</td>
+    <td class="num">{{ l.allowable_unit_load|num(2) }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h3>Validation checks – {{ s.name }}</h3>
+<table>
+  <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
+  {% for c in s.checks %}
+  <tr>
+    <td>{{ c.check_id }}</td>
+    <td>{{ c.title }}{% if c.details %}<div class="small">{{ c.details }}</div>{% endif %}</td>
+    <td>{{ c.clause }}</td>
+    <td class="num">{{ c.actual|val(4) }}</td>
+    <td class="num">{{ c.required|val(4) }}</td>
+    <td>{{ c.unit }}</td>
+    <td class="num">{{ (c.margin * 100)|val(1) }} %</td>
+    <td><span class="tag {{ 'pass' if c.passed else 'fail' }}">{{ "PASS" if c.passed else "FAIL" }}</span></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endfor %}
+
+<h2>4. Global validation checks</h2>
+<table>
+  <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
+  {% for c in global_checks %}
+  <tr>
+    <td>{{ c.check_id }}</td>
+    <td>{{ c.title }}{% if c.details %}<div class="small">{{ c.details }}</div>{% endif %}</td>
+    <td>{{ c.clause }}</td>
+    <td class="num">{{ c.actual|val(4) }}</td>
+    <td class="num">{{ c.required|val(4) }}</td>
+    <td>{{ c.unit }}</td>
+    <td class="num">{{ (c.margin * 100)|val(1) }} %</td>
+    <td><span class="tag {{ 'pass' if c.passed else 'fail' }}">{{ "PASS" if c.passed else "FAIL" }}</span></td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>5. Assumptions and limitations</h2>
+<ul>
+  {% for a in assumptions %}
+  <li>{{ a }}</li>
+  {% endfor %}
+</ul>
+
+<div class="note">
+  This report was calculated automatically from the input specification. It covers only the configuration and load
+  cases stated above; it is not a substitute for the independent review required by the quality system of the
+  manufacturer. EN 13121-3 is a copyrighted standard and is not reproduced here.
+</div>
+
+<footer>
+  {{ project.vendor or "GRP Tank Designer" }} · Generated with tankdesigner · {{ standard_edition }}
+</footer>
+</body>
+</html>

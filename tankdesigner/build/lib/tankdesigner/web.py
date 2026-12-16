@@ -1,0 +1,87 @@
+"""FastAPI web interface for the tank designer.
+
+The browser front end lives in ``static/``; this module exposes a small
+JSON API around the same engine used by the CLI, so both interfaces stay
+in sync.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse, Response
+from fastapi.staticfiles import StaticFiles
+
+from . import STANDARD_EDITION, __version__
+from .models import TankSpec
+from .reports import REPORT_TEMPLATES, render
+from .service import SpecError, auto_design, default_spec, run_design
+
+STATIC_DIR = Path(__file__).parent / "static"
+
+
+def _run(payload: dict, include_gad: bool = True):
+    spec = TankSpec.from_dict(payload)
+    try:
+        return run_design(spec, include_pricing=True, include_gad=include_gad)
+    except SpecError as exc:
+        raise HTTPException(status_code=422, detail=exc.errors) from exc
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(title="GRP Tank Designer", version=__version__)
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+    @app.get("/", response_class=HTMLResponse)
+    def index() -> str:
+        return (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+
+    @app.get("/api/health")
+    def health() -> dict:
+        return {"status": "ok", "standard": STANDARD_EDITION, "version": __version__}
+
+    @app.get("/api/default-spec")
+    def default_spec_endpoint() -> dict:
+        return default_spec().to_dict()
+
+    @app.post("/api/design")
+    def design(payload: dict) -> dict:
+        result = _run(payload, include_gad=False)
+        return result.to_dict()
+
+    @app.post("/api/suggest")
+    def suggest(payload: dict) -> dict:
+        spec = TankSpec.from_dict(payload)
+        errors = spec.validate()
+        if errors:
+            raise HTTPException(status_code=422, detail=errors)
+        suggested, result, rounds = auto_design(spec)
+        return {
+            "rounds": rounds,
+            "spec": suggested.to_dict(),
+            "result": result.to_dict(),
+        }
+
+    @app.post("/api/gad.svg")
+    def gad(payload: dict) -> Response:
+        result = _run(payload, include_gad=True)
+        return Response(content=result.gad_svg or "", media_type="image/svg+xml")
+
+    @app.post("/api/reports/{kind}")
+    def report(kind: str, payload: dict) -> HTMLResponse:
+        if kind not in REPORT_TEMPLATES:
+            raise HTTPException(status_code=404, detail=f"unknown report '{kind}'")
+        result = _run(payload)
+        return HTMLResponse(render(kind, result))
+
+    return app
+
+
+app = create_app()
+
+
+def main() -> None:  # pragma: no cover
+    import uvicorn
+
+    uvicorn.run("tankdesigner.web:app", host="127.0.0.1", port=8000)

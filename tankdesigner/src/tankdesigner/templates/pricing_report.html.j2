@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pricing Report – {{ project.name }}</title>
+<style>
+{% autoescape false %}{% include "_styles.css.j2" %}{% endautoescape %}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>GRP Tank Pricing Report</h1>
+    <p class="sub">{{ project.name }} &nbsp;·&nbsp; {{ standard_edition }}</p>
+  </div>
+  <div class="badge pass">{{ currency }} COST BREAKDOWN</div>
+</header>
+
+<table class="meta">
+  <tr><td>Customer</td><td>{{ project.customer or "–" }}</td><td>Vendor</td><td>{{ project.vendor or "–" }}</td></tr>
+  <tr><td>Document no.</td><td>{{ project.document_no or "–" }}</td><td>Revision</td><td>{{ project.revision }}</td></tr>
+  <tr><td>Date</td><td>{{ project.date or "–" }}</td><td>Currency</td><td>{{ currency }}</td></tr>
+</table>
+
+<h2>1. Tank summary</h2>
+<table>
+  <tr><th>Diameter D</th><td class="num">{{ design["geometry"]["diameter_mm"]|num(0) }} mm</td><th>Shell height H</th><td class="num">{{ design["geometry"]["shell_height_mm"]|num(0) }} mm</td></tr>
+  <tr><th>Design liquid volume</th><td class="num">{{ volume_m3|num(2) }} m³</td><th>Design pressure</th><td class="num">{{ spec.design_pressure_bar|num(2) }} bar</td></tr>
+  <tr><th>Sections</th><td class="num">{{ sections|length }}</td><th>Design status</th><td>{{ "Eligible" if overall_pass else "Not eligible – see design report" }}</td></tr>
+</table>
+
+<h2>2. Cost breakdown by section</h2>
+{% for s in pricing.section_costs %}
+<h3>2.{{ loop.index }} {{ s.section }}</h3>
+<table>
+  <tr><th>Category</th><th>Item</th><th class="num">Quantity</th><th>Unit</th><th class="num">Unit price</th><th class="num">Amount ({{ currency }})</th></tr>
+  {% for line in s.lines %}
+  <tr>
+    <td>{{ line.category }}</td>
+    <td>{{ line.item }}</td>
+    <td class="num">{{ line.quantity|num(3) }}</td>
+    <td>{{ line.unit }}</td>
+    <td class="num">{{ line.unit_price|money }}</td>
+    <td class="num">{{ line.amount|money }}</td>
+  </tr>
+  {% endfor %}
+  <tr class="total"><td colspan="5">Section subtotal</td><td class="num">{{ s.subtotal|money }}</td></tr>
+</table>
+{% endfor %}
+
+{% if pricing.accessory_lines %}
+<h2>3. Accessories and additional items</h2>
+<table>
+  <tr><th>Item</th><th class="num">Quantity</th><th>Unit</th><th class="num">Unit price</th><th class="num">Amount ({{ currency }})</th></tr>
+  {% for line in pricing.accessory_lines %}
+  <tr>
+    <td>{{ line.item }}</td>
+    <td class="num">{{ line.quantity|num(2) }}</td>
+    <td>{{ line.unit }}</td>
+    <td class="num">{{ line.unit_price|money }}</td>
+    <td class="num">{{ line.amount|money }}</td>
+  </tr>
+  {% endfor %}
+  <tr class="total"><td colspan="4">Accessories subtotal</td><td class="num">{{ pricing.accessories_total|money }}</td></tr>
+</table>
+{% endif %}
+
+<h2>{{ "4." if pricing.accessory_lines else "3." }} Material cost by category</h2>
+<table>
+  <tr><th>Category</th><th class="num">Amount ({{ currency }})</th></tr>
+  {% for category, amount in category_totals.items() %}
+  <tr><td>{{ category }}</td><td class="num">{{ amount|money }}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>{{ "5." if pricing.accessory_lines else "4." }} Commercial summary</h2>
+<table>
+  <tr><th>Item</th><th class="num">Amount ({{ currency }})</th></tr>
+  <tr><td>Raw materials (glass, resin, gel coat, catalyst, filler)</td><td class="num">{{ pricing.material_total|money }}</td></tr>
+  <tr><td>Hand moulding labour</td><td class="num">{{ pricing.labour_total|money }}</td></tr>
+  <tr><td>Consumables</td><td class="num">{{ pricing.consumables|money }}</td></tr>
+  <tr><td>Overhead</td><td class="num">{{ pricing.overhead|money }}</td></tr>
+  <tr><td>Margin</td><td class="num">{{ pricing.margin|money }}</td></tr>
+  <tr><td>Packing</td><td class="num">{{ pricing.packing|money }}</td></tr>
+  <tr><td>Freight</td><td class="num">{{ pricing.freight|money }}</td></tr>
+  <tr><td>Accessories</td><td class="num">{{ pricing.accessories_total|money }}</td></tr>
+  <tr class="total"><td>Subtotal before tax</td><td class="num">{{ pricing.subtotal_before_tax|money }}</td></tr>
+  <tr><td>Tax ({{ spec.pricing.tax_pct|num(1) }} %)</td><td class="num">{{ pricing.tax|money }}</td></tr>
+  <tr class="total"><td>Grand total</td><td class="num">{{ pricing.grand_total|money }}</td></tr>
+</table>
+
+<div class="note">
+  All prices are based on the raw material rates, labour rate and commercial percentages supplied with the input
+  specification. Changes to laminate build-up or material prices will change the totals; re-run the design after
+  any change.
+</div>
+
+<footer>
+  {{ project.vendor or "GRP Tank Designer" }} · Generated with tankdesigner · {{ standard_edition }}
+</footer>
+</body>
+</html>
