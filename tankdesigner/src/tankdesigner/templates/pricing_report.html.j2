@@ -77,7 +77,7 @@
 <h2>{{ "5." if pricing.accessory_lines else "4." }} Commercial summary</h2>
 <table>
   <tr><th>Item</th><th class="num">Amount ({{ currency }})</th></tr>
-  <tr><td>Raw materials (glass, resin, gel coat, catalyst, filler)</td><td class="num">{{ pricing.material_total|money }}</td></tr>
+  <tr><td>Raw materials (glass, resin)</td><td class="num">{{ pricing.material_total|money }}</td></tr>
   <tr><td>Hand moulding labour</td><td class="num">{{ pricing.labour_total|money }}</td></tr>
   <tr><td>Consumables</td><td class="num">{{ pricing.consumables|money }}</td></tr>
   <tr><td>Overhead</td><td class="num">{{ pricing.overhead|money }}</td></tr>

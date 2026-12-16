@@ -61,14 +61,26 @@ def test_material_wastage_applied():
     shell_cost = next(
         c for c in result.pricing.section_costs if c.section == "Shell"
     )
-    glass_line = next(l for l in shell_cost.lines if l.category == "Glass reinforcement")
+    glass_lines = [l for l in shell_cost.lines if l.category == "Glass reinforcement"]
     shell = next(s for s in result.sections if s.name == "Shell")
     expected = (
         shell.laminate.glass_mass_kg_m2
         * shell.area_m2
         * (1 + spec.pricing.glass_wastage_pct / 100)
     )
-    assert glass_line.quantity == pytest.approx(expected)
+    assert sum(l.quantity for l in glass_lines) == pytest.approx(expected)
+
+
+def test_glass_prices_differ_by_reinforcement_type():
+    spec = default_spec()
+    spec.pricing.glass_price_csm_per_kg = 100.0
+    spec.pricing.glass_price_wr_per_kg = 300.0
+    result = run_design(spec, include_gad=False)
+    shell_cost = next(c for c in result.pricing.section_costs if c.section == "Shell")
+    csm = next(l for l in shell_cost.lines if l.item == "Glass – CSM")
+    wr = next(l for l in shell_cost.lines if l.item == "Glass – WR")
+    assert csm.unit_price == pytest.approx(100.0)
+    assert wr.unit_price == pytest.approx(300.0)
 
 
 def test_tax_and_currency(priced):

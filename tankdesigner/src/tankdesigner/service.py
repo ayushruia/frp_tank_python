@@ -163,16 +163,16 @@ def default_spec() -> TankSpec:
         sections={
             "shell": [
                 Layer("CSM", 0.45, count=2, glass_content_pct=30.0),
-                Layer("WR", 0.60, count=1, glass_content_pct=50.0, warp_fraction=0.5),
+                Layer("WR", 0.61, count=1, glass_content_pct=50.0, warp_fraction=0.5),
                 Layer("CSM", 0.45, count=1, glass_content_pct=30.0),
-                Layer("WR", 0.60, count=1, glass_content_pct=50.0, warp_fraction=0.5),
+                Layer("WR", 0.61, count=1, glass_content_pct=50.0, warp_fraction=0.5),
                 Layer("CSM", 0.45, count=1, glass_content_pct=30.0),
-                Layer("WR", 0.60, count=1, glass_content_pct=50.0, warp_fraction=0.5),
+                Layer("WR", 0.61, count=1, glass_content_pct=50.0, warp_fraction=0.5),
                 Layer("CSM", 0.45, count=2, glass_content_pct=30.0),
             ],
             "bottom": [
                 Layer("CSM", 0.45, count=2, glass_content_pct=30.0),
-                Layer("WR", 0.60, count=1, glass_content_pct=50.0, warp_fraction=0.5),
+                Layer("WR", 0.61, count=1, glass_content_pct=50.0, warp_fraction=0.5),
                 Layer("CSM", 0.45, count=2, glass_content_pct=30.0),
             ],
             "top": [

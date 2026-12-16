@@ -142,15 +142,9 @@ class PricingInput:
     """User-supplied economics.  All prices are per kilogram unless stated."""
 
     currency: str = "INR"
-    glass_price_per_kg: float = 180.0
-    gelcoat_price_per_kg: float = 400.0
-    catalyst_price_per_kg: float = 300.0
-    filler_price_per_kg: float = 50.0
-    pigment_price_per_kg: float = 350.0
-    catalyst_pct_of_resin: float = 1.5
-    filler_pct_of_resin: float = 5.0
-    gelcoat_mass_kg_m2: float = 0.6
-    topcoat_mass_kg_m2: float = 0.3
+    glass_price_csm_per_kg: float = 180.0
+    glass_price_wr_per_kg: float = 200.0
+    glass_price_fw_per_kg: float = 220.0
     resin_wastage_pct: float = 5.0
     glass_wastage_pct: float = 5.0
     hand_moulding_rate_per_m2: float = 150.0

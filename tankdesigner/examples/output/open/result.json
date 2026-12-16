@@ -66,7 +66,7 @@
         },
         {
           "reinforcement": "WR",
-          "mass_kg_m2": 0.6,
+          "mass_kg_m2": 0.61,
           "count": 1,
           "glass_content_pct": 50.0,
           "orientation": "isotropic",
@@ -86,7 +86,7 @@
         },
         {
           "reinforcement": "WR",
-          "mass_kg_m2": 0.6,
+          "mass_kg_m2": 0.61,
           "count": 1,
           "glass_content_pct": 50.0,
           "orientation": "isotropic",
@@ -106,7 +106,7 @@
         },
         {
           "reinforcement": "WR",
-          "mass_kg_m2": 0.6,
+          "mass_kg_m2": 0.61,
           "count": 1,
           "glass_content_pct": 50.0,
           "orientation": "isotropic",
@@ -138,7 +138,7 @@
         },
         {
           "reinforcement": "WR",
-          "mass_kg_m2": 0.6,
+          "mass_kg_m2": 0.61,
           "count": 1,
           "glass_content_pct": 50.0,
           "orientation": "isotropic",
@@ -201,15 +201,9 @@
     ],
     "pricing": {
       "currency": "INR",
-      "glass_price_per_kg": 180.0,
-      "gelcoat_price_per_kg": 400.0,
-      "catalyst_price_per_kg": 300.0,
-      "filler_price_per_kg": 50.0,
-      "pigment_price_per_kg": 350.0,
-      "catalyst_pct_of_resin": 1.5,
-      "filler_pct_of_resin": 5.0,
-      "gelcoat_mass_kg_m2": 0.6,
-      "topcoat_mass_kg_m2": 0.3,
+      "glass_price_csm_per_kg": 180.0,
+      "glass_price_wr_per_kg": 200.0,
+      "glass_price_fw_per_kg": 220.0,
       "resin_wastage_pct": 5.0,
       "glass_wastage_pct": 5.0,
       "hand_moulding_rate_per_m2": 150.0,
@@ -240,9 +234,9 @@
       "qx_pressure_n_mm": 13.734,
       "qx_wind_moment_n_mm": 0.0,
       "qx_from_moment_n_mm": 0.0,
-      "qx_weight_n_mm": 0.37081800000000004,
-      "qx_compression_n_mm": 0.37081800000000004,
-      "shell_mass_kg": 237.50440461138837
+      "qx_weight_n_mm": 0.3725838,
+      "qx_compression_n_mm": 0.3725838,
+      "shell_mass_kg": 238.6353779666807
     },
     "factors": {
       "a1": 1.3,
@@ -292,15 +286,15 @@
           {
             "reinforcement": "WR",
             "orientation": "isotropic",
-            "mass_kg_m2": 0.6,
+            "mass_kg_m2": 0.61,
             "count": 1,
             "glass_content_pct": 50.0,
-            "thickness_mm": 0.7343750000000001,
+            "thickness_mm": 0.7466145833333334,
             "utus": 250.0,
             "unit_modulus": 16000.0,
-            "allowable_unit_load": 17.142857142857142,
-            "glass_mass_kg_m2": 0.6,
-            "resin_mass_kg_m2": 0.6,
+            "allowable_unit_load": 17.428571428571427,
+            "glass_mass_kg_m2": 0.61,
+            "resin_mass_kg_m2": 0.61,
             "resin": "Isophthalic polyester"
           },
           {
@@ -320,15 +314,15 @@
           {
             "reinforcement": "WR",
             "orientation": "isotropic",
-            "mass_kg_m2": 0.6,
+            "mass_kg_m2": 0.61,
             "count": 1,
             "glass_content_pct": 50.0,
-            "thickness_mm": 0.7343750000000001,
+            "thickness_mm": 0.7466145833333334,
             "utus": 250.0,
             "unit_modulus": 16000.0,
-            "allowable_unit_load": 17.142857142857142,
-            "glass_mass_kg_m2": 0.6,
-            "resin_mass_kg_m2": 0.6,
+            "allowable_unit_load": 17.428571428571427,
+            "glass_mass_kg_m2": 0.61,
+            "resin_mass_kg_m2": 0.61,
             "resin": "Isophthalic polyester"
           },
           {
@@ -348,15 +342,15 @@
           {
             "reinforcement": "WR",
             "orientation": "isotropic",
-            "mass_kg_m2": 0.6,
+            "mass_kg_m2": 0.61,
             "count": 1,
             "glass_content_pct": 50.0,
-            "thickness_mm": 0.7343750000000001,
+            "thickness_mm": 0.7466145833333334,
             "utus": 250.0,
             "unit_modulus": 16000.0,
-            "allowable_unit_load": 17.142857142857142,
-            "glass_mass_kg_m2": 0.6,
-            "resin_mass_kg_m2": 0.6,
+            "allowable_unit_load": 17.428571428571427,
+            "glass_mass_kg_m2": 0.61,
+            "resin_mass_kg_m2": 0.61,
             "resin": "Isophthalic polyester"
           },
           {
@@ -374,31 +368,31 @@
             "resin": "Isophthalic polyester"
           }
         ],
-        "thickness_mm": 8.5078125,
-        "glass_mass_kg_m2": 4.5,
-        "resin_mass_kg_m2": 8.1,
-        "utus": 990.0,
-        "unit_modulus": 66600.0,
-        "tensile_modulus_n_mm2": 7828.099173553719,
-        "flexural_modulus_n_mm2": 6654.646349033841,
-        "allowable_unit_load": 118.92857142857143,
+        "thickness_mm": 8.54453125,
+        "glass_mass_kg_m2": 4.53,
+        "resin_mass_kg_m2": 8.13,
+        "utus": 997.5,
+        "unit_modulus": 67080.0,
+        "tensile_modulus_n_mm2": 7850.63545762092,
+        "flexural_modulus_n_mm2": 6666.403594468922,
+        "allowable_unit_load": 119.78571428571428,
         "design_strain_pct": 0.17857142857142858,
         "directions": {
           "hoop": {
-            "utus": 990.0,
-            "unit_modulus": 66600.0,
-            "allowable_unit_load": 118.92857142857143,
+            "utus": 997.5,
+            "unit_modulus": 67080.0,
+            "allowable_unit_load": 119.78571428571428,
             "design_strain_pct": 0.17857142857142858,
-            "tensile_modulus_n_mm2": 7828.099173553719,
-            "flexural_modulus_n_mm2": 6654.646349033841
+            "tensile_modulus_n_mm2": 7850.63545762092,
+            "flexural_modulus_n_mm2": 6666.403594468922
           },
           "axial": {
-            "utus": 990.0,
-            "unit_modulus": 66600.0,
-            "allowable_unit_load": 118.92857142857143,
+            "utus": 997.5,
+            "unit_modulus": 67080.0,
+            "allowable_unit_load": 119.78571428571428,
             "design_strain_pct": 0.17857142857142858,
-            "tensile_modulus_n_mm2": 7828.099173553719,
-            "flexural_modulus_n_mm2": 6654.646349033841
+            "tensile_modulus_n_mm2": 7850.63545762092,
+            "flexural_modulus_n_mm2": 6666.403594468922
           }
         }
       },
@@ -409,10 +403,10 @@
           "title": "Shell circumferential membrane strength",
           "clause": "10.2.1 / Eq 11",
           "passed": true,
-          "required": 118.92857142857143,
+          "required": 119.78571428571428,
           "actual": 27.468,
           "unit": "N/mm",
-          "margin": 3.3297135367908632,
+          "margin": 3.360918679398365,
           "details": "q_phi = p_D * D / 2 with p_D = 0.0275 N/mm^2",
           "section": "Shell"
         },
@@ -421,11 +415,11 @@
           "title": "Shell axial membrane strength (worst of tension/compression)",
           "clause": "10.2.2 / Eq 12-14, 17",
           "passed": true,
-          "required": 118.92857142857143,
-          "actual": 14.104818,
+          "required": 119.78571428571428,
+          "actual": 14.1065838,
           "unit": "N/mm",
-          "margin": 7.431769302416482,
-          "details": "q_x,p=13.734; q_x,M=0.000; q_x,w=0.371 N/mm",
+          "margin": 7.491475752316042,
+          "details": "q_x,p=13.734; q_x,M=0.000; q_x,w=0.373 N/mm",
           "section": "Shell"
         },
         {
@@ -434,10 +428,10 @@
           "clause": "10.3.2 / Eq 18",
           "passed": true,
           "required": 5.356098165227702,
-          "actual": 250.7910899642812,
+          "actual": 252.79343596089168,
           "unit": "-",
-          "margin": 45.82346779833887,
-          "details": "u_c=92.998 N/mm, q_x,c=0.371 N/mm",
+          "margin": 46.197311954073335,
+          "details": "u_c=94.187 N/mm, q_x,c=0.373 N/mm",
           "section": "Shell"
         },
         {
@@ -446,9 +440,9 @@
           "clause": "8.5",
           "passed": true,
           "required": 3.0,
-          "actual": 8.5078125,
+          "actual": 8.54453125,
           "unit": "mm",
-          "margin": 1.8359375,
+          "margin": 1.8481770833333333,
           "details": "",
           "section": "Shell"
         },
@@ -482,9 +476,9 @@
           "clause": "8.2.5",
           "passed": true,
           "required": 0.3,
-          "actual": 0.041243243243243244,
+          "actual": 0.040948121645796066,
           "unit": "%",
-          "margin": 6.273918741808649,
+          "margin": 6.326343381389252,
           "details": "test pressure 0.0275 N/mm^2 (gauge + head)",
           "section": "Shell"
         }
@@ -514,15 +508,15 @@
           {
             "reinforcement": "WR",
             "orientation": "isotropic",
-            "mass_kg_m2": 0.6,
+            "mass_kg_m2": 0.61,
             "count": 1,
             "glass_content_pct": 50.0,
-            "thickness_mm": 0.7343750000000001,
+            "thickness_mm": 0.7466145833333334,
             "utus": 250.0,
             "unit_modulus": 16000.0,
-            "allowable_unit_load": 17.142857142857142,
-            "glass_mass_kg_m2": 0.6,
-            "resin_mass_kg_m2": 0.6,
+            "allowable_unit_load": 17.428571428571427,
+            "glass_mass_kg_m2": 0.61,
+            "resin_mass_kg_m2": 0.61,
             "resin": "Isophthalic polyester"
           },
           {
@@ -540,31 +534,31 @@
             "resin": "Isophthalic polyester"
           }
         ],
-        "thickness_mm": 4.9375,
-        "glass_mass_kg_m2": 2.4,
-        "resin_mass_kg_m2": 4.8,
-        "utus": 510.0,
-        "unit_modulus": 34800.0,
-        "tensile_modulus_n_mm2": 7048.101265822785,
-        "flexural_modulus_n_mm2": 6018.823663036799,
-        "allowable_unit_load": 62.14285714285714,
+        "thickness_mm": 4.949739583333334,
+        "glass_mass_kg_m2": 2.41,
+        "resin_mass_kg_m2": 4.8100000000000005,
+        "utus": 512.5,
+        "unit_modulus": 34960.0,
+        "tensile_modulus_n_mm2": 7062.997842899984,
+        "flexural_modulus_n_mm2": 6019.826340438397,
+        "allowable_unit_load": 62.42857142857142,
         "design_strain_pct": 0.17857142857142858,
         "directions": {
           "hoop": {
-            "utus": 510.0,
-            "unit_modulus": 34800.0,
-            "allowable_unit_load": 62.14285714285714,
+            "utus": 512.5,
+            "unit_modulus": 34960.0,
+            "allowable_unit_load": 62.42857142857142,
             "design_strain_pct": 0.17857142857142858,
-            "tensile_modulus_n_mm2": 7048.101265822785,
-            "flexural_modulus_n_mm2": 6018.823663036799
+            "tensile_modulus_n_mm2": 7062.997842899984,
+            "flexural_modulus_n_mm2": 6019.826340438397
           },
           "axial": {
-            "utus": 510.0,
-            "unit_modulus": 34800.0,
-            "allowable_unit_load": 62.14285714285714,
+            "utus": 512.5,
+            "unit_modulus": 34960.0,
+            "allowable_unit_load": 62.42857142857142,
             "design_strain_pct": 0.17857142857142858,
-            "tensile_modulus_n_mm2": 7048.101265822785,
-            "flexural_modulus_n_mm2": 6018.823663036799
+            "tensile_modulus_n_mm2": 7062.997842899984,
+            "flexural_modulus_n_mm2": 6019.826340438397
           }
         }
       },
@@ -576,9 +570,9 @@
           "clause": "8.5",
           "passed": true,
           "required": 3.0,
-          "actual": 4.9375,
+          "actual": 4.949739583333334,
           "unit": "mm",
-          "margin": 0.6458333333333333,
+          "margin": 0.6499131944444445,
           "details": "",
           "section": "Bottom"
         },
@@ -611,10 +605,10 @@
           "title": "Circumferential unit load at bottom",
           "clause": "10.6.1.2 / Eq 11",
           "passed": true,
-          "required": 62.14285714285714,
+          "required": 62.42857142857142,
           "actual": 27.468,
           "unit": "N/mm",
-          "margin": 1.2623728390438744,
+          "margin": 1.272774553246375,
           "details": "",
           "section": "Bottom"
         }
@@ -670,7 +664,7 @@
           }
         }
       },
-      "applied_unit_load": 39.924738,
+      "applied_unit_load": 39.9265038,
       "checks": [
         {
           "check_id": "KNUCKLE-TMIN",
@@ -714,9 +708,9 @@
           "clause": "10.6.1.2-10.6.1.3 / Eq 43-52",
           "passed": true,
           "required": 56.25,
-          "actual": 39.924738,
+          "actual": 39.9265038,
           "unit": "N/mm",
-          "margin": 0.4089009175213625,
+          "margin": 0.40883860710088027,
           "details": "q_xk=39.554 N/mm plus global axial loads",
           "section": "Knuckle"
         }
@@ -729,10 +723,10 @@
       "title": "Shell circumferential membrane strength",
       "clause": "10.2.1 / Eq 11",
       "passed": true,
-      "required": 118.92857142857143,
+      "required": 119.78571428571428,
       "actual": 27.468,
       "unit": "N/mm",
-      "margin": 3.3297135367908632,
+      "margin": 3.360918679398365,
       "details": "q_phi = p_D * D / 2 with p_D = 0.0275 N/mm^2",
       "section": "Shell"
     },
@@ -741,11 +735,11 @@
       "title": "Shell axial membrane strength (worst of tension/compression)",
       "clause": "10.2.2 / Eq 12-14, 17",
       "passed": true,
-      "required": 118.92857142857143,
-      "actual": 14.104818,
+      "required": 119.78571428571428,
+      "actual": 14.1065838,
       "unit": "N/mm",
-      "margin": 7.431769302416482,
-      "details": "q_x,p=13.734; q_x,M=0.000; q_x,w=0.371 N/mm",
+      "margin": 7.491475752316042,
+      "details": "q_x,p=13.734; q_x,M=0.000; q_x,w=0.373 N/mm",
       "section": "Shell"
     },
     {
@@ -754,10 +748,10 @@
       "clause": "10.3.2 / Eq 18",
       "passed": true,
       "required": 5.356098165227702,
-      "actual": 250.7910899642812,
+      "actual": 252.79343596089168,
       "unit": "-",
-      "margin": 45.82346779833887,
-      "details": "u_c=92.998 N/mm, q_x,c=0.371 N/mm",
+      "margin": 46.197311954073335,
+      "details": "u_c=94.187 N/mm, q_x,c=0.373 N/mm",
       "section": "Shell"
     },
     {
@@ -766,9 +760,9 @@
       "clause": "8.5",
       "passed": true,
       "required": 3.0,
-      "actual": 8.5078125,
+      "actual": 8.54453125,
       "unit": "mm",
-      "margin": 1.8359375,
+      "margin": 1.8481770833333333,
       "details": "",
       "section": "Shell"
     },
@@ -802,9 +796,9 @@
       "clause": "8.2.5",
       "passed": true,
       "required": 0.3,
-      "actual": 0.041243243243243244,
+      "actual": 0.040948121645796066,
       "unit": "%",
-      "margin": 6.273918741808649,
+      "margin": 6.326343381389252,
       "details": "test pressure 0.0275 N/mm^2 (gauge + head)",
       "section": "Shell"
     },
@@ -814,9 +808,9 @@
       "clause": "8.5",
       "passed": true,
       "required": 3.0,
-      "actual": 4.9375,
+      "actual": 4.949739583333334,
       "unit": "mm",
-      "margin": 0.6458333333333333,
+      "margin": 0.6499131944444445,
       "details": "",
       "section": "Bottom"
     },
@@ -849,10 +843,10 @@
       "title": "Circumferential unit load at bottom",
       "clause": "10.6.1.2 / Eq 11",
       "passed": true,
-      "required": 62.14285714285714,
+      "required": 62.42857142857142,
       "actual": 27.468,
       "unit": "N/mm",
-      "margin": 1.2623728390438744,
+      "margin": 1.272774553246375,
       "details": "",
       "section": "Bottom"
     },
@@ -898,9 +892,9 @@
       "clause": "10.6.1.2-10.6.1.3 / Eq 43-52",
       "passed": true,
       "required": 56.25,
-      "actual": 39.924738,
+      "actual": 39.9265038,
       "unit": "N/mm",
-      "margin": 0.4089009175213625,
+      "margin": 0.40883860710088027,
       "details": "q_xk=39.554 N/mm plus global axial loads",
       "section": "Knuckle"
     },
@@ -958,51 +952,35 @@
         "lines": [
           {
             "category": "Glass reinforcement",
-            "item": "Glass reinforcement",
-            "quantity": 89.06415172927063,
+            "item": "Glass \u2013 CSM",
+            "quantity": 53.438491037562386,
             "unit": "kg",
             "unit_price": 180.0,
-            "amount": 16031.547311268714
+            "amount": 9618.92838676123
+          },
+          {
+            "category": "Glass reinforcement",
+            "item": "Glass \u2013 WR",
+            "quantity": 36.219421703236726,
+            "unit": "kg",
+            "unit_price": 200.0,
+            "amount": 7243.884340647345
           },
           {
             "category": "Resin",
             "item": "Resin \u2013 Isophthalic polyester",
-            "quantity": 160.31547311268713,
+            "quantity": 160.90923412421563,
             "unit": "kg",
             "unit_price": 250.0,
-            "amount": 40078.86827817178
-          },
-          {
-            "category": "Catalyst",
-            "item": "Catalyst",
-            "quantity": 2.404732096690307,
-            "unit": "kg",
-            "unit_price": 300.0,
-            "amount": 721.4196290070921
-          },
-          {
-            "category": "Filler",
-            "item": "Filler",
-            "quantity": 8.015773655634357,
-            "unit": "kg",
-            "unit_price": 50.0,
-            "amount": 400.78868278171785
-          },
-          {
-            "category": "Gel coat",
-            "item": "Gel coat",
-            "quantity": 11.309733552923255,
-            "unit": "kg",
-            "unit_price": 400.0,
-            "amount": 4523.893421169302
+            "amount": 40227.30853105391
           },
           {
             "category": "Consumables",
             "item": "Consumables",
             "quantity": 1.0,
             "unit": "lot",
-            "unit_price": 1852.6955196719582,
-            "amount": 1852.6955196719582
+            "unit_price": 1712.7036377538745,
+            "amount": 1712.7036377538745
           },
           {
             "category": "Labour",
@@ -1013,58 +991,42 @@
             "amount": 25446.900494077323
           }
         ],
-        "subtotal": 89056.11333614789
+        "subtotal": 84249.72539029368
       },
       {
         "section": "Bottom",
         "lines": [
           {
             "category": "Glass reinforcement",
-            "item": "Glass reinforcement",
-            "quantity": 7.916813487046279,
+            "item": "Glass \u2013 CSM",
+            "quantity": 5.937610115284709,
             "unit": "kg",
             "unit_price": 180.0,
-            "amount": 1425.0264276683301
+            "amount": 1068.7698207512476
+          },
+          {
+            "category": "Glass reinforcement",
+            "item": "Glass \u2013 WR",
+            "quantity": 2.0121900946242626,
+            "unit": "kg",
+            "unit_price": 200.0,
+            "amount": 402.4380189248525
           },
           {
             "category": "Resin",
             "item": "Resin \u2013 Isophthalic polyester",
-            "quantity": 15.83362697409256,
+            "quantity": 15.866613696955252,
             "unit": "kg",
             "unit_price": 250.0,
-            "amount": 3958.40674352314
-          },
-          {
-            "category": "Catalyst",
-            "item": "Catalyst",
-            "quantity": 0.23750440461138836,
-            "unit": "kg",
-            "unit_price": 300.0,
-            "amount": 71.25132138341651
-          },
-          {
-            "category": "Filler",
-            "item": "Filler",
-            "quantity": 0.7916813487046279,
-            "unit": "kg",
-            "unit_price": 50.0,
-            "amount": 39.5840674352314
-          },
-          {
-            "category": "Gel coat",
-            "item": "Gel coat",
-            "quantity": 1.8849555921538759,
-            "unit": "kg",
-            "unit_price": 400.0,
-            "amount": 753.9822368615503
+            "amount": 3966.653424238813
           },
           {
             "category": "Consumables",
             "item": "Consumables",
             "quantity": 1.0,
             "unit": "lot",
-            "unit_price": 187.44752390615005,
-            "amount": 187.44752390615005
+            "unit_price": 163.1358379174474,
+            "amount": 163.1358379174474
           },
           {
             "category": "Labour",
@@ -1075,14 +1037,14 @@
             "amount": 2356.194490192345
           }
         ],
-        "subtotal": 8791.892810970163
+        "subtotal": 7957.191592024706
       },
       {
         "section": "Knuckle",
         "lines": [
           {
             "category": "Glass reinforcement",
-            "item": "Glass reinforcement",
+            "item": "Glass \u2013 CSM",
             "quantity": 0.5829235099393403,
             "unit": "kg",
             "unit_price": 180.0,
@@ -1097,36 +1059,12 @@
             "amount": 340.03871413128184
           },
           {
-            "category": "Catalyst",
-            "item": "Catalyst",
-            "quantity": 0.020402322847876908,
-            "unit": "kg",
-            "unit_price": 300.0,
-            "amount": 6.120696854363072
-          },
-          {
-            "category": "Filler",
-            "item": "Filler",
-            "quantity": 0.06800774282625638,
-            "unit": "kg",
-            "unit_price": 50.0,
-            "amount": 3.400387141312819
-          },
-          {
-            "category": "Gel coat",
-            "item": "Gel coat",
-            "quantity": 0.14804406601634038,
-            "unit": "kg",
-            "unit_price": 400.0,
-            "amount": 59.21762640653615
-          },
-          {
             "category": "Consumables",
             "item": "Consumables",
             "quantity": 1.0,
             "unit": "lot",
-            "unit_price": 15.411109689677255,
-            "amount": 15.411109689677255
+            "unit_price": 13.348948377610894,
+            "amount": 13.348948377610894
           },
           {
             "category": "Labour",
@@ -1137,7 +1075,7 @@
             "amount": 185.05508252042546
           }
         ],
-        "subtotal": 714.1698485326779
+        "subtotal": 643.3689768183995
       }
     ],
     "accessory_lines": [
@@ -1158,16 +1096,16 @@
         "amount": 8000.0
       }
     ],
-    "material_total": 68518.47177559284,
+    "material_total": 62972.94746829776,
     "labour_total": 27988.150066790095,
-    "consumables": 2055.5541532677853,
-    "overhead": 9856.217599565072,
-    "margin": 21683.678719043164,
-    "packing": 1301.0207231425898,
+    "consumables": 1889.1884240489328,
+    "overhead": 9285.028595913678,
+    "margin": 20427.062911010093,
+    "packing": 1225.6237746606057,
     "freight": 0.0,
     "accessories_total": 33000.0,
-    "subtotal_before_tax": 164403.09303740156,
-    "tax": 29592.55674673228,
-    "grand_total": 193995.64978413383
+    "subtotal_before_tax": 156788.00124072118,
+    "tax": 28221.84022332981,
+    "grand_total": 185009.841464051
   }
 }

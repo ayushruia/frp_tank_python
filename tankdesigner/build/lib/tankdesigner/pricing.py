@@ -59,14 +59,31 @@ def price_design(spec: TankSpec, sections: list[SectionResult]) -> PricingResult
     for section in sections:
         lam = section.laminate
         area = section.area_m2
-        glass = lam.glass_mass_kg_m2 * area * (1.0 + pricing.glass_wastage_pct / 100.0)
-        resin = lam.resin_mass_kg_m2 * area * (1.0 + pricing.resin_wastage_pct / 100.0)
-        catalyst = resin * pricing.catalyst_pct_of_resin / 100.0
-        filler = resin * pricing.filler_pct_of_resin / 100.0
 
-        lines: list[CostLine] = [
-            _line("Glass reinforcement", "Glass reinforcement", glass, "kg", pricing.glass_price_per_kg),
-        ]
+        lines: list[CostLine] = []
+
+        # Glass is priced per reinforcement type (CSM / WR / CR-FW).
+        glass_by_type: dict[str, float] = {}
+        for layer in lam.layers:
+            glass_by_type[layer.reinforcement] = (
+                glass_by_type.get(layer.reinforcement, 0.0) + layer.glass_mass_kg_m2
+            )
+        glass_prices = {
+            "CSM": pricing.glass_price_csm_per_kg,
+            "WR": pricing.glass_price_wr_per_kg,
+            "FW": pricing.glass_price_fw_per_kg,
+        }
+        for reinforcement, mass_per_m2 in glass_by_type.items():
+            quantity = mass_per_m2 * area * (1.0 + pricing.glass_wastage_pct / 100.0)
+            lines.append(
+                _line(
+                    "Glass reinforcement",
+                    f"Glass – {reinforcement}",
+                    quantity,
+                    "kg",
+                    glass_prices.get(reinforcement, pricing.glass_price_csm_per_kg),
+                )
+            )
 
         # One resin line per resin system used in the section.
         resin_mass_by_system: dict[str, float] = {}
@@ -80,22 +97,6 @@ def price_design(spec: TankSpec, sections: list[SectionResult]) -> PricingResult
             lines.append(
                 _line("Resin", f"Resin – {resin_system.name}", quantity, "kg",
                       resin_system.price_per_kg)
-            )
-
-        lines.append(_line("Catalyst", "Catalyst", catalyst, "kg", pricing.catalyst_price_per_kg))
-        if pricing.filler_pct_of_resin:
-            lines.append(_line("Filler", "Filler", filler, "kg", pricing.filler_price_per_kg))
-
-        # Gel coat on wetted surfaces, top coat on the cover.
-        if section.kind in {"shell", "bottom", "knuckle"} and pricing.gelcoat_mass_kg_m2 > 0:
-            gelcoat = area * pricing.gelcoat_mass_kg_m2
-            lines.append(
-                _line("Gel coat", "Gel coat", gelcoat, "kg", pricing.gelcoat_price_per_kg)
-            )
-        if section.kind == "top" and pricing.topcoat_mass_kg_m2 > 0:
-            topcoat = area * pricing.topcoat_mass_kg_m2
-            lines.append(
-                _line("Top coat", "Top coat", topcoat, "kg", pricing.gelcoat_price_per_kg)
             )
 
         material_subtotal = sum(x.amount for x in lines)

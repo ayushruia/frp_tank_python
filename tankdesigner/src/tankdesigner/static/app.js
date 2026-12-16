@@ -13,17 +13,26 @@ const SECTION_DEFS = [
 
 const REINFORCEMENT_DEFAULTS = {
   CSM: { mass_g: 450, glass: 30 },
-  WR: { mass_g: 600, glass: 50 },
+  WR: { mass_g: 610, glass: 50 },
   FW: { mass_g: 600, glass: 65 },
 };
+
+/* Standard glass products (mass in g/m²). */
+const REINFORCEMENT_PRODUCTS = [
+  { label: "CSM 300", reinforcement: "CSM", mass_g: 300 },
+  { label: "CSM 450", reinforcement: "CSM", mass_g: 450 },
+  { label: "CSM 600", reinforcement: "CSM", mass_g: 600 },
+  { label: "WR 610", reinforcement: "WR", mass_g: 610 },
+  { label: "WR 810", reinforcement: "WR", mass_g: 810 },
+  { label: "CR (FW)", reinforcement: "FW", mass_g: 600 },
+];
 
 const GLASS_DENSITY_KG_M3 = 2560;
 
 const PRICING_FIELDS = {
-  glass_price_per_kg: "price-glass",
-  gelcoat_price_per_kg: "price-gelcoat",
-  catalyst_price_per_kg: "price-catalyst",
-  filler_price_per_kg: "price-filler",
+  glass_price_csm_per_kg: "price-glass-csm",
+  glass_price_wr_per_kg: "price-glass-wr",
+  glass_price_fw_per_kg: "price-glass-fw",
   hand_moulding_rate_per_m2: "moulding-rate",
   overhead_pct: "overhead",
   margin_pct: "margin",
@@ -307,6 +316,22 @@ function fillForm(spec) {
 
 const MASS_OPTIONS = [300, 450, 600, 900, 1200];
 
+function reinforcementOptions(row) {
+  const match = REINFORCEMENT_PRODUCTS.find(
+    (p) => p.reinforcement === row.reinforcement && p.mass_g === row.mass_g
+  );
+  const options = REINFORCEMENT_PRODUCTS.map((p) => {
+    const value = `${p.reinforcement}|${p.mass_g}`;
+    return `<option value="${value}"${match === p ? " selected" : ""}>${p.label}</option>`;
+  });
+  if (!match) {
+    options.unshift(
+      `<option value="${row.reinforcement}|${row.mass_g}" selected>${row.reinforcement} ${row.mass_g} g/m² (custom)</option>`
+    );
+  }
+  return options.join("");
+}
+
 function layerRowHtml(section, row, index) {
   let extra;
   if (row.reinforcement === "WR") {
@@ -320,9 +345,7 @@ function layerRowHtml(section, row, index) {
   } else {
     extra = `<span class="hint">isotropic</span>`;
   }
-  const options = ["CSM", "WR", "FW"]
-    .map((r) => `<option${r === row.reinforcement ? " selected" : ""}>${r}</option>`)
-    .join("");
+  const options = reinforcementOptions(row);
   const resinOptions = resinState
     .map((r) => `<option${r.name === row.resin ? " selected" : ""}>${esc(r.name)}</option>`)
     .join("");
@@ -557,10 +580,10 @@ function bindSectionEditors() {
     const row = layerState[section]?.[index];
     if (!row || !field) return;
     if (field === "reinforcement") {
-      row.reinforcement = input.value;
-      const defaults = REINFORCEMENT_DEFAULTS[input.value];
-      row.mass_g = defaults.mass_g;
-      row.glass = defaults.glass;
+      const [reinforcement, mass] = input.value.split("|");
+      row.reinforcement = reinforcement;
+      row.mass_g = parseFloat(mass) || REINFORCEMENT_DEFAULTS[reinforcement].mass_g;
+      row.glass = REINFORCEMENT_DEFAULTS[reinforcement].glass;
       renderSectionEditors();
       return;
     }

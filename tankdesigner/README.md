@@ -205,10 +205,10 @@ See `examples/vertical_tank_open.json`. Key fields:
 - `sections`: lists of layers under `shell`, `bottom`, `top`, `knuckle`.
   A layer is `{reinforcement: CSM|WR|FW, mass_kg_m2, count, glass_content_pct,
   orientation, winding_angle_deg, warp_fraction, resin}`.
-- `pricing`: glass, gel coat, catalyst and filler prices per kg, the flat
-  hand-moulding rate per m² (applied only to hand-laid CSM/WR layers; filament
-  winding carries no moulding charge), overhead/margin/tax percentages and
-  currency. Each resin system carries its own price per kg.
+- `pricing`: glass prices per reinforcement type (CSM, WR and CR/FW) per kg,
+  the flat hand-moulding rate per m² (applied only to hand-laid CSM/WR layers;
+  filament winding carries no moulding charge), overhead/margin/tax percentages
+  and currency. Each resin system carries its own price per kg.
 - `accessories`: `[{name, quantity, unit_price}]`.
 
 ## Calculations implemented
