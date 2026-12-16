@@ -7,6 +7,8 @@ be downloaded from the CLI or the web UI.
 
 from __future__ import annotations
 
+import math
+
 from xml.sax.saxutils import escape
 
 from .models import SectionResult, TankSpec
@@ -105,11 +107,18 @@ def render_gad(spec: TankSpec, sections: list[SectionResult]) -> str:
         f'stroke="#1f3b5c" stroke-width="1.6"/>'
     )
 
-    # Top: cover or open rim.
+    # Top: cover, cone or open rim.
+    cone_height_px = 0.0
     if spec.top_type == "flat_cover":
         parts.append(
             f'<line x1="{left:.1f}" y1="{top:.1f}" x2="{right:.1f}" y2="{top:.1f}" '
             f'stroke="#1f3b5c" stroke-width="2.2"/>'
+        )
+    elif spec.top_type == "cone":
+        cone_height_px = (w / 2.0) * math.tan(math.radians(spec.cone_slope_deg))
+        parts.append(
+            f'<path d="M {left:.1f} {top:.1f} L {cx:.1f} {top - cone_height_px:.1f} '
+            f'L {right:.1f} {top:.1f}" fill="none" stroke="#1f3b5c" stroke-width="1.8"/>'
         )
     else:
         parts.append(
@@ -144,6 +153,16 @@ def render_gad(spec: TankSpec, sections: list[SectionResult]) -> str:
     ]
     if spec.top_type == "flat_cover":
         callouts.append(("TOP COVER", right, top, right + 40, top - 18))
+    elif spec.top_type == "cone":
+        callouts.append(
+            (
+                f"CONE TOP {spec.cone_slope_deg:g}°",
+                cx,
+                top - cone_height_px,
+                cx,
+                top - 60,
+            )
+        )
     for label, x1, y1, x2, y2 in callouts:
         parts.append(
             f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
@@ -155,8 +174,9 @@ def render_gad(spec: TankSpec, sections: list[SectionResult]) -> str:
     # Dimensions.
     parts.append(_dimension_h(left, right, bottom + knuckle + 70, f"Ø{D:g} mm"))
     parts.append(_dimension_v(top, bottom, right + 46, f"H = {H:g} mm"))
+    overall_mm = (bottom + knuckle - (top - cone_height_px)) / scale
     parts.append(
-        _dimension_v(top, bottom + knuckle, right + 96, f"{H + knuckle / scale:,.0f} mm overall")
+        _dimension_v(top - cone_height_px, bottom + knuckle, right + 96, f"{overall_mm:,.0f} mm overall")
     )
 
     # Thickness notes.

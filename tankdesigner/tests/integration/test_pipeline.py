@@ -169,3 +169,40 @@ def test_every_check_carries_its_equation():
     assert "qφ" in hoop.equation and "D" in hoop.equation
     sym = next(c for c in result.checks if c.check_id == "SYM-SHELL")
     assert "layer(i)" in sym.equation
+
+
+def test_cone_top_in_range_is_designed():
+    spec = default_spec()
+    spec.top_type = "cone"
+    spec.cone_slope_deg = 15.0
+    result = run_design(spec)
+    assert result.overall_pass, [c.check_id for c in result.checks if not c.passed]
+    assert any(c.check_id == "CONE-AXL" for c in result.checks)
+    assert any(c.check_id == "CONE-TMIN" for c in result.checks)
+    assert any(s.name == "Cone top" for s in result.sections)
+
+
+def test_cone_top_out_of_range_falls_back_to_flat():
+    spec = default_spec()
+    spec.top_type = "cone"
+    spec.cone_slope_deg = 40.0
+    result = run_design(spec)
+    assert any(c.check_id == "TOP-MOMENT" for c in result.checks)
+    assert not any(c.check_id == "CONE-AXL" for c in result.checks)
+    assert any("outside the 60–75" in a for a in result.assumptions)
+
+
+def test_cone_top_reinforcement_governs_axial_check():
+    spec = default_spec()
+    spec.top_type = "cone"
+    spec.cone_slope_deg = 15.0
+    spec.diameter_mm = 1200.0
+    spec.shell_height_mm = 1500.0
+    spec.liquid_level_mm = 1400.0
+    spec.design_pressure_bar = 0.2
+    spec.sections["top"] = [Layer("CSM", 0.45, count=4, glass_content_pct=30.0)]
+    thin = run_design(spec)
+    assert not next(c for c in thin.checks if c.check_id == "CONE-AXL").passed
+    spec.sections["top"] = [Layer("CSM", 0.45, count=20, glass_content_pct=30.0)]
+    thick = run_design(spec)
+    assert next(c for c in thick.checks if c.check_id == "CONE-AXL").passed

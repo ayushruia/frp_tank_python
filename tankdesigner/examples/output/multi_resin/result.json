@@ -28,6 +28,7 @@
     "bottom_type": "flat_supported",
     "top_type": "open",
     "top_edge_type": "type1",
+    "cone_slope_deg": 15.0,
     "knuckle_radius_mm": 25.0,
     "design_pressure_bar": 0.0,
     "vacuum_pressure_bar": 0.0,

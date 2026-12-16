@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pricing Report – Cone-roof Tank – 15° cone top</title>
+<style>
+/* Shared document styling. */
+:root {
+  --ink: #1f2a37;
+  --muted: #5b6b7c;
+  --line: #cfd8e3;
+  --accent: #1f3b5c;
+  --pass: #1c7c4a;
+  --pass-bg: #e6f4ec;
+  --fail: #a61b1b;
+  --fail-bg: #fbeaea;
+  --soft: #f5f8fb;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: var(--ink);
+  margin: 0;
+  padding: 32px 40px 48px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: .2px; }
+h2 {
+  font-size: 15px; margin: 30px 0 10px; padding-bottom: 5px;
+  border-bottom: 2px solid var(--accent); text-transform: uppercase; letter-spacing: .6px;
+}
+h3 { font-size: 13px; margin: 20px 0 6px; }
+p { margin: 4px 0; }
+.sub { color: var(--muted); margin: 0; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.badge {
+  padding: 10px 18px; border-radius: 6px; font-weight: bold;
+  font-size: 14px; letter-spacing: .5px; white-space: nowrap;
+}
+.badge.pass { color: var(--pass); background: var(--pass-bg); border: 1px solid var(--pass); }
+.badge.fail { color: var(--fail); background: var(--fail-bg); border: 1px solid var(--fail); }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; }
+th, td { border: 1px solid var(--line); padding: 5px 8px; vertical-align: top; }
+th { background: var(--soft); text-align: left; font-weight: 600; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+tr.total td { font-weight: bold; background: var(--soft); }
+.meta td:first-child { width: 170px; color: var(--muted); }
+.meta td:nth-child(3) { width: 170px; color: var(--muted); }
+.pass { color: var(--pass); font-weight: bold; }
+.fail { color: var(--fail); font-weight: bold; }
+.tag { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: 10px; font-weight: bold; }
+.tag.pass { background: var(--pass-bg); }
+.tag.fail { background: var(--fail-bg); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.eq { font-size: 10px; color: var(--muted); margin-top: 2px; font-weight: normal; }
+ul { margin: 6px 0 6px 18px; padding: 0; }
+li { margin: 2px 0; }
+.note { background: var(--soft); border-left: 3px solid var(--accent); padding: 8px 12px; margin: 10px 0; }
+footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; color: var(--muted); font-size: 10px; }
+.small { font-size: 10px; color: var(--muted); }
+@media print {
+  body { padding: 10mm 12mm; font-size: 10.5px; }
+  h2 { page-break-after: avoid; }
+  table { page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  .badge { border-width: 1px; }
+}</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>GRP Tank Pricing Report</h1>
+    <p class="sub">Cone-roof Tank – 15° cone top &nbsp;·&nbsp; EN 13121-3:2008+A1:2010</p>
+  </div>
+  <div class="badge pass">INR COST BREAKDOWN</div>
+</header>
+
+<table class="meta">
+  <tr><td>Customer</td><td>Example Customer Ltd.</td><td>Vendor</td><td>Example GRP Fabrication Works</td></tr>
+  <tr><td>Document no.</td><td>FRP-TD-2026-004</td><td>Revision</td><td>0</td></tr>
+  <tr><td>Date</td><td>–</td><td>Currency</td><td>INR</td></tr>
+</table>
+
+<h2>1. Tank summary</h2>
+<table>
+  <tr><th>Diameter D</th><td class="num">2,000 mm</td><th>Shell height H</th><td class="num">3,000 mm</td></tr>
+  <tr><th>Design liquid volume</th><td class="num">8.80 m³</td><th>Design pressure</th><td class="num">0.00 bar</td></tr>
+  <tr><th>Sections</th><td class="num">4</td><th>Design status</th><td>Eligible</td></tr>
+</table>
+
+<h2>2. Cost breakdown by section</h2>
+<h3>2.1 Shell</h3>
+<table>
+  <tr><th>Category</th><th>Item</th><th class="num">Quantity</th><th>Unit</th><th class="num">Unit price</th><th class="num">Amount (INR)</th></tr>
+  <tr>
+    <td>Glass reinforcement</td>
+    <td>Glass – CSM</td>
+    <td class="num">53.438</td>
+    <td>kg</td>
+    <td class="num">180.00</td>
+    <td class="num">9,618.93</td>
+  </tr>
+  <tr>
+    <td>Glass reinforcement</td>
+    <td>Glass – WR</td>
+    <td class="num">36.219</td>
+    <td>kg</td>
+    <td class="num">200.00</td>
+    <td class="num">7,243.88</td>
+  </tr>
+  <tr>
+    <td>Resin</td>
+    <td>Resin – Isophthalic polyester</td>
+    <td class="num">160.909</td>
+    <td>kg</td>
+    <td class="num">250.00</td>
+    <td class="num">40,227.31</td>
+  </tr>
+  <tr>
+    <td>Consumables</td>
+    <td>Consumables</td>
+    <td class="num">1.000</td>
+    <td>lot</td>
+    <td class="num">1,712.70</td>
+    <td class="num">1,712.70</td>
+  </tr>
+  <tr>
+    <td>Labour</td>
+    <td>Hand moulding</td>
+    <td class="num">169.646</td>
+    <td>m2</td>
+    <td class="num">150.00</td>
+    <td class="num">25,446.90</td>
+  </tr>
+  <tr class="total"><td colspan="5">Section subtotal</td><td class="num">84,249.73</td></tr>
+</table>
+<h3>2.2 Bottom</h3>
+<table>
+  <tr><th>Category</th><th>Item</th><th class="num">Quantity</th><th>Unit</th><th class="num">Unit price</th><th class="num">Amount (INR)</th></tr>
+  <tr>
+    <td>Glass reinforcement</td>
+    <td>Glass – CSM</td>
+    <td class="num">5.938</td>
+    <td>kg</td>
+    <td class="num">180.00</td>
+    <td class="num">1,068.77</td>
+  </tr>
+  <tr>
+    <td>Glass reinforcement</td>
+    <td>Glass – WR</td>
+    <td class="num">2.012</td>
+    <td>kg</td>
+    <td class="num">200.00</td>
+    <td class="num">402.44</td>
+  </tr>
+  <tr>
+    <td>Resin</td>
+    <td>Resin – Isophthalic polyester</td>
+    <td class="num">15.867</td>
+    <td>kg</td>
+    <td class="num">250.00</td>
+    <td class="num">3,966.65</td>
+  </tr>
+  <tr>
+    <td>Consumables</td>
+    <td>Consumables</td>
+    <td class="num">1.000</td>
+    <td>lot</td>
+    <td class="num">163.14</td>
+    <td class="num">163.14</td>
+  </tr>
+  <tr>
+    <td>Labour</td>
+    <td>Hand moulding</td>
+    <td class="num">15.708</td>
+    <td>m2</td>
+    <td class="num">150.00</td>
+    <td class="num">2,356.19</td>
+  </tr>
+  <tr class="total"><td colspan="5">Section subtotal</td><td class="num">7,957.19</td></tr>
+</table>
+<h3>2.3 Knuckle</h3>
+<table>
+  <tr><th>Category</th><th>Item</th><th class="num">Quantity</th><th>Unit</th><th class="num">Unit price</th><th class="num">Amount (INR)</th></tr>
+  <tr>
+    <td>Glass reinforcement</td>
+    <td>Glass – CSM</td>
+    <td class="num">0.583</td>
+    <td>kg</td>
+    <td class="num">180.00</td>
+    <td class="num">104.93</td>
+  </tr>
+  <tr>
+    <td>Resin</td>
+    <td>Resin – Isophthalic polyester</td>
+    <td class="num">1.360</td>
+    <td>kg</td>
+    <td class="num">250.00</td>
+    <td class="num">340.04</td>
+  </tr>
+  <tr>
+    <td>Consumables</td>
+    <td>Consumables</td>
+    <td class="num">1.000</td>
+    <td>lot</td>
+    <td class="num">13.35</td>
+    <td class="num">13.35</td>
+  </tr>
+  <tr>
+    <td>Labour</td>
+    <td>Hand moulding</td>
+    <td class="num">1.234</td>
+    <td>m2</td>
+    <td class="num">150.00</td>
+    <td class="num">185.06</td>
+  </tr>
+  <tr class="total"><td colspan="5">Section subtotal</td><td class="num">643.37</td></tr>
+</table>
+<h3>2.4 Cone top</h3>
+<table>
+  <tr><th>Category</th><th>Item</th><th class="num">Quantity</th><th>Unit</th><th class="num">Unit price</th><th class="num">Amount (INR)</th></tr>
+  <tr>
+    <td>Glass reinforcement</td>
+    <td>Glass – CSM</td>
+    <td class="num">6.147</td>
+    <td>kg</td>
+    <td class="num">180.00</td>
+    <td class="num">1,106.47</td>
+  </tr>
+  <tr>
+    <td>Resin</td>
+    <td>Resin – Isophthalic polyester</td>
+    <td class="num">14.343</td>
+    <td>kg</td>
+    <td class="num">250.00</td>
+    <td class="num">3,585.79</td>
+  </tr>
+  <tr>
+    <td>Consumables</td>
+    <td>Consumables</td>
+    <td class="num">1.000</td>
+    <td>lot</td>
+    <td class="num">140.77</td>
+    <td class="num">140.77</td>
+  </tr>
+  <tr>
+    <td>Labour</td>
+    <td>Hand moulding</td>
+    <td class="num">13.010</td>
+    <td>m2</td>
+    <td class="num">150.00</td>
+    <td class="num">1,951.45</td>
+  </tr>
+  <tr class="total"><td colspan="5">Section subtotal</td><td class="num">6,784.48</td></tr>
+</table>
+
+<h2>3. Accessories and additional items</h2>
+<table>
+  <tr><th>Item</th><th class="num">Quantity</th><th>Unit</th><th class="num">Unit price</th><th class="num">Amount (INR)</th></tr>
+  <tr>
+    <td>Ladder with safety cage</td>
+    <td class="num">1.00</td>
+    <td>ea</td>
+    <td class="num">25,000.00</td>
+    <td class="num">25,000.00</td>
+  </tr>
+  <tr>
+    <td>Manhole cover DN 500</td>
+    <td class="num">1.00</td>
+    <td>ea</td>
+    <td class="num">8,000.00</td>
+    <td class="num">8,000.00</td>
+  </tr>
+  <tr class="total"><td colspan="4">Accessories subtotal</td><td class="num">33,000.00</td></tr>
+</table>
+
+<h2>4. Material cost by category</h2>
+<table>
+  <tr><th>Category</th><th class="num">Amount (INR)</th></tr>
+  <tr><td>Glass reinforcement</td><td class="num">19,545.42</td></tr>
+  <tr><td>Resin</td><td class="num">48,119.79</td></tr>
+  <tr><td>Consumables</td><td class="num">2,029.96</td></tr>
+  <tr><td>Labour</td><td class="num">29,939.60</td></tr>
+  <tr><td>Accessory</td><td class="num">33,000.00</td></tr>
+</table>
+
+<h2>5. Commercial summary</h2>
+<table>
+  <tr><th>Item</th><th class="num">Amount (INR)</th></tr>
+  <tr><td>Raw materials (glass, resin)</td><td class="num">67,665.21</td></tr>
+  <tr><td>Hand moulding labour</td><td class="num">29,939.60</td></tr>
+  <tr><td>Consumables</td><td class="num">2,029.96</td></tr>
+  <tr><td>Overhead</td><td class="num">9,963.48</td></tr>
+  <tr><td>Margin</td><td class="num">21,919.65</td></tr>
+  <tr><td>Packing</td><td class="num">1,315.18</td></tr>
+  <tr><td>Freight</td><td class="num">0.00</td></tr>
+  <tr><td>Accessories</td><td class="num">33,000.00</td></tr>
+  <tr class="total"><td>Subtotal before tax</td><td class="num">165,833.07</td></tr>
+  <tr><td>Tax (18.0 %)</td><td class="num">29,849.95</td></tr>
+  <tr class="total"><td>Grand total</td><td class="num">195,683.02</td></tr>
+</table>
+
+<div class="note">
+  All prices are based on the raw material rates, labour rate and commercial percentages supplied with the input
+  specification. Changes to laminate build-up or material prices will change the totals; re-run the design after
+  any change.
+</div>
+
+<footer>
+  Example GRP Fabrication Works · Generated with tankdesigner · EN 13121-3:2008+A1:2010
+</footer>
+</body>
+</html>

@@ -175,8 +175,9 @@ class TankSpec:
     diameter_mm: float = 2000.0
     shell_height_mm: float = 3000.0
     bottom_type: str = "flat_supported"
-    top_type: str = "flat_cover"  # flat_cover | open
+    top_type: str = "flat_cover"  # flat_cover | open | cone
     top_edge_type: str = "type1"  # type1 (built-in) | type2 (simply supported)
+    cone_slope_deg: float = 15.0  # cone top slope from horizontal
     knuckle_radius_mm: float = 25.0
     design_pressure_bar: float = 0.0
     vacuum_pressure_bar: float = 0.0
@@ -283,6 +284,13 @@ class TankSpec:
             errors.append("sections.bottom must contain at least one layer")
         if self.top_type == "flat_cover" and not self.section_layers("top"):
             errors.append("sections.top is required for a flat cover top")
+        if self.top_type not in {"open", "flat_cover", "cone"}:
+            errors.append("top_type must be 'open', 'flat_cover' or 'cone'")
+        if self.top_type == "cone":
+            if not self.section_layers("top"):
+                errors.append("sections.top is required for a cone top")
+            if not (0.0 < self.cone_slope_deg < 60.0):
+                errors.append("cone_slope_deg must be between 0 and 60 degrees")
         if not self.resins:
             errors.append("at least one resin system is required")
         resin_names = {r.name for r in self.resins}
@@ -325,6 +333,7 @@ class TankSpec:
             bottom_type=str(_get(d, "bottom_type", "flat_supported")),
             top_type=str(_get(d, "top_type", "flat_cover")),
             top_edge_type=str(_get(d, "top_edge_type", "type1")),
+            cone_slope_deg=float(_get(d, "cone_slope_deg", 15.0)),
             knuckle_radius_mm=float(_get(d, "knuckle_radius_mm", 25.0)),
             design_pressure_bar=float(_get(d, "design_pressure_bar", 0.0)),
             vacuum_pressure_bar=float(_get(d, "vacuum_pressure_bar", 0.0)),
@@ -362,6 +371,7 @@ class TankSpec:
             "bottom_type": self.bottom_type,
             "top_type": self.top_type,
             "top_edge_type": self.top_edge_type,
+            "cone_slope_deg": self.cone_slope_deg,
             "knuckle_radius_mm": self.knuckle_radius_mm,
             "design_pressure_bar": self.design_pressure_bar,
             "vacuum_pressure_bar": self.vacuum_pressure_bar,

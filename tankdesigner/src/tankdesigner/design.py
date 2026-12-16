@@ -164,6 +164,12 @@ def _area_knuckle(diameter_mm: float, radius_mm: float) -> float:
     return 2.0 * math.pi * (diameter_mm / 2.0) * arc / 1e6
 
 
+def _area_cone(diameter_mm: float, slope_deg: float) -> float:
+    radius = diameter_mm / 2.0
+    slant = radius / math.cos(math.radians(slope_deg))
+    return math.pi * radius * slant / 1e6
+
+
 def _mass_per_m2(lam: LaminateResult) -> float:
     return lam.glass_mass_kg_m2 + lam.resin_mass_kg_m2
 
@@ -538,9 +544,108 @@ def design_tank(spec: TankSpec) -> DesignOutput:
     checks.extend(knuckle_checks)
 
     # =====================================================================
-    # Top (flat cover), 10.9.6
+    # Top: conical cover (10.4.5) or flat cover (10.9.6)
     # =====================================================================
-    if spec.top_type == "flat_cover":
+    phi_deg = 90.0 - spec.cone_slope_deg
+    phi = math.radians(phi_deg)
+    cone_in_range = (
+        spec.top_type == "cone"
+        and 60.0 <= phi_deg <= 75.0
+        and 0.0 <= r / D <= 0.1
+    )
+    if spec.top_type == "cone" and not cone_in_range:
+        assumptions.append(
+            f"Cone slope {spec.cone_slope_deg:g}° gives a half apex angle of {phi_deg:g}°, "
+            "outside the 60–75° range of 10.4.5.1; the cover is designed as a flat "
+            "plate as permitted there."
+        )
+    if cone_in_range:
+        top_layers = spec.section_layers("top")
+        top_lam = build_laminate(
+            "Cone top", top_layers, resins, factors.k_tension, resin_cap, liner_cap
+        )
+        p_top = bar_to_n_mm2(spec.design_pressure_bar)
+        p_snow = spec.snow_load_kn_m2 * 0.001
+        p_access = 1.5 * 0.001 if spec.top_walkable else 0.0
+        p_top_design = max(p_top, p_vac + p_snow + p_access)
+        tk_top = top_lam.thickness_mm
+        rd = r / D
+        alpha_b = 51.6 * rd**2 + 7.6 * rd + 0.13  # Eq 36a
+        beta_b = 51.6 * rd**1.6 - 8.18 * rd + 0.52  # Eq 36b
+        qx_cone = (
+            alpha_b
+            * p_top_design
+            * (1.0 / (math.sin(phi) * math.cos(phi)))
+            * (D / tk_top) ** (1.0 + beta_b)
+            * tk_top
+        )  # Eq 35
+        cone_capacity = top_lam.directions["axial"]["allowable_unit_load"]
+        e_b_top = top_lam.directions["hoop"]["flexural_modulus_n_mm2"]
+        pc_cone = (
+            13.58
+            * e_b_top
+            * math.sin(phi)
+            * math.cos(phi) ** 1.5
+            * (tk_top / D) ** 2.5
+        )  # Eq 37
+        top_checks = [
+            check(
+                "CONE-AXL",
+                "Axial unit load in the conical cover",
+                "10.4.5.1 / Eq 35, 36",
+                qx_cone,
+                cone_capacity,
+                "N/mm",
+                section="Cone top",
+                details=f"Φ = {phi_deg:g}° (slope {spec.cone_slope_deg:g}°), "
+                f"αb = {alpha_b:.3f}, βb = {beta_b:.3f}",
+                greater_or_equal=False,
+                equation="qx = αb · pD · 1/(sinΦ·cosΦ) · (D/tk)^(1+βb) · tk ≤ all.Ux",
+            ),
+        ]
+        if p_ext > 0:
+            top_checks.append(
+                check(
+                    "CONE-BUCK",
+                    "Buckling of the conical cover under external pressure",
+                    "10.4.5.2 / Eq 37",
+                    pc_cone / p_ext,
+                    factors.f_buckling,
+                    "-",
+                    section="Cone top",
+                    details=f"pc = {pc_cone:.4f} N/mm², p_ext = {p_ext:.4f} N/mm²",
+                    equation="pc = 13,58 · Eb · sinΦ · cos^1,5Φ · (t/D)^2,5 ; pc / pD ≥ F",
+                )
+            )
+        top_checks.extend(
+            [
+                check(
+                    "CONE-TMIN",
+                    "Minimum cone top laminate thickness",
+                    "8.5",
+                    tk_top,
+                    standards.MIN_LAMINATE_THICKNESS_MM,
+                    "mm",
+                    section="Cone top",
+                    equation="t ≥ 3 mm",
+                ),
+                _symmetry_check("Cone top", top_layers),
+                _sequence_check("Cone top", top_layers),
+            ]
+        )
+        sections.append(
+            SectionResult(
+                name="Cone top",
+                kind="top",
+                area_m2=_area_cone(D, spec.cone_slope_deg),
+                laminate=top_lam,
+                applied_unit_load=max(qx_cone, pc_cone),
+                checks=top_checks,
+            )
+        )
+        checks.extend(top_checks)
+
+    if spec.top_type in {"flat_cover", "cone"} and not cone_in_range:
         top_layers = spec.section_layers("top")
         top_lam = build_laminate(
             "Top cover", top_layers, resins, factors.k_tension, resin_cap, liner_cap

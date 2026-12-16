@@ -46,3 +46,11 @@ def test_gad_flat_cover_label():
     spec.sections["top"] = spec.sections["top"]
     _, svg = _gad(spec)
     assert "TOP COVER" in svg
+
+
+def test_gad_cone_top_callout():
+    spec = default_spec()
+    spec.top_type = "cone"
+    spec.cone_slope_deg = 15.0
+    _, svg = _gad(spec)
+    assert "CONE TOP 15°" in svg

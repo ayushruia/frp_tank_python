@@ -59,6 +59,10 @@ function text(id) {
   return $(id).value;
 }
 
+function toggleConeSlope() {
+  $("cone-slope-label").classList.toggle("hidden", $("top-type").value !== "cone");
+}
+
 function esc(value) {
   return String(value).replace(
     /[&<>"']/g,
@@ -234,6 +238,7 @@ function collectSpec() {
     knuckle_radius_mm: num("knuckle"),
     top_type: text("top-type"),
     top_edge_type: text("top-edge"),
+    cone_slope_deg: num("cone-slope", 15),
     design_pressure_bar: num("pressure"),
     vacuum_pressure_bar: num("vacuum"),
     liquid_density_kg_m3: num("density"),
@@ -274,6 +279,8 @@ function fillForm(spec) {
   $("liquid-level").value = spec.liquid_level_mm ?? spec.shell_height_mm;
   $("knuckle").value = spec.knuckle_radius_mm;
   $("top-type").value = spec.top_type;
+  $("cone-slope").value = spec.cone_slope_deg ?? 15;
+  toggleConeSlope();
   $("top-edge").value = spec.top_edge_type ?? "type1";
 
   $("pressure").value = spec.design_pressure_bar;
@@ -869,6 +876,7 @@ async function loadDefault() {
 $("btn-run").addEventListener("click", runDesign);
 $("btn-suggest").addEventListener("click", suggestDesign);
 $("btn-load-default").addEventListener("click", loadDefault);
+$("top-type").addEventListener("change", toggleConeSlope);
 bindResinEditors();
 bindAccessoryEditors();
 bindSectionEditors();

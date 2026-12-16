@@ -193,7 +193,8 @@ suite and builds both artifacts on `windows-latest`.
 See `examples/vertical_tank_open.json`. Key fields:
 
 - Geometry: `diameter_mm`, `shell_height_mm`, `liquid_level_mm`, `knuckle_radius_mm`,
-  `top_type` (`open` or `flat_cover`), `top_edge_type` (`type1`/`type2`).
+  `top_type` (`open`, `flat_cover` or `cone`), `top_edge_type` (`type1`/`type2`),
+  `cone_slope_deg` (cone top slope from horizontal, default 15°).
 - Design: `design_pressure_bar`, `vacuum_pressure_bar`, `liquid_density_kg_m3`,
   `design_temperature_c`, `chemical_factor_a2`, `design_method`
   (`basic`/`advanced`), `a1_basis`, `a5_source` (`table`/`test`),
@@ -225,6 +226,8 @@ See `examples/vertical_tank_open.json`. Key fields:
 - 10.2 shell membrane loads (Eq 11–14); 10.3 buckling (Eq 18, 21/22, 23).
 - 10.6.1 flat bottom knuckle (Eq 43–52).
 - 10.9.6 circular flat cover/pans (Eq 92, 96, 97).
+- 10.4.5 conical covers (Eq 35–37): a 15° cone top has a half apex angle of 75°;
+  outside the 60–75° range of 10.4.5.1 the cover is designed as a flat plate.
 
 Every check in the output carries its clause/equation reference so a reviewer can
 trace it back to the standard.

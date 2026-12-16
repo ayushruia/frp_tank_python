@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="680" viewBox="0 0 900 680" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,1 L6,4 L0,7 z" fill="#333"/></marker><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0,6 L6,0" stroke="#888" stroke-width="0.7"/></pattern></defs>
+<rect x="0" y="0" width="900" height="680" fill="#ffffff"/>
+<text x="260.0" y="100.0" font-size="13" text-anchor="middle" font-weight="bold">SIDE ELEVATION</text>
+<rect x="150.0" y="140.0" width="220.0" height="330.0" fill="#f4f7fb" stroke="#1f3b5c" stroke-width="1.6"/>
+<rect x="150.0" y="140.0" width="3.0" height="330.0" fill="url(#hatch)" stroke="none"/>
+<rect x="367.0" y="140.0" width="3.0" height="330.0" fill="url(#hatch)" stroke="none"/>
+<path d="M 150.0 470.0 Q 150.0 484.0 164.0 484.0 L 356.0 484.0 Q 370.0 484.0 370.0 470.0" fill="none" stroke="#1f3b5c" stroke-width="1.6"/>
+<line x1="164.0" y1="484.0" x2="356.0" y2="484.0" stroke="#1f3b5c" stroke-width="1.6"/>
+<path d="M 150.0 140.0 L 260.0 110.5 L 370.0 140.0" fill="none" stroke="#1f3b5c" stroke-width="1.8"/>
+<line x1="152.0" y1="162.0" x2="368.0" y2="162.0" stroke="#2b7bb9" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="378.0" y="166.0" font-size="10" text-anchor="start" font-weight="normal">LL</text>
+<rect x="152.0" y="162.0" width="216.0" height="322.0" fill="#2b7bb9" opacity="0.08"/>
+<line x1="90.0" y1="484.0" x2="430.0" y2="484.0" stroke="#555" stroke-width="1.2"/>
+<line x1="227.0" y1="239.0" x2="70.0" y2="212.6" stroke="#666" stroke-width="0.8"/>
+<text x="70.0" y="208.6" font-size="10" text-anchor="end" font-weight="normal">SHELL</text>
+<line x1="260.0" y1="484.0" x2="150.0" y2="529.0" stroke="#666" stroke-width="0.8"/>
+<text x="150.0" y="525.0" font-size="10" text-anchor="end" font-weight="normal">BOTTOM</text>
+<line x1="150.0" y1="470.0" x2="70.0" y2="515.0" stroke="#666" stroke-width="0.8"/>
+<text x="70.0" y="511.0" font-size="10" text-anchor="end" font-weight="normal">KNUCKLE r=25</text>
+<line x1="260.0" y1="110.5" x2="260.0" y2="80.0" stroke="#666" stroke-width="0.8"/>
+<text x="260.0" y="76.0" font-size="10" text-anchor="start" font-weight="normal">CONE TOP 15°</text>
+<line x1="150.0" y1="554.0" x2="370.0" y2="554.0" stroke="#333" marker-start="url(#arrow)" marker-end="url(#arrow)"/><text x="260.0" y="548.0" font-size="11" text-anchor="middle" font-weight="normal">Ø2000 mm</text>
+<line x1="416.0" y1="140.0" x2="416.0" y2="470.0" stroke="#333" marker-start="url(#arrow)" marker-end="url(#arrow)"/><text x="422.0" y="305.0" font-size="11" text-anchor="start">H = 3000 mm</text>
+<line x1="466.0" y1="110.5" x2="466.0" y2="484.0" stroke="#333" marker-start="url(#arrow)" marker-end="url(#arrow)"/><text x="472.0" y="297.3" font-size="11" text-anchor="start">3,395 mm overall</text>
+<text x="70.0" y="580.0" font-size="10" text-anchor="start" font-weight="normal">Shell t = 8.5 mm</text>
+<text x="70.0" y="596.0" font-size="10" text-anchor="start" font-weight="normal">Bottom t = 4.9 mm</text>
+<text x="650.0" y="130.0" font-size="13" text-anchor="middle" font-weight="bold">PLAN VIEW</text>
+<circle cx="650.0" cy="280.0" r="110.0" fill="#f4f7fb" stroke="#1f3b5c" stroke-width="1.6"/>
+<circle cx="650.0" cy="280.0" r="105.0" fill="none" stroke="#888" stroke-width="0.8" stroke-dasharray="4 3"/>
+<line x1="540.0" y1="280.0" x2="760.0" y2="280.0" stroke="#333" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<text x="650.0" y="272.0" font-size="11" text-anchor="middle" font-weight="normal">Ø2000 mm</text>
+<rect x="40.0" y="560.0" width="820.0" height="95.0" fill="#ffffff" stroke="#1f3b5c" stroke-width="1.2"/>
+<line x1="40.0" y1="590.0" x2="860.0" y2="590.0" stroke="#1f3b5c"/>
+<line x1="40.0" y1="622.0" x2="860.0" y2="622.0" stroke="#1f3b5c"/>
+<line x1="490.0" y1="560.0" x2="490.0" y2="655.0" stroke="#1f3b5c"/>
+<text x="50.0" y="580.0" font-size="12" text-anchor="start" font-weight="bold">Cone-roof Tank – 15° cone top</text>
+<text x="50.0" y="610.0" font-size="10" text-anchor="start" font-weight="normal">Document: FRP-TD-2026-004</text>
+<text x="50.0" y="642.0" font-size="11" text-anchor="start" font-weight="bold">GENERAL ARRANGEMENT DRAWING</text>
+<text x="500.0" y="580.0" font-size="10" text-anchor="start" font-weight="normal">Customer: Example Customer Ltd.</text>
+<text x="500.0" y="610.0" font-size="10" text-anchor="start" font-weight="normal">Rev: 0    Date: -</text>
+<text x="500.0" y="642.0" font-size="10" text-anchor="start" font-weight="normal">Designed to EN 13121-3:2008+A1:2010</text>
+<text x="50.0" y="578.0" font-size="10" text-anchor="start" font-weight="normal"></text>
+</svg>
