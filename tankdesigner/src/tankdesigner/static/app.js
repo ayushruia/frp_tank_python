@@ -17,14 +17,18 @@ const REINFORCEMENT_DEFAULTS = {
   FW: { mass_g: 600, glass: 65 },
 };
 
-/* Standard glass products (mass in g/m²). */
+/* Standard glass products (mass in g/m²).  ``angle`` fixes the winding
+   angle for CR HOOP; CR HELIX leaves it to the user. */
 const REINFORCEMENT_PRODUCTS = [
   { label: "CSM 300", reinforcement: "CSM", mass_g: 300 },
   { label: "CSM 450", reinforcement: "CSM", mass_g: 450 },
   { label: "CSM 600", reinforcement: "CSM", mass_g: 600 },
   { label: "WR 610", reinforcement: "WR", mass_g: 610 },
   { label: "WR 810", reinforcement: "WR", mass_g: 810 },
-  { label: "CR (FW)", reinforcement: "FW", mass_g: 600 },
+  { label: "CR HOOP 500", reinforcement: "FW", mass_g: 500, angle: 90 },
+  { label: "CR HOOP 1000", reinforcement: "FW", mass_g: 1000, angle: 90 },
+  { label: "CR HELIX 500", reinforcement: "FW", mass_g: 500 },
+  { label: "CR HELIX 1000", reinforcement: "FW", mass_g: 1000 },
 ];
 
 const GLASS_DENSITY_KG_M3 = 2560;
@@ -323,10 +327,14 @@ function fillForm(spec) {
 
 const MASS_OPTIONS = [300, 450, 600, 900, 1200];
 
-function reinforcementOptions(row) {
-  const match = REINFORCEMENT_PRODUCTS.find(
+function findProduct(row) {
+  return REINFORCEMENT_PRODUCTS.find(
     (p) => p.reinforcement === row.reinforcement && p.mass_g === row.mass_g
   );
+}
+
+function reinforcementOptions(row) {
+  const match = findProduct(row);
   const options = REINFORCEMENT_PRODUCTS.map((p) => {
     const value = `${p.reinforcement}|${p.mass_g}`;
     return `<option value="${value}"${match === p ? " selected" : ""}>${p.label}</option>`;
@@ -340,15 +348,17 @@ function reinforcementOptions(row) {
 }
 
 function layerRowHtml(section, row, index) {
+  const product = findProduct(row);
   let extra;
   if (row.reinforcement === "WR") {
     extra = `<label class="mini">warp fraction
       <input type="number" step="0.05" min="0" max="1" data-section="${section}"
              data-index="${index}" data-field="warp" value="${row.warp}"></label>`;
   } else if (row.reinforcement === "FW") {
+    const angleLocked = product && product.angle !== undefined ? " disabled" : "";
     extra = `<label class="mini">winding angle °
       <input type="number" step="5" min="0" max="90" data-section="${section}"
-             data-index="${index}" data-field="angle" value="${row.angle}"></label>`;
+             data-index="${index}" data-field="angle" value="${row.angle}"${angleLocked}></label>`;
   } else {
     extra = `<span class="hint">isotropic</span>`;
   }
@@ -362,7 +372,7 @@ function layerRowHtml(section, row, index) {
     <td><select ${attrs} data-field="reinforcement">${options}</select></td>
     <td><select ${attrs} data-field="resin">${resinOptions}</select></td>
     <td><input type="number" list="mass-options" min="0" step="50" ${attrs}
-               data-field="mass_g" value="${row.mass_g}"></td>
+               data-field="mass_g" value="${row.mass_g}"${product ? ' disabled title="fixed for the selected product"' : ""}></td>
     <td><input type="number" min="1" step="1" ${attrs} data-field="count" value="${row.count}"></td>
     <td><input type="number" min="1" max="99" step="1" ${attrs} data-field="glass" value="${row.glass}"></td>
     <td>${extra}</td>
@@ -588,9 +598,15 @@ function bindSectionEditors() {
     if (!row || !field) return;
     if (field === "reinforcement") {
       const [reinforcement, mass] = input.value.split("|");
+      const massG = parseFloat(mass);
+      const product = REINFORCEMENT_PRODUCTS.find(
+        (p) => p.reinforcement === reinforcement && p.mass_g === massG
+      );
       row.reinforcement = reinforcement;
-      row.mass_g = parseFloat(mass) || REINFORCEMENT_DEFAULTS[reinforcement].mass_g;
+      row.mass_g = product ? product.mass_g : massG || REINFORCEMENT_DEFAULTS[reinforcement].mass_g;
       row.glass = REINFORCEMENT_DEFAULTS[reinforcement].glass;
+      if (product && product.angle !== undefined) row.angle = product.angle;
+      else if (reinforcement === "FW" && row.angle === 90) row.angle = 75;
       renderSectionEditors();
       return;
     }

@@ -121,3 +121,5 @@ label.mini input { width: 70px; min-width: 0; }
 .thick { font-size: 11px; color: var(--accent); font-weight: bold; white-space: nowrap; }
 
 .eq { font-size: 10px; color: var(--muted); margin-top: 2px; font-weight: normal; white-space: normal; }
+
+.layer-table input:disabled { background: #eef2f7; color: var(--muted); cursor: not-allowed; }
