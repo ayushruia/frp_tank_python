@@ -20,7 +20,6 @@ const REINFORCEMENT_DEFAULTS = {
 const GLASS_DENSITY_KG_M3 = 2560;
 
 const PRICING_FIELDS = {
-  resin_price_per_kg: "price-resin",
   glass_price_per_kg: "price-glass",
   gelcoat_price_per_kg: "price-gelcoat",
   catalyst_price_per_kg: "price-catalyst",
@@ -33,8 +32,12 @@ const PRICING_FIELDS = {
   tax_pct: "tax",
 };
 
-/* Layer rows live here while editing: {reinforcement, mass_g, count, glass, warp, angle} */
+/* Layer rows live here while editing: {reinforcement, mass_g, count, glass, warp, angle, resin} */
 let layerState = { shell: [], bottom: [], top: [], knuckle: [] };
+/* Resin systems: {name, kind, density, hdt, elong, price} */
+let resinState = [];
+/* Accessories: {name, quantity, unitPrice} */
+let accessoryState = [];
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -47,14 +50,11 @@ function text(id) {
   return $(id).value;
 }
 
-function parseJsonField(id) {
-  const raw = $(id).value.trim();
-  if (!raw) return [];
-  try {
-    return JSON.parse(raw);
-  } catch (error) {
-    throw new Error(`Invalid JSON in "${id}": ${error.message}`);
-  }
+function esc(value) {
+  return String(value).replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
+  );
 }
 
 function rowFromLayer(layer) {
@@ -65,6 +65,7 @@ function rowFromLayer(layer) {
     glass: layer.glass_content_pct ?? 30,
     warp: layer.warp_fraction ?? 0.5,
     angle: layer.winding_angle_deg ?? 90,
+    resin: layer.resin ?? "",
   };
 }
 
@@ -78,7 +79,59 @@ function layerFromRow(row) {
       row.reinforcement === "CSM" ? "isotropic" : row.reinforcement === "WR" ? "hoop" : "wound",
     winding_angle_deg: row.angle,
     warp_fraction: row.warp,
+    resin: row.resin,
   };
+}
+
+function rowFromResin(resin) {
+  return {
+    name: resin.name ?? "Resin",
+    kind: resin.kind ?? "polyester",
+    density: resin.density_kg_m3 ?? 1200,
+    hdt: resin.hdt_c ?? 70,
+    elong: resin.elongation_at_break_pct ?? 2.5,
+    price: resin.price_per_kg ?? 250,
+  };
+}
+
+function resinFromRow(row) {
+  return {
+    name: row.name,
+    kind: row.kind,
+    density_kg_m3: row.density,
+    hdt_c: row.hdt,
+    elongation_at_break_pct: row.elong,
+    price_per_kg: row.price,
+  };
+}
+
+function resinByName(name) {
+  return (
+    resinState.find((r) => r.name === name) ||
+    resinState[0] || { name: "Resin", density: 1200 }
+  );
+}
+
+function rowFromAccessory(accessory) {
+  return {
+    name: accessory.name ?? "",
+    quantity: accessory.quantity ?? 1,
+    unitPrice: accessory.unit_price ?? 0,
+  };
+}
+
+function accessoryFromRow(row) {
+  return { name: row.name, quantity: row.quantity, unit_price: row.unitPrice };
+}
+
+function reconcileLayerResins() {
+  const names = new Set(resinState.map((r) => r.name));
+  const fallback = resinState[0]?.name ?? "";
+  for (const rows of Object.values(layerState)) {
+    for (const row of rows) {
+      if (!names.has(row.resin)) row.resin = fallback;
+    }
+  }
 }
 
 function signature(row) {
@@ -132,13 +185,14 @@ function sequenceInfo(rows) {
   return { valid: violations.length === 0, violations };
 }
 
-function resinDensity() {
-  return num("resin-density", 1200) || 1200;
+function resinDensityFor(row) {
+  return resinByName(row.resin).density || 1200;
 }
 
-function laminaThicknessMm(row, density = resinDensity()) {
+function laminaThicknessMm(row, density = null) {
+  const rho = density ?? resinDensityFor(row);
   const perKg =
-    1000 * (1 / GLASS_DENSITY_KG_M3 + (100 - row.glass) / (row.glass * density));
+    1000 * (1 / GLASS_DENSITY_KG_M3 + (100 - row.glass) / (row.glass * rho));
   return perKg * (row.mass_g / 1000) * row.count;
 }
 
@@ -185,15 +239,9 @@ function collectSpec() {
     snow_load_kn_m2: num("snow"),
     top_walkable: $("walkable").checked,
     test_pressure_bar: $("test-pressure").value === "" ? null : num("test-pressure"),
-    resin: {
-      name: text("resin-name"),
-      kind: text("resin-kind"),
-      density_kg_m3: num("resin-density", 1200),
-      hdt_c: num("resin-hdt", 70),
-      elongation_at_break_pct: num("resin-elong", 2.5),
-    },
+    resins: resinState.map(resinFromRow),
     sections,
-    accessories: parseJsonField("accessories"),
+    accessories: accessoryState.map(accessoryFromRow),
     pricing: { currency: text("currency") },
   };
   for (const [key, id] of Object.entries(PRICING_FIELDS)) {
@@ -234,18 +282,21 @@ function fillForm(spec) {
   $("walkable").checked = !!spec.top_walkable;
   $("test-pressure").value = spec.test_pressure_bar ?? "";
 
-  $("resin-name").value = spec.resin.name;
-  $("resin-kind").value = spec.resin.kind;
-  $("resin-density").value = spec.resin.density_kg_m3;
-  $("resin-hdt").value = spec.resin.hdt_c;
-  $("resin-elong").value = spec.resin.elongation_at_break_pct;
+  resinState = (spec.resins ?? (spec.resin ? [spec.resin] : [])).map(rowFromResin);
+  if (!resinState.length) {
+    resinState = [{ name: "Resin 1", kind: "polyester", density: 1200, hdt: 70, elong: 2.5, price: 250 }];
+  }
+  renderResinEditors();
 
   for (const def of SECTION_DEFS) {
     layerState[def.key] = (spec.sections[def.key] ?? []).map(rowFromLayer);
   }
+  reconcileLayerResins();
   renderSectionEditors();
 
-  $("accessories").value = JSON.stringify(spec.accessories ?? [], null, 2);
+  accessoryState = (spec.accessories ?? []).map(rowFromAccessory);
+  renderAccessoryEditors();
+
   $("currency").value = spec.pricing.currency;
   for (const [key, id] of Object.entries(PRICING_FIELDS)) {
     $(id).value = spec.pricing[key];
@@ -272,10 +323,14 @@ function layerRowHtml(section, row, index) {
   const options = ["CSM", "WR", "FW"]
     .map((r) => `<option${r === row.reinforcement ? " selected" : ""}>${r}</option>`)
     .join("");
+  const resinOptions = resinState
+    .map((r) => `<option${r.name === row.resin ? " selected" : ""}>${esc(r.name)}</option>`)
+    .join("");
   const attrs = `data-section="${section}" data-index="${index}"`;
   return `<tr>
     <td class="seq">${index + 1}</td>
     <td><select ${attrs} data-field="reinforcement">${options}</select></td>
+    <td><select ${attrs} data-field="resin">${resinOptions}</select></td>
     <td><input type="number" list="mass-options" min="0" step="50" ${attrs}
                data-field="mass_g" value="${row.mass_g}"></td>
     <td><input type="number" min="1" step="1" ${attrs} data-field="count" value="${row.count}"></td>
@@ -310,7 +365,7 @@ function renderSectionEditors() {
     const rows = layerState[def.key];
     const table = rows.length
       ? `<table class="layer-table">
-          <thead><tr><th>#</th><th>Reinforcement</th><th>Mass g/m²</th><th>Layers</th>
+          <thead><tr><th>#</th><th>Reinforcement</th><th>Resin</th><th>Mass g/m²</th><th>Layers</th>
           <th>Glass %</th><th>Extra</th><th class="num">t mm</th><th></th></tr></thead>
           <tbody>${rows.map((row, i) => layerRowHtml(def.key, row, i)).join("")}</tbody>
         </table>`
@@ -367,6 +422,129 @@ function refreshThickness(section) {
   });
   const total = block.querySelector(`[data-total-thickness="${section}"]`);
   if (total) total.textContent = `t = ${sectionThicknessMm(rows).toFixed(2)} mm`;
+}
+
+/* --------------------------------------------------------- resin editor */
+
+const RESIN_KINDS = ["polyester", "vinylester", "furane", "phenolic", "epoxy"];
+
+function renderResinEditors() {
+  const rows = resinState
+    .map(
+      (row, i) => `<tr>
+        <td class="seq">${i + 1}</td>
+        <td><input type="text" data-rindex="${i}" data-rfield="name" value="${esc(row.name)}"></td>
+        <td><select data-rindex="${i}" data-rfield="kind">${RESIN_KINDS.map(
+          (k) => `<option${k === row.kind ? " selected" : ""}>${k}</option>`
+        ).join("")}</select></td>
+        <td><input type="number" min="0" step="10" data-rindex="${i}" data-rfield="density" value="${row.density}"></td>
+        <td><input type="number" min="0" step="1" data-rindex="${i}" data-rfield="hdt" value="${row.hdt}"></td>
+        <td><input type="number" min="0" step="0.1" data-rindex="${i}" data-rfield="elong" value="${row.elong}"></td>
+        <td><input type="number" min="0" step="10" data-rindex="${i}" data-rfield="price" value="${row.price}"></td>
+        <td class="row-actions"><button type="button" title="remove" data-raction="remove" data-rindex="${i}">✕</button></td>
+      </tr>`
+    )
+    .join("");
+  $("resin-editors").innerHTML = `<table class="layer-table">
+      <thead><tr><th>#</th><th>Name</th><th>Type</th><th>Density kg/m³</th><th>HDT °C</th>
+      <th>Elongation %</th><th>Price / kg</th><th></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <button class="btn small" type="button" data-raction="add">+ Add resin system</button>`;
+}
+
+function refreshAllThickness() {
+  for (const def of SECTION_DEFS) refreshThickness(def.key);
+}
+
+function bindResinEditors() {
+  const container = $("resin-editors");
+
+  container.addEventListener("input", (event) => {
+    const input = event.target;
+    if (input.dataset.rfield === undefined) return;
+    const row = resinState[Number(input.dataset.rindex)];
+    if (!row) return;
+    const field = input.dataset.rfield;
+    row[field] = input.type === "number" ? parseFloat(input.value) || 0 : input.value;
+    if (field === "density") refreshAllThickness();
+  });
+
+  container.addEventListener("change", (event) => {
+    const input = event.target;
+    if (!input.matches("select") && input.dataset.rfield !== "name") return;
+    reconcileLayerResins();
+    renderResinEditors();
+    renderSectionEditors();
+  });
+
+  container.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-raction]");
+    if (!button) return;
+    if (button.dataset.raction === "add") {
+      resinState.push({
+        name: `Resin ${resinState.length + 1}`,
+        kind: "polyester",
+        density: 1200,
+        hdt: 70,
+        elong: 2.5,
+        price: 250,
+      });
+    } else {
+      resinState.splice(Number(button.dataset.rindex), 1);
+      if (!resinState.length) {
+        resinState.push({ name: "Resin 1", kind: "polyester", density: 1200, hdt: 70, elong: 2.5, price: 250 });
+      }
+    }
+    reconcileLayerResins();
+    renderResinEditors();
+    renderSectionEditors();
+  });
+}
+
+/* ----------------------------------------------------- accessory editor */
+
+function renderAccessoryEditors() {
+  const rows = accessoryState
+    .map(
+      (row, i) => `<tr>
+        <td class="seq">${i + 1}</td>
+        <td><input type="text" data-aindex="${i}" data-afield="name" value="${esc(row.name)}"></td>
+        <td><input type="number" min="0" step="1" data-aindex="${i}" data-afield="quantity" value="${row.quantity}"></td>
+        <td><input type="number" min="0" step="100" data-aindex="${i}" data-afield="unitPrice" value="${row.unitPrice}"></td>
+        <td class="row-actions"><button type="button" title="remove" data-araction="remove" data-aindex="${i}">✕</button></td>
+      </tr>`
+    )
+    .join("");
+  $("accessory-editors").innerHTML = `<table class="layer-table">
+      <thead><tr><th>#</th><th>Item</th><th>Quantity</th><th>Unit price</th><th></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <button class="btn small" type="button" data-araction="add">+ Add accessory</button>`;
+}
+
+function bindAccessoryEditors() {
+  const container = $("accessory-editors");
+
+  container.addEventListener("input", (event) => {
+    const input = event.target;
+    if (input.dataset.afield === undefined) return;
+    const row = accessoryState[Number(input.dataset.aindex)];
+    if (!row) return;
+    row[input.dataset.afield] =
+      input.type === "number" ? parseFloat(input.value) || 0 : input.value;
+  });
+
+  container.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-araction]");
+    if (!button) return;
+    if (button.dataset.araction === "add") {
+      accessoryState.push({ name: "New accessory", quantity: 1, unitPrice: 0 });
+    } else {
+      accessoryState.splice(Number(button.dataset.aindex), 1);
+    }
+    renderAccessoryEditors();
+  });
 }
 
 function bindSectionEditors() {
@@ -668,8 +846,7 @@ async function loadDefault() {
 $("btn-run").addEventListener("click", runDesign);
 $("btn-suggest").addEventListener("click", suggestDesign);
 $("btn-load-default").addEventListener("click", loadDefault);
-$("resin-density").addEventListener("input", () => {
-  for (const def of SECTION_DEFS) refreshThickness(def.key);
-});
+bindResinEditors();
+bindAccessoryEditors();
 bindSectionEditors();
 loadDefault();

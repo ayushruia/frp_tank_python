@@ -103,22 +103,13 @@
       </fieldset>
 
       <fieldset>
-        <legend>Resin system</legend>
-        <div class="grid">
-          <label>Name <input id="resin-name" type="text"></label>
-          <label>Type
-            <select id="resin-kind">
-              <option value="polyester">Polyester</option>
-              <option value="vinylester">Vinyl ester</option>
-              <option value="furane">Furane</option>
-              <option value="phenolic">Phenolic</option>
-              <option value="epoxy">Epoxy</option>
-            </select>
-          </label>
-          <label>Density (kg/m³) <input id="resin-density" type="number" step="any"></label>
-          <label>HDT (°C) <input id="resin-hdt" type="number" step="any"></label>
-          <label>Elongation at break (%) <input id="resin-elong" type="number" step="any"></label>
-        </div>
+        <legend>Resin systems</legend>
+        <p class="hint">
+          Each layer picks its resin system by name. HDT, elongation and price are
+          evaluated per resin; the design uses the lowest HDT and the strictest
+          strain limit.
+        </p>
+        <div id="resin-editors"></div>
       </fieldset>
 
       <fieldset>
@@ -138,7 +129,6 @@
         <legend>Raw material prices &amp; commercial rates</legend>
         <div class="grid">
           <label>Currency <input id="currency" type="text"></label>
-          <label>Resin price / kg <input id="price-resin" type="number" step="any"></label>
           <label>Glass price / kg <input id="price-glass" type="number" step="any"></label>
           <label>Gel coat price / kg <input id="price-gelcoat" type="number" step="any"></label>
           <label>Catalyst price / kg <input id="price-catalyst" type="number" step="any"></label>
@@ -153,9 +143,9 @@
       </fieldset>
 
       <fieldset>
-        <legend>Accessories <span class="hint">JSON list</span></legend>
-        <textarea id="accessories" rows="4"></textarea>
-        <p class="hint">Each item: {"name": "Ladder", "quantity": 1, "unit_price": 25000}.</p>
+        <legend>Accessories</legend>
+        <p class="hint">Additional items rolled into the final price and the quotation.</p>
+        <div id="accessory-editors"></div>
       </fieldset>
     </section>
 

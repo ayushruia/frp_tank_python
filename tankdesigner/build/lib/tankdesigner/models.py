@@ -48,6 +48,7 @@ class ResinSystem:
     density_kg_m3: float = 1200.0
     hdt_c: float = 70.0
     elongation_at_break_pct: float = 2.5
+    price_per_kg: float = 250.0
 
     @classmethod
     def from_dict(cls, d: dict[str, Any] | None) -> "ResinSystem":
@@ -60,6 +61,7 @@ class ResinSystem:
             elongation_at_break_pct=float(
                 _get(d, "elongation_at_break_pct", cls.elongation_at_break_pct)
             ),
+            price_per_kg=float(_get(d, "price_per_kg", cls.price_per_kg)),
         )
 
 
@@ -82,13 +84,10 @@ class Layer:
     orientation: str = "isotropic"
     winding_angle_deg: float = 90.0
     warp_fraction: float = 0.5
+    resin: str = ""  # name of the resin system from TankSpec.resins
 
     def __post_init__(self) -> None:
         self.reinforcement = self.reinforcement.upper()
-        if self.reinforcement in {"CSM", "WR"}:
-            self.glass_content_pct = 30.0 if self.reinforcement == "CSM" else 50.0
-        if self.reinforcement == "FW":
-            self.glass_content_pct = 65.0
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> "Layer":
@@ -100,6 +99,7 @@ class Layer:
             orientation=str(_get(d, "orientation", "isotropic")),
             winding_angle_deg=float(_get(d, "winding_angle_deg", 90.0)),
             warp_fraction=float(_get(d, "warp_fraction", 0.5)),
+            resin=str(_get(d, "resin", "")),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -111,6 +111,7 @@ class Layer:
             "orientation": self.orientation,
             "winding_angle_deg": self.winding_angle_deg,
             "warp_fraction": self.warp_fraction,
+            "resin": self.resin,
         }
 
 
@@ -141,7 +142,6 @@ class PricingInput:
     """User-supplied economics.  All prices are per kilogram unless stated."""
 
     currency: str = "INR"
-    resin_price_per_kg: float = 250.0
     glass_price_per_kg: float = 180.0
     gelcoat_price_per_kg: float = 400.0
     catalyst_price_per_kg: float = 300.0
@@ -197,7 +197,7 @@ class TankSpec:
     a5_tension: float | None = None
     a5_flexural: float | None = None
     design_life_years: float = 10.0
-    resin: ResinSystem = field(default_factory=ResinSystem)
+    resins: list[ResinSystem] = field(default_factory=lambda: [ResinSystem()])
     sections: dict[str, list[Layer]] = field(default_factory=dict)
     thermoplastic_liner: str | None = None  # e.g. "PVC-U"
     wind_pressure_kn_m2: float = 0.0
@@ -208,6 +208,44 @@ class TankSpec:
     pricing: PricingInput = field(default_factory=PricingInput)
 
     # -- helpers -------------------------------------------------------
+    def __post_init__(self) -> None:
+        self.normalize()
+
+    def normalize(self) -> None:
+        """Resolve missing resin references on the section layers.
+
+        Called after construction and again before validation, because
+        callers may replace ``sections`` entries later.
+        """
+        if not self.resins:
+            self.resins = [ResinSystem()]
+        names = {r.name for r in self.resins}
+        for layers in self.sections.values():
+            for layer in layers:
+                if not layer.resin or layer.resin not in names:
+                    layer.resin = self.resins[0].name
+
+    @property
+    def resin(self) -> ResinSystem:
+        """First resin system (convenience / backward compatibility)."""
+        return self.resins[0]
+
+    def resin_by_name(self, name: str) -> ResinSystem:
+        for resin in self.resins:
+            if resin.name == name:
+                return resin
+        return self.resins[0]
+
+    def used_resins(self) -> list[ResinSystem]:
+        """Resin systems referenced by at least one layer, in order."""
+        used: list[ResinSystem] = []
+        for layers in self.sections.values():
+            for layer in layers:
+                resin = self.resin_by_name(layer.resin)
+                if resin not in used:
+                    used.append(resin)
+        return used or list(self.resins)
+
     @property
     def liquid_level(self) -> float:
         return self.shell_height_mm if self.liquid_level_mm is None else self.liquid_level_mm
@@ -251,8 +289,14 @@ class TankSpec:
             errors.append("sections.bottom must contain at least one layer")
         if self.top_type == "flat_cover" and not self.section_layers("top"):
             errors.append("sections.top is required for a flat cover top")
-        if self.resin.hdt_c <= 40:
-            errors.append("resin.hdt_c must be greater than 40 C for the A3 factor")
+        if not self.resins:
+            errors.append("at least one resin system is required")
+        resin_names = {r.name for r in self.resins}
+        for resin in self.resins:
+            if resin.hdt_c <= 40:
+                errors.append(
+                    f"resin '{resin.name}': hdt_c must be greater than 40 C for the A3 factor"
+                )
         for name, layers in self.sections.items():
             if not layers:
                 errors.append(f"sections.{name} is empty")
@@ -261,6 +305,10 @@ class TankSpec:
                     errors.append(f"sections.{name}: layer mass must be positive")
                 if not (0 < layer.glass_content_pct < 100):
                     errors.append(f"sections.{name}: glass content must be between 0 and 100 %")
+                if layer.resin not in resin_names:
+                    errors.append(
+                        f"sections.{name}: unknown resin system '{layer.resin}'"
+                    )
         return errors
 
     @classmethod
@@ -270,6 +318,12 @@ class TankSpec:
             str(name): [Layer.from_dict(x) for x in layers]
             for name, layers in sections_raw.items()
         }
+        if d.get("resins") is not None:
+            resins = [ResinSystem.from_dict(x) for x in d["resins"]]
+        elif d.get("resin") is not None:
+            resins = [ResinSystem.from_dict(d["resin"])]
+        else:
+            resins = [ResinSystem()]
         return cls(
             project=ProjectInfo.from_dict(d.get("project")),
             diameter_mm=float(_get(d, "diameter_mm", 2000.0)),
@@ -293,7 +347,7 @@ class TankSpec:
             a5_tension=(None if d.get("a5_tension") is None else float(d["a5_tension"])),
             a5_flexural=(None if d.get("a5_flexural") is None else float(d["a5_flexural"])),
             design_life_years=float(_get(d, "design_life_years", 10.0)),
-            resin=ResinSystem.from_dict(d.get("resin")),
+            resins=resins,
             sections=sections,
             thermoplastic_liner=d.get("thermoplastic_liner"),
             wind_pressure_kn_m2=float(_get(d, "wind_pressure_kn_m2", 0.0)),
@@ -328,7 +382,10 @@ class TankSpec:
             "a5_tension": self.a5_tension,
             "a5_flexural": self.a5_flexural,
             "design_life_years": self.design_life_years,
-            "resin": {f: getattr(self.resin, f) for f in self.resin.__dataclass_fields__},
+            "resins": [
+                {f: getattr(resin, f) for f in resin.__dataclass_fields__}
+                for resin in self.resins
+            ],
             "sections": {k: [x.to_dict() for x in v] for k, v in self.sections.items()},
             "thermoplastic_liner": self.thermoplastic_liner,
             "wind_pressure_kn_m2": self.wind_pressure_kn_m2,
@@ -358,6 +415,7 @@ class LayerResult:
     allowable_unit_load: float
     glass_mass_kg_m2: float
     resin_mass_kg_m2: float
+    resin: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {f: getattr(self, f) for f in self.__dataclass_fields__}

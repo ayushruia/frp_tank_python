@@ -9,31 +9,29 @@ The result is ``dist\\tankdesigner.exe`` (console executable) with the
 report templates and web front end bundled inside.
 """
 
-from PyInstaller.utils.hooks import collect_data_files
+import os
+
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules
+
+# Paths inside a spec are resolved relative to the spec file's folder
+# (SPECPATH = .../tankdesigner/packaging), so anchor everything at the
+# project root to make the build independent of the working directory.
+project_root = os.path.abspath(os.path.join(SPECPATH, os.pardir))
+src_dir = os.path.join(project_root, "src")
 
 datas = collect_data_files("tankdesigner")
 
-hiddenimports = [
+# uvicorn loads its loop/protocol implementations dynamically; collect the
+# submodules that actually exist on the build machine (Windows: h11,
+# httptools, websockets, asyncio...).
+hiddenimports = collect_submodules("uvicorn") + [
     "tankdesigner.web",
-    "uvicorn",
-    "uvicorn.logging",
-    "uvicorn.loops",
-    "uvicorn.loops.auto",
-    "uvicorn.loops.asyncio",
-    "uvicorn.protocols",
-    "uvicorn.protocols.http",
-    "uvicorn.protocols.http.auto",
-    "uvicorn.protocols.http.h11_impl",
-    "uvicorn.protocols.websockets",
-    "uvicorn.protocols.websockets.auto",
-    "uvicorn.lifespan",
-    "uvicorn.lifespan.on",
     "jinja2.ext",
 ]
 
 a = Analysis(
-    ["src/tankdesigner/__main__.py"],
-    pathex=["src"],
+    [os.path.join(src_dir, "tankdesigner", "__main__.py")],
+    pathex=[src_dir],
     binaries=[],
     datas=datas,
     hiddenimports=hiddenimports,

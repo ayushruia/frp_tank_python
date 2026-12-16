@@ -29,13 +29,16 @@
   "a5_tension": null,
   "a5_flexural": null,
   "design_life_years": 10.0,
-  "resin": {
-    "name": "Isophthalic polyester",
-    "kind": "polyester",
-    "density_kg_m3": 1200.0,
-    "hdt_c": 70.0,
-    "elongation_at_break_pct": 2.5
-  },
+  "resins": [
+    {
+      "name": "Isophthalic polyester",
+      "kind": "polyester",
+      "density_kg_m3": 1200.0,
+      "hdt_c": 70.0,
+      "elongation_at_break_pct": 2.5,
+      "price_per_kg": 250.0
+    }
+  ],
   "sections": {
     "shell": [
       {
@@ -45,7 +48,8 @@
         "glass_content_pct": 30.0,
         "orientation": "isotropic",
         "winding_angle_deg": 90.0,
-        "warp_fraction": 0.5
+        "warp_fraction": 0.5,
+        "resin": "Isophthalic polyester"
       },
       {
         "reinforcement": "WR",
@@ -54,7 +58,8 @@
         "glass_content_pct": 50.0,
         "orientation": "isotropic",
         "winding_angle_deg": 90.0,
-        "warp_fraction": 0.5
+        "warp_fraction": 0.5,
+        "resin": "Isophthalic polyester"
       },
       {
         "reinforcement": "CSM",
@@ -63,7 +68,8 @@
         "glass_content_pct": 30.0,
         "orientation": "isotropic",
         "winding_angle_deg": 90.0,
-        "warp_fraction": 0.5
+        "warp_fraction": 0.5,
+        "resin": "Isophthalic polyester"
       },
       {
         "reinforcement": "WR",
@@ -72,7 +78,8 @@
         "glass_content_pct": 50.0,
         "orientation": "isotropic",
         "winding_angle_deg": 90.0,
-        "warp_fraction": 0.5
+        "warp_fraction": 0.5,
+        "resin": "Isophthalic polyester"
       },
       {
         "reinforcement": "CSM",
@@ -81,7 +88,8 @@
         "glass_content_pct": 30.0,
         "orientation": "isotropic",
         "winding_angle_deg": 90.0,
-        "warp_fraction": 0.5
+        "warp_fraction": 0.5,
+        "resin": "Isophthalic polyester"
       },
       {
         "reinforcement": "WR",
@@ -90,7 +98,8 @@
         "glass_content_pct": 50.0,
         "orientation": "isotropic",
         "winding_angle_deg": 90.0,
-        "warp_fraction": 0.5
+        "warp_fraction": 0.5,
+        "resin": "Isophthalic polyester"
       },
       {
         "reinforcement": "CSM",
@@ -99,7 +108,8 @@
         "glass_content_pct": 30.0,
         "orientation": "isotropic",
         "winding_angle_deg": 90.0,
-        "warp_fraction": 0.5
+        "warp_fraction": 0.5,
+        "resin": "Isophthalic polyester"
       }
     ],
     "bottom": [
@@ -110,7 +120,8 @@
         "glass_content_pct": 30.0,
         "orientation": "isotropic",
         "winding_angle_deg": 90.0,
-        "warp_fraction": 0.5
+        "warp_fraction": 0.5,
+        "resin": "Isophthalic polyester"
       },
       {
         "reinforcement": "WR",
@@ -119,7 +130,8 @@
         "glass_content_pct": 50.0,
         "orientation": "isotropic",
         "winding_angle_deg": 90.0,
-        "warp_fraction": 0.5
+        "warp_fraction": 0.5,
+        "resin": "Isophthalic polyester"
       },
       {
         "reinforcement": "CSM",
@@ -128,7 +140,8 @@
         "glass_content_pct": 30.0,
         "orientation": "isotropic",
         "winding_angle_deg": 90.0,
-        "warp_fraction": 0.5
+        "warp_fraction": 0.5,
+        "resin": "Isophthalic polyester"
       }
     ],
     "top": [
@@ -139,7 +152,8 @@
         "glass_content_pct": 30.0,
         "orientation": "isotropic",
         "winding_angle_deg": 90.0,
-        "warp_fraction": 0.5
+        "warp_fraction": 0.5,
+        "resin": ""
       }
     ],
     "knuckle": [
@@ -150,7 +164,8 @@
         "glass_content_pct": 30.0,
         "orientation": "isotropic",
         "winding_angle_deg": 90.0,
-        "warp_fraction": 0.5
+        "warp_fraction": 0.5,
+        "resin": "Isophthalic polyester"
       }
     ]
   },
@@ -173,7 +188,6 @@
   ],
   "pricing": {
     "currency": "INR",
-    "resin_price_per_kg": 250.0,
     "glass_price_per_kg": 180.0,
     "gelcoat_price_per_kg": 400.0,
     "catalyst_price_per_kg": 300.0,

@@ -42,13 +42,16 @@
     "a5_tension": null,
     "a5_flexural": null,
     "design_life_years": 10.0,
-    "resin": {
-      "name": "Isophthalic polyester",
-      "kind": "polyester",
-      "density_kg_m3": 1200.0,
-      "hdt_c": 70.0,
-      "elongation_at_break_pct": 2.5
-    },
+    "resins": [
+      {
+        "name": "Isophthalic polyester",
+        "kind": "polyester",
+        "density_kg_m3": 1200.0,
+        "hdt_c": 70.0,
+        "elongation_at_break_pct": 2.5,
+        "price_per_kg": 250.0
+      }
+    ],
     "sections": {
       "shell": [
         {
@@ -58,7 +61,8 @@
           "glass_content_pct": 30.0,
           "orientation": "isotropic",
           "winding_angle_deg": 90.0,
-          "warp_fraction": 0.5
+          "warp_fraction": 0.5,
+          "resin": "Isophthalic polyester"
         },
         {
           "reinforcement": "WR",
@@ -67,7 +71,8 @@
           "glass_content_pct": 50.0,
           "orientation": "isotropic",
           "winding_angle_deg": 90.0,
-          "warp_fraction": 0.5
+          "warp_fraction": 0.5,
+          "resin": "Isophthalic polyester"
         },
         {
           "reinforcement": "CSM",
@@ -76,7 +81,8 @@
           "glass_content_pct": 30.0,
           "orientation": "isotropic",
           "winding_angle_deg": 90.0,
-          "warp_fraction": 0.5
+          "warp_fraction": 0.5,
+          "resin": "Isophthalic polyester"
         },
         {
           "reinforcement": "WR",
@@ -85,7 +91,8 @@
           "glass_content_pct": 50.0,
           "orientation": "isotropic",
           "winding_angle_deg": 90.0,
-          "warp_fraction": 0.5
+          "warp_fraction": 0.5,
+          "resin": "Isophthalic polyester"
         },
         {
           "reinforcement": "CSM",
@@ -94,7 +101,8 @@
           "glass_content_pct": 30.0,
           "orientation": "isotropic",
           "winding_angle_deg": 90.0,
-          "warp_fraction": 0.5
+          "warp_fraction": 0.5,
+          "resin": "Isophthalic polyester"
         },
         {
           "reinforcement": "WR",
@@ -103,7 +111,8 @@
           "glass_content_pct": 50.0,
           "orientation": "isotropic",
           "winding_angle_deg": 90.0,
-          "warp_fraction": 0.5
+          "warp_fraction": 0.5,
+          "resin": "Isophthalic polyester"
         },
         {
           "reinforcement": "CSM",
@@ -112,7 +121,8 @@
           "glass_content_pct": 30.0,
           "orientation": "isotropic",
           "winding_angle_deg": 90.0,
-          "warp_fraction": 0.5
+          "warp_fraction": 0.5,
+          "resin": "Isophthalic polyester"
         }
       ],
       "bottom": [
@@ -123,7 +133,8 @@
           "glass_content_pct": 30.0,
           "orientation": "isotropic",
           "winding_angle_deg": 90.0,
-          "warp_fraction": 0.5
+          "warp_fraction": 0.5,
+          "resin": "Isophthalic polyester"
         },
         {
           "reinforcement": "WR",
@@ -132,7 +143,8 @@
           "glass_content_pct": 50.0,
           "orientation": "isotropic",
           "winding_angle_deg": 90.0,
-          "warp_fraction": 0.5
+          "warp_fraction": 0.5,
+          "resin": "Isophthalic polyester"
         },
         {
           "reinforcement": "CSM",
@@ -141,7 +153,8 @@
           "glass_content_pct": 30.0,
           "orientation": "isotropic",
           "winding_angle_deg": 90.0,
-          "warp_fraction": 0.5
+          "warp_fraction": 0.5,
+          "resin": "Isophthalic polyester"
         }
       ],
       "top": [
@@ -152,7 +165,8 @@
           "glass_content_pct": 30.0,
           "orientation": "isotropic",
           "winding_angle_deg": 90.0,
-          "warp_fraction": 0.5
+          "warp_fraction": 0.5,
+          "resin": "Isophthalic polyester"
         }
       ],
       "knuckle": [
@@ -163,7 +177,8 @@
           "glass_content_pct": 30.0,
           "orientation": "isotropic",
           "winding_angle_deg": 90.0,
-          "warp_fraction": 0.5
+          "warp_fraction": 0.5,
+          "resin": "Isophthalic polyester"
         }
       ]
     },
@@ -186,7 +201,6 @@
     ],
     "pricing": {
       "currency": "INR",
-      "resin_price_per_kg": 250.0,
       "glass_price_per_kg": 180.0,
       "gelcoat_price_per_kg": 400.0,
       "catalyst_price_per_kg": 300.0,
@@ -272,7 +286,8 @@
             "unit_modulus": 14000.0,
             "allowable_unit_load": 22.5,
             "glass_mass_kg_m2": 0.9,
-            "resin_mass_kg_m2": 2.1
+            "resin_mass_kg_m2": 2.1,
+            "resin": "Isophthalic polyester"
           },
           {
             "reinforcement": "WR",
@@ -285,7 +300,8 @@
             "unit_modulus": 16000.0,
             "allowable_unit_load": 17.142857142857142,
             "glass_mass_kg_m2": 0.6,
-            "resin_mass_kg_m2": 0.6
+            "resin_mass_kg_m2": 0.6,
+            "resin": "Isophthalic polyester"
           },
           {
             "reinforcement": "CSM",
@@ -298,7 +314,8 @@
             "unit_modulus": 14000.0,
             "allowable_unit_load": 11.25,
             "glass_mass_kg_m2": 0.45,
-            "resin_mass_kg_m2": 1.05
+            "resin_mass_kg_m2": 1.05,
+            "resin": "Isophthalic polyester"
           },
           {
             "reinforcement": "WR",
@@ -311,7 +328,8 @@
             "unit_modulus": 16000.0,
             "allowable_unit_load": 17.142857142857142,
             "glass_mass_kg_m2": 0.6,
-            "resin_mass_kg_m2": 0.6
+            "resin_mass_kg_m2": 0.6,
+            "resin": "Isophthalic polyester"
           },
           {
             "reinforcement": "CSM",
@@ -324,7 +342,8 @@
             "unit_modulus": 14000.0,
             "allowable_unit_load": 11.25,
             "glass_mass_kg_m2": 0.45,
-            "resin_mass_kg_m2": 1.05
+            "resin_mass_kg_m2": 1.05,
+            "resin": "Isophthalic polyester"
           },
           {
             "reinforcement": "WR",
@@ -337,7 +356,8 @@
             "unit_modulus": 16000.0,
             "allowable_unit_load": 17.142857142857142,
             "glass_mass_kg_m2": 0.6,
-            "resin_mass_kg_m2": 0.6
+            "resin_mass_kg_m2": 0.6,
+            "resin": "Isophthalic polyester"
           },
           {
             "reinforcement": "CSM",
@@ -350,7 +370,8 @@
             "unit_modulus": 14000.0,
             "allowable_unit_load": 22.5,
             "glass_mass_kg_m2": 0.9,
-            "resin_mass_kg_m2": 2.1
+            "resin_mass_kg_m2": 2.1,
+            "resin": "Isophthalic polyester"
           }
         ],
         "thickness_mm": 8.5078125,
@@ -511,7 +532,8 @@
             "unit_modulus": 14000.0,
             "allowable_unit_load": 22.5,
             "glass_mass_kg_m2": 0.9,
-            "resin_mass_kg_m2": 2.1
+            "resin_mass_kg_m2": 2.1,
+            "resin": "Isophthalic polyester"
           },
           {
             "reinforcement": "WR",
@@ -524,7 +546,8 @@
             "unit_modulus": 16000.0,
             "allowable_unit_load": 17.142857142857142,
             "glass_mass_kg_m2": 0.6,
-            "resin_mass_kg_m2": 0.6
+            "resin_mass_kg_m2": 0.6,
+            "resin": "Isophthalic polyester"
           },
           {
             "reinforcement": "CSM",
@@ -537,7 +560,8 @@
             "unit_modulus": 14000.0,
             "allowable_unit_load": 22.5,
             "glass_mass_kg_m2": 0.9,
-            "resin_mass_kg_m2": 2.1
+            "resin_mass_kg_m2": 2.1,
+            "resin": "Isophthalic polyester"
           }
         ],
         "thickness_mm": 4.9375,
@@ -638,7 +662,8 @@
             "unit_modulus": 14000.0,
             "allowable_unit_load": 56.25,
             "glass_mass_kg_m2": 2.25,
-            "resin_mass_kg_m2": 5.25
+            "resin_mass_kg_m2": 5.25,
+            "resin": "Isophthalic polyester"
           }
         ],
         "thickness_mm": 5.253906249999999,
@@ -739,7 +764,8 @@
             "unit_modulus": 14000.0,
             "allowable_unit_load": 303.75,
             "glass_mass_kg_m2": 12.15,
-            "resin_mass_kg_m2": 28.35
+            "resin_mass_kg_m2": 28.35,
+            "resin": "Isophthalic polyester"
           }
         ],
         "thickness_mm": 28.371093749999996,
@@ -1162,7 +1188,7 @@
           },
           {
             "category": "Resin",
-            "item": "Resin",
+            "item": "Resin \u2013 Isophthalic polyester",
             "quantity": 48.094641933806145,
             "unit": "kg",
             "unit_price": 250.0,
@@ -1224,11 +1250,11 @@
           },
           {
             "category": "Resin",
-            "item": "Resin",
-            "quantity": 5.700105710673321,
+            "item": "Resin \u2013 Isophthalic polyester",
+            "quantity": 5.700105710673322,
             "unit": "kg",
             "unit_price": 250.0,
-            "amount": 1425.0264276683301
+            "amount": 1425.0264276683304
           },
           {
             "category": "Catalyst",
@@ -1271,7 +1297,7 @@
             "amount": 848.2300164692441
           }
         ],
-        "subtotal": 3165.0814119492584
+        "subtotal": 3165.081411949259
       },
       {
         "section": "Knuckle",
@@ -1286,7 +1312,7 @@
           },
           {
             "category": "Resin",
-            "item": "Resin",
+            "item": "Resin \u2013 Isophthalic polyester",
             "quantity": 0.8160929139150763,
             "unit": "kg",
             "unit_price": 250.0,
@@ -1348,7 +1374,7 @@
           },
           {
             "category": "Resin",
-            "item": "Resin",
+            "item": "Resin \u2013 Isophthalic polyester",
             "quantity": 33.666249353664305,
             "unit": "kg",
             "unit_price": 250.0,

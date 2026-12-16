@@ -32,6 +32,7 @@ def run_design(
     include_pricing: bool = True,
     include_gad: bool = True,
 ) -> DesignResult:
+    spec.normalize()
     errors = spec.validate()
     if errors:
         raise SpecError(errors)
@@ -86,6 +87,7 @@ def _grow_symmetric(layers: list[Layer]) -> list[Layer]:
         orientation=template.orientation,
         winding_angle_deg=template.winding_angle_deg,
         warp_fraction=template.warp_fraction,
+        resin=template.resin,
     )
     return [extra, *layers, extra]
 
@@ -149,13 +151,15 @@ def default_spec() -> TankSpec:
         a1_basis="sample_laminates_basic",
         a5_source="table",
         design_life_years=10.0,
-        resin=ResinSystem(
-            name="Isophthalic polyester",
-            kind="polyester",
-            density_kg_m3=1200.0,
-            hdt_c=70.0,
-            elongation_at_break_pct=2.5,
-        ),
+        resins=[
+            ResinSystem(
+                name="Isophthalic polyester",
+                kind="polyester",
+                density_kg_m3=1200.0,
+                hdt_c=70.0,
+                elongation_at_break_pct=2.5,
+            )
+        ],
         sections={
             "shell": [
                 Layer("CSM", 0.45, count=2, glass_content_pct=30.0),

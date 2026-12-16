@@ -97,11 +97,12 @@ def a5_from_table(row: str, design_life_years: float, tension: bool) -> float:
 
 def compute_design_factors(spec: TankSpec) -> DesignFactors:
     notes: list[str] = []
-    resin = spec.resin
+    used_resins = spec.used_resins()
+    governing_hdt = min(resin.hdt_c for resin in used_resins)
 
     a1 = standards.A1_VALUES[spec.a1_basis]
     a2 = spec.chemical_factor_a2
-    a3 = a3_factor(spec.design_temperature_c, resin.hdt_c, spec.insulated)
+    a3 = a3_factor(spec.design_temperature_c, governing_hdt, spec.insulated)
     a4 = standards.MAX_A4
 
     shell_layers = spec.section_layers("shell")
@@ -131,10 +132,11 @@ def compute_design_factors(spec: TankSpec) -> DesignFactors:
     f_buckling = max(base * math.sqrt(a5_flexural), minima["F"])
 
     hdt_required = hdt_requirement(spec.design_temperature_c)
-    hdt_passed = resin.hdt_c >= hdt_required
+    hdt_passed = governing_hdt >= hdt_required
     if not hdt_passed:
         notes.append(
-            f"Resin HDT {resin.hdt_c:g} C is below the {hdt_required:g} C required by 7.2."
+            f"Lowest resin HDT {governing_hdt:g} C is below the {hdt_required:g} C "
+            "required by 7.2."
         )
     if row == "FW" or row.startswith("FW"):
         notes.append(
@@ -156,7 +158,7 @@ def compute_design_factors(spec: TankSpec) -> DesignFactors:
         k_minimum=minima["K"],
         f_minimum=minima["F"],
         hdt_required_c=hdt_required,
-        hdt_actual_c=resin.hdt_c,
+        hdt_actual_c=governing_hdt,
         hdt_passed=hdt_passed,
         notes=notes,
     )

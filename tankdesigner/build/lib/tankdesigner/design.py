@@ -185,7 +185,8 @@ def design_tank(spec: TankSpec) -> DesignOutput:
     factors = compute_design_factors(spec)
     assumptions.extend(factors.notes)
 
-    resin = spec.resin
+    resins = {r.name: r for r in spec.resins}
+    used_resins = spec.used_resins()
     D = spec.diameter_mm
     H = spec.shell_height_mm
     r = spec.knuckle_radius_mm
@@ -193,7 +194,9 @@ def design_tank(spec: TankSpec) -> DesignOutput:
     h_liquid = spec.liquid_level
     ts = spec.design_temperature_c
 
-    resin_cap = _resin_design_cap(resin.kind, assumptions)
+    resin_cap = min(
+        {r.kind: _resin_design_cap(r.kind, assumptions) for r in used_resins}.values()
+    )
     liner_cap = _liner_design_cap(spec.thermoplastic_liner)
 
     # ---- pressures (9.4.2) ------------------------------------------------
@@ -233,7 +236,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
     shell_lam = build_laminate(
         "Shell",
         shell_layers,
-        resin,
+        resins,
         factors.k_tension,
         resin_cap,
         liner_cap,
@@ -360,7 +363,9 @@ def design_tank(spec: TankSpec) -> DesignOutput:
     shell_checks.append(_sequence_check("Shell", shell_layers))
 
     # Test strain (8.2.5)
-    test_cap = _resin_test_cap(resin.kind, assumptions)
+    test_cap = min(
+        {r.kind: _resin_test_cap(r.kind, assumptions) for r in used_resins}.values()
+    )
     liner_test_cap = _liner_test_cap(spec.thermoplastic_liner)
     if liner_test_cap is not None:
         test_cap = min(test_cap, liner_test_cap)
@@ -399,11 +404,11 @@ def design_tank(spec: TankSpec) -> DesignOutput:
     # =====================================================================
     bottom_layers = spec.section_layers("bottom")
     bottom_lam = build_laminate(
-        "Bottom", bottom_layers, resin, factors.k_tension, resin_cap, liner_cap
+        "Bottom", bottom_layers, resins, factors.k_tension, resin_cap, liner_cap
     )
     knuckle_layers = spec.section_layers("knuckle") or bottom_layers
     knuckle_lam = build_laminate(
-        "Knuckle", knuckle_layers, resin, factors.k_tension, resin_cap, liner_cap
+        "Knuckle", knuckle_layers, resins, factors.k_tension, resin_cap, liner_cap
     )
     tk = knuckle_lam.thickness_mm
     p_bottom = p_int  # hydrostatic + overpressure at the base
@@ -525,7 +530,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
     if spec.top_type == "flat_cover":
         top_layers = spec.section_layers("top")
         top_lam = build_laminate(
-            "Top cover", top_layers, resin, factors.k_tension, resin_cap, liner_cap
+            "Top cover", top_layers, resins, factors.k_tension, resin_cap, liner_cap
         )
         p_top = bar_to_n_mm2(spec.design_pressure_bar)
         p_snow = spec.snow_load_kn_m2 * 0.001

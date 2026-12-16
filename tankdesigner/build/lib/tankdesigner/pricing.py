@@ -66,9 +66,23 @@ def price_design(spec: TankSpec, sections: list[SectionResult]) -> PricingResult
 
         lines: list[CostLine] = [
             _line("Glass reinforcement", "Glass reinforcement", glass, "kg", pricing.glass_price_per_kg),
-            _line("Resin", "Resin", resin, "kg", pricing.resin_price_per_kg),
-            _line("Catalyst", "Catalyst", catalyst, "kg", pricing.catalyst_price_per_kg),
         ]
+
+        # One resin line per resin system used in the section.
+        resin_mass_by_system: dict[str, float] = {}
+        for layer in lam.layers:
+            resin_mass_by_system[layer.resin] = (
+                resin_mass_by_system.get(layer.resin, 0.0) + layer.resin_mass_kg_m2
+            )
+        for resin_name, mass_per_m2 in resin_mass_by_system.items():
+            quantity = mass_per_m2 * area * (1.0 + pricing.resin_wastage_pct / 100.0)
+            resin_system = spec.resin_by_name(resin_name)
+            lines.append(
+                _line("Resin", f"Resin – {resin_system.name}", quantity, "kg",
+                      resin_system.price_per_kg)
+            )
+
+        lines.append(_line("Catalyst", "Catalyst", catalyst, "kg", pricing.catalyst_price_per_kg))
         if pricing.filler_pct_of_resin:
             lines.append(_line("Filler", "Filler", filler, "kg", pricing.filler_price_per_kg))
 

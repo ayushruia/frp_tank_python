@@ -103,11 +103,12 @@
 
 <h3>Layer sequence</h3>
 <table>
-  <tr><th>#</th><th>Reinforcement</th><th>Orientation</th><th class="num">g/m² / layer</th><th class="num">Layers</th><th class="num">Glass content %</th><th class="num">Thickness mm</th><th class="num">U<sub>i</sub></th><th class="num">X<sub>i</sub></th><th class="num">All. u<sub>i</sub> N/mm per kg/m²</th></tr>
+  <tr><th>#</th><th>Reinforcement</th><th>Resin</th><th>Orientation</th><th class="num">g/m² / layer</th><th class="num">Layers</th><th class="num">Glass content %</th><th class="num">Thickness mm</th><th class="num">U<sub>i</sub></th><th class="num">X<sub>i</sub></th><th class="num">All. u<sub>i</sub> N/mm per kg/m²</th></tr>
   {% for l in s.laminate.layers %}
   <tr>
     <td>{{ loop.index }}</td>
     <td>{{ l.reinforcement }}</td>
+    <td>{{ l.resin }}</td>
     <td>{{ l.orientation }}</td>
     <td class="num">{{ (l.mass_kg_m2 * 1000)|num(0) }}</td>
     <td class="num">{{ l.count }}</td>

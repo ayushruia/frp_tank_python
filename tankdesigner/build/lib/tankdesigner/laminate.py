@@ -138,16 +138,26 @@ def _stack_positions(thicknesses: list[float]) -> list[float]:
     return mids
 
 
+def _resin_for(layer: Layer, resins: "ResinSystem | dict[str, ResinSystem]") -> ResinSystem:
+    if isinstance(resins, ResinSystem):
+        return resins
+    return resins.get(layer.resin) or next(iter(resins.values()))
+
+
 def build_laminate(
     name: str,
     layers: list[Layer],
-    resin: ResinSystem,
+    resins: "ResinSystem | dict[str, ResinSystem]",
     design_factor_k: float,
     resin_max_design_strain_pct: float,
     liner_max_design_strain_pct: float | None = None,
     glass_density_kg_m3: float = standards.GLASS_DENSITY_KG_M3,
 ) -> LaminateResult:
     """Build laminate properties in both directions (Annex B / Clause 8).
+
+    ``resins`` is either one resin system for the whole laminate or a
+    mapping of name to resin system, in which case each layer uses the
+    resin named in ``layer.resin``.
 
     The design strain in each direction is the least of:
       * maximum lamina design strain for the resin (8.2.4 a),
@@ -158,8 +168,8 @@ def build_laminate(
     if not layers:
         raise ValueError(f"laminate '{name}' has no layers")
 
-    resin_density = resin.density_kg_m3
     layer_results: list[LayerResult] = []
+    layer_resins: list[ResinSystem] = []
     direction_data = {"hoop": _DirectionData(), "axial": _DirectionData()}
     direction_data["hoop"].min_limiting_strain_pct = math.inf
     direction_data["axial"].min_limiting_strain_pct = math.inf
@@ -167,9 +177,11 @@ def build_laminate(
     thicknesses: list[float] = []
     glass_masses: list[float] = []
     for layer in layers:
+        resin = _resin_for(layer, resins)
+        layer_resins.append(resin)
         glass_mass = layer.mass_kg_m2 * layer.count
         thickness = lamina_thickness_mm(
-            glass_mass, layer.glass_content_pct, resin_density, glass_density_kg_m3
+            glass_mass, layer.glass_content_pct, resin.density_kg_m3, glass_density_kg_m3
         )
         resin_mass = glass_mass * (100.0 - layer.glass_content_pct) / layer.glass_content_pct
         thicknesses.append(thickness)
@@ -203,6 +215,7 @@ def build_laminate(
                 allowable_unit_load=0.0,  # filled in below
                 glass_mass_kg_m2=glass_mass,
                 resin_mass_kg_m2=resin_mass,
+                resin=resin.name,
             )
         )
 
@@ -211,7 +224,7 @@ def build_laminate(
         raise ValueError(f"laminate '{name}' has zero thickness")
 
     # Design strain per direction.
-    resin_strain = 0.1 * resin.elongation_at_break_pct
+    resin_strain = min(0.1 * resin.elongation_at_break_pct for resin in layer_resins)
     strains: dict[str, float] = {}
     for direction, data in direction_data.items():
         cap = resin_max_design_strain_pct
@@ -233,7 +246,7 @@ def build_laminate(
         glass_mass = glass_masses[i]
         allowable = 0.0
         for direction in ("hoop", "axial"):
-            _, modulus = lamina_properties(layer, resin.kind, direction)
+            _, modulus = lamina_properties(layer, _resin_for(layer, resins).kind, direction)
             allowable += (strains[direction] / 100.0) * modulus * glass_mass
         layer_results[i].allowable_unit_load = allowable / 2.0
 
@@ -246,7 +259,7 @@ def build_laminate(
     for i, layer in enumerate(layers):
         t = thicknesses[i]
         for direction in ("hoop", "axial"):
-            _, modulus = lamina_properties(layer, resin.kind, direction)
+            _, modulus = lamina_properties(layer, _resin_for(layer, resins).kind, direction)
             x_i = modulus * glass_masses[i]  # E_i * t_i
             flex_terms[direction] += x_i * (t * t / 12.0 + mids[i] ** 2)
     flexural_modulus = {

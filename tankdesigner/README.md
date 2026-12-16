@@ -124,8 +124,9 @@ coverage run -m pytest && coverage report
 ## Web interface
 
 `tankdesigner web` (or `uvicorn tankdesigner.web:app`) serves a single-page form:
-edit geometry, design conditions, resin, section laminates, raw material prices
-and accessories, then run the design. Section laminates are edited as a row per
+edit geometry, design conditions, resin systems (each with its own HDT,
+elongation and price), section laminates, raw material prices and accessories,
+then run the design. Section laminates are edited as a row per
 layer (reinforcement dropdown, mass, number of layers, glass content, and only the
 fields relevant to that reinforcement: warp fraction for WR, winding angle for
 FW), with reordering, add/remove and a "Make symmetric" helper. Each row shows its
@@ -198,18 +199,24 @@ See `examples/vertical_tank_open.json`. Key fields:
   (`basic`/`advanced`), `a1_basis`, `a5_source` (`table`/`test`),
   `design_life_years`, `wind_pressure_kn_m2`, `snow_load_kn_m2`,
   `top_walkable`, `test_pressure_bar`.
-- `resin`: `kind`, `density_kg_m3`, `hdt_c`, `elongation_at_break_pct`.
+- `resins`: list of resin systems, each `{name, kind, density_kg_m3, hdt_c,
+  elongation_at_break_pct, price_per_kg}`. Every layer references one by name
+  through its `resin` field. A single legacy `resin` object is still accepted.
 - `sections`: lists of layers under `shell`, `bottom`, `top`, `knuckle`.
   A layer is `{reinforcement: CSM|WR|FW, mass_kg_m2, count, glass_content_pct,
-  orientation, winding_angle_deg, warp_fraction}`.
-- `pricing`: raw material prices per kg, the flat hand-moulding rate per m²
-  (applied only to hand-laid CSM/WR layers; filament winding carries no
-  moulding charge), overhead/margin/tax percentages and currency.
+  orientation, winding_angle_deg, warp_fraction, resin}`.
+- `pricing`: glass, gel coat, catalyst and filler prices per kg, the flat
+  hand-moulding rate per m² (applied only to hand-laid CSM/WR layers; filament
+  winding carries no moulding charge), overhead/margin/tax percentages and
+  currency. Each resin system carries its own price per kg.
 - `accessories`: `[{name, quantity, unit_price}]`.
 
 ## Calculations implemented
 
 - 7.2 HDT requirement; 7.4 lamina thickness; Table 3 unit strengths/moduli.
+  When several resin systems are used, each layer is evaluated with its own
+  resin (density for thickness, Table 3 row for strength) and the design uses
+  the lowest HDT and the strictest strain limit across them.
 - 7.8.4 partial design factors A1–A5, K (Eq 4) and F (Eq 5).
 - 8.2 allowable design strains, 8.2.5 test strain limits.
 - 8.3/8.4 laminate design capacity (Eq 9, 10) and 8.4/8.5 laminate symmetry.
