@@ -82,6 +82,7 @@ def _symmetry_check(section: str, layers: list[Layer]) -> CheckResult:
             "an unsymmetrical laminate requires measured properties (Annex B.1)"
         ),
         greater_or_equal=False,
+        equation="layer(i) = layer(n + 1 − i) for all i",
     )
 
 
@@ -109,6 +110,7 @@ def _sequence_check(section: str, layers: list[Layer]) -> CheckResult:
         section=section,
         details="; ".join(violations[:3]) if violations else "",
         greater_or_equal=False,
+        equation="non-CSM layers may be adjacent only when both are FW",
     )
 
 
@@ -269,6 +271,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             section="Shell",
             details=f"q_phi = p_D * D / 2 with p_D = {p_int:.4f} N/mm^2",
             greater_or_equal=False,
+        equation="qφ = pD · D / 2 ≤ all.Uφ",
         ),
         check(
             "SHELL-AXL",
@@ -283,6 +286,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                 f"q_x,w={qx_w:.3f} N/mm"
             ),
             greater_or_equal=False,
+        equation="qx = qx,p + qx,M + qx,w ≤ all.Ux",
         ),
     ]
 
@@ -303,6 +307,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                 "-",
                 section="Shell",
                 details=f"u_c={uc:.3f} N/mm, q_x,c={qx_c:.3f} N/mm",
+            equation="uc = k · √(Eφb · Ex) · t² / D ; k = 0,84 / (1 + D/(200·t)) ; uc / qx,c ≥ F",
             )
         )
 
@@ -330,6 +335,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                 "-",
                 section="Shell",
                 details=f"p_c={pc:.4f} N/mm^2, p_ext={p_ext:.4f} N/mm^2; {buck_case}",
+            equation="pc = 2,40 · ⁴√(Eφb³ · Ex) · (D/LS) · (t/D)^2,5 ; pc / pD ≥ F",
             )
         )
         lhs = (qx_c * factors.f_buckling / uc) ** 1.25 if uc else 0.0
@@ -345,6 +351,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                 section="Shell",
                 details="(q_xc*F/u_c)^1,25 + (p_D*F/p_c)^1,25 <= 1",
                 greater_or_equal=False,
+            equation="(qx,c · F / uc)^1,25 + (pD · F / pc)^1,25 ≤ 1",
             )
         )
 
@@ -357,6 +364,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             standards.MIN_LAMINATE_THICKNESS_MM,
             "mm",
             section="Shell",
+        equation="t ≥ 3 mm",
         )
     )
     shell_checks.append(_symmetry_check("Shell", shell_layers))
@@ -384,6 +392,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             section="Shell",
             details=f"test pressure {p_test:.4f} N/mm^2 (gauge + head)",
             greater_or_equal=False,
+        equation="εtest = 100 · qtest / Xlam ≤ εallow",
         )
     )
 
@@ -422,6 +431,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             standards.MIN_LAMINATE_THICKNESS_MM,
             "mm",
             section="Bottom",
+        equation="t ≥ 3 mm",
         ),
         _symmetry_check("Bottom", bottom_layers),
         _sequence_check("Bottom", bottom_layers),
@@ -435,6 +445,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             standards.MIN_LAMINATE_THICKNESS_MM,
             "mm",
             section="Knuckle",
+        equation="t ≥ 3 mm",
         ),
         _symmetry_check("Knuckle", knuckle_layers),
         _sequence_check("Knuckle", knuckle_layers),
@@ -481,6 +492,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             section="Knuckle",
             details=f"q_xk={qxk:.3f} N/mm plus global axial loads",
             greater_or_equal=False,
+        equation="qxk,max = WD/(π·D) ± 4·MD/(π·D²) ± qxk ≤ all.Ux,knuckle",
         )
     )
     bottom_checks.append(
@@ -493,6 +505,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             "N/mm",
             section="Bottom",
             greater_or_equal=False,
+        equation="qφ = pD · D / 2 ≤ all.Uφ",
         )
     )
 
@@ -576,6 +589,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                 "kg/m2",
                 section="Top cover",
                 details=f"M_D={md:.1f} N*mm/mm, p_D={p_top_design:.4f} N/mm^2",
+            equation="MD = β1 · pD · dp² ; mreq = √(6 · MD / (ucomp · tg,comp)) ≤ msupplied",
             ),
             check(
                 "TOP-DEFL",
@@ -585,6 +599,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                 t_min,
                 "mm",
                 section="Top cover",
+            equation="tmin = (α1 · pD · dp⁴ / (1,5 · Eb) + α2 · W · dp² / (1,5 · Eb))^0,25 ≤ t",
             ),
             check(
                 "TOP-TMIN",
@@ -594,6 +609,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                 standards.MIN_LAMINATE_THICKNESS_MM,
                 "mm",
                 section="Top cover",
+            equation="t ≥ 3 mm",
             ),
             _symmetry_check("Top cover", top_layers),
             _sequence_check("Top cover", top_layers),
@@ -622,6 +638,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             factors.hdt_required_c,
             "C",
             section="Global",
+        equation="HDT ≥ TS + 20 °C (TS ≤ 60 °C) ; HDT ≥ TS + 40 °C (TS > 60 °C)",
         ),
         check(
             "GLOBAL-K",
@@ -633,6 +650,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             section="Global",
             details=f"A1={factors.a1}, A2={factors.a2}, A3={factors.a3:.3f}, "
             f"A5(tension)={factors.a5_tension:g}",
+        equation="K = 2 · A1 · A2 · A3 · A4 · A5 ≥ Kmin (Table 6)",
         ),
         check(
             "GLOBAL-F",
@@ -642,6 +660,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             factors.f_minimum,
             "-",
             section="Global",
+        equation="F = 2 · A1 · A2 · A3 · A4 · √A5 ≥ Fmin (Table 6)",
         ),
     ]
     checks.extend(global_checks)

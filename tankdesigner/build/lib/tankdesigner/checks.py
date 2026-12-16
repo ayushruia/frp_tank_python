@@ -17,6 +17,7 @@ def check(
     section: str = "",
     details: str = "",
     greater_or_equal: bool = True,
+    equation: str = "",
 ) -> CheckResult:
     """Create a CheckResult with pass/fail and margin.
 
@@ -41,4 +42,5 @@ def check(
         margin=margin,
         details=details,
         section=section,
+        equation=equation,
     )

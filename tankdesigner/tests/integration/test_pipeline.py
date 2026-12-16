@@ -160,3 +160,12 @@ def test_sequence_rule_requires_csm_between_fw_and_wr():
     seq = next(c for c in result.checks if c.check_id == "SEQ-SHELL")
     assert not seq.passed
     assert "FW/WR" in seq.details
+
+
+def test_every_check_carries_its_equation():
+    result = run_design(default_spec(), include_pricing=False)
+    assert all(c.equation for c in result.checks)
+    hoop = next(c for c in result.checks if c.check_id == "SHELL-HOOP")
+    assert "qφ" in hoop.equation and "D" in hoop.equation
+    sym = next(c for c in result.checks if c.check_id == "SYM-SHELL")
+    assert "layer(i)" in sym.equation

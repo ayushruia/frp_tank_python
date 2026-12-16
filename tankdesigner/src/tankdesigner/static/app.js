@@ -681,7 +681,7 @@ function checksTable(checks) {
       (c) => `<tr>
         <td class="mono">${c.check_id}</td>
         <td>${c.title}${c.details ? `<div class="small">${c.details}</div>` : ""}</td>
-        <td class="mono">${c.clause}</td>
+        <td class="mono">${c.clause}${c.equation ? `<div class="eq">${c.equation}</div>` : ""}</td>
         <td class="num">${fmt(c.actual, 4)}</td>
         <td class="num">${fmt(c.required, 4)}</td>
         <td>${c.unit}</td>

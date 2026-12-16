@@ -459,6 +459,7 @@ class CheckResult:
     margin: float | None = None  # actual/required - 1 for ">=" checks
     details: str = ""
     section: str = ""
+    equation: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {f: getattr(self, f) for f in self.__dataclass_fields__}

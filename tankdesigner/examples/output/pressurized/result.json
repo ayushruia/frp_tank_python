@@ -408,7 +408,8 @@
           "unit": "N/mm",
           "margin": 3.5649347679804535,
           "details": "q_phi = p_D * D / 2 with p_D = 0.0437 N/mm^2",
-          "section": "Shell"
+          "section": "Shell",
+          "equation": "q\u03c6 = pD \u00b7 D / 2 \u2264 all.U\u03c6"
         },
         {
           "check_id": "SHELL-AXL",
@@ -420,7 +421,8 @@
           "unit": "N/mm",
           "margin": 8.002050667141974,
           "details": "q_x,p=13.120; q_x,M=0.000; q_x,w=0.186 N/mm",
-          "section": "Shell"
+          "section": "Shell",
+          "equation": "qx = qx,p + qx,M + qx,w \u2264 all.Ux"
         },
         {
           "check_id": "SHELL-BUCK-AX",
@@ -432,7 +434,8 @@
           "unit": "-",
           "margin": 110.11935358531066,
           "details": "u_c=200.150 N/mm, q_x,c=0.336 N/mm",
-          "section": "Shell"
+          "section": "Shell",
+          "equation": "uc = k \u00b7 \u221a(E\u03c6b \u00b7 Ex) \u00b7 t\u00b2 / D ; k = 0,84 / (1 + D/(200\u00b7t)) ; uc / qx,c \u2265 F"
         },
         {
           "check_id": "SHELL-BUCK-RAD",
@@ -444,7 +447,8 @@
           "unit": "-",
           "margin": 19.447574083091496,
           "details": "p_c=0.0548 N/mm^2, p_ext=0.0005 N/mm^2; short cylinder (L_S <= 6D), Eq 21",
-          "section": "Shell"
+          "section": "Shell",
+          "equation": "pc = 2,40 \u00b7 \u2074\u221a(E\u03c6b\u00b3 \u00b7 Ex) \u00b7 (D/LS) \u00b7 (t/D)^2,5 ; pc / pD \u2265 F"
         },
         {
           "check_id": "SHELL-BUCK-COMB",
@@ -456,7 +460,8 @@
           "unit": "-",
           "margin": 37.8044901749903,
           "details": "(q_xc*F/u_c)^1,25 + (p_D*F/p_c)^1,25 <= 1",
-          "section": "Shell"
+          "section": "Shell",
+          "equation": "(qx,c \u00b7 F / uc)^1,25 + (pD \u00b7 F / pc)^1,25 \u2264 1"
         },
         {
           "check_id": "SHELL-TMIN",
@@ -468,7 +473,8 @@
           "unit": "mm",
           "margin": 1.8481770833333333,
           "details": "",
-          "section": "Shell"
+          "section": "Shell",
+          "equation": "t \u2265 3 mm"
         },
         {
           "check_id": "SYM-SHELL",
@@ -480,7 +486,8 @@
           "unit": "pairs",
           "margin": Infinity,
           "details": "",
-          "section": "Shell"
+          "section": "Shell",
+          "equation": "layer(i) = layer(n + 1 \u2212 i) for all i"
         },
         {
           "check_id": "SEQ-SHELL",
@@ -492,7 +499,8 @@
           "unit": "violations",
           "margin": Infinity,
           "details": "",
-          "section": "Shell"
+          "section": "Shell",
+          "equation": "non-CSM layers may be adjacent only when both are FW"
         },
         {
           "check_id": "SHELL-TEST",
@@ -504,7 +512,8 @@
           "unit": "%",
           "margin": 4.710491367861887,
           "details": "test pressure 0.0587 N/mm^2 (gauge + head)",
-          "section": "Shell"
+          "section": "Shell",
+          "equation": "\u03b5test = 100 \u00b7 qtest / Xlam \u2264 \u03b5allow"
         }
       ]
     },
@@ -598,7 +607,8 @@
           "unit": "mm",
           "margin": 0.6499131944444445,
           "details": "",
-          "section": "Bottom"
+          "section": "Bottom",
+          "equation": "t \u2265 3 mm"
         },
         {
           "check_id": "SYM-BOTTOM",
@@ -610,7 +620,8 @@
           "unit": "pairs",
           "margin": Infinity,
           "details": "",
-          "section": "Bottom"
+          "section": "Bottom",
+          "equation": "layer(i) = layer(n + 1 \u2212 i) for all i"
         },
         {
           "check_id": "SEQ-BOTTOM",
@@ -622,7 +633,8 @@
           "unit": "violations",
           "margin": Infinity,
           "details": "",
-          "section": "Bottom"
+          "section": "Bottom",
+          "equation": "non-CSM layers may be adjacent only when both are FW"
         },
         {
           "check_id": "BOTTOM-HOOP",
@@ -634,7 +646,8 @@
           "unit": "N/mm",
           "margin": 1.3791013638729375,
           "details": "",
-          "section": "Bottom"
+          "section": "Bottom",
+          "equation": "q\u03c6 = pD \u00b7 D / 2 \u2264 all.U\u03c6"
         }
       ]
     },
@@ -700,7 +713,8 @@
           "unit": "mm",
           "margin": 0.751302083333333,
           "details": "",
-          "section": "Knuckle"
+          "section": "Knuckle",
+          "equation": "t \u2265 3 mm"
         },
         {
           "check_id": "SYM-KNUCKLE",
@@ -712,7 +726,8 @@
           "unit": "pairs",
           "margin": Infinity,
           "details": "",
-          "section": "Knuckle"
+          "section": "Knuckle",
+          "equation": "layer(i) = layer(n + 1 \u2212 i) for all i"
         },
         {
           "check_id": "SEQ-KNUCKLE",
@@ -724,7 +739,8 @@
           "unit": "violations",
           "margin": Infinity,
           "details": "",
-          "section": "Knuckle"
+          "section": "Knuckle",
+          "equation": "non-CSM layers may be adjacent only when both are FW"
         },
         {
           "check_id": "KNUCKLE-AXL",
@@ -736,7 +752,8 @@
           "unit": "N/mm",
           "margin": 0.4813364290183524,
           "details": "q_xk=37.786 N/mm plus global axial loads",
-          "section": "Knuckle"
+          "section": "Knuckle",
+          "equation": "qxk,max = WD/(\u03c0\u00b7D) \u00b1 4\u00b7MD/(\u03c0\u00b7D\u00b2) \u00b1 qxk \u2264 all.Ux,knuckle"
         }
       ]
     },
@@ -802,7 +819,8 @@
           "unit": "kg/m2",
           "margin": 0.031463046175189024,
           "details": "M_D=1350.0 N*mm/mm, p_D=0.0300 N/mm^2",
-          "section": "Top cover"
+          "section": "Top cover",
+          "equation": "MD = \u03b21 \u00b7 pD \u00b7 dp\u00b2 ; mreq = \u221a(6 \u00b7 MD / (ucomp \u00b7 tg,comp)) \u2264 msupplied"
         },
         {
           "check_id": "TOP-DEFL",
@@ -814,7 +832,8 @@
           "unit": "mm",
           "margin": 0.721690532884466,
           "details": "",
-          "section": "Top cover"
+          "section": "Top cover",
+          "equation": "tmin = (\u03b11 \u00b7 pD \u00b7 dp\u2074 / (1,5 \u00b7 Eb) + \u03b12 \u00b7 W \u00b7 dp\u00b2 / (1,5 \u00b7 Eb))^0,25 \u2264 t"
         },
         {
           "check_id": "TOP-TMIN",
@@ -826,7 +845,8 @@
           "unit": "mm",
           "margin": 8.457031249999998,
           "details": "",
-          "section": "Top cover"
+          "section": "Top cover",
+          "equation": "t \u2265 3 mm"
         },
         {
           "check_id": "SYM-TOP-COVER",
@@ -838,7 +858,8 @@
           "unit": "pairs",
           "margin": Infinity,
           "details": "",
-          "section": "Top cover"
+          "section": "Top cover",
+          "equation": "layer(i) = layer(n + 1 \u2212 i) for all i"
         },
         {
           "check_id": "SEQ-TOP-COVER",
@@ -850,7 +871,8 @@
           "unit": "violations",
           "margin": Infinity,
           "details": "",
-          "section": "Top cover"
+          "section": "Top cover",
+          "equation": "non-CSM layers may be adjacent only when both are FW"
         }
       ]
     }
@@ -866,7 +888,8 @@
       "unit": "N/mm",
       "margin": 3.5649347679804535,
       "details": "q_phi = p_D * D / 2 with p_D = 0.0437 N/mm^2",
-      "section": "Shell"
+      "section": "Shell",
+      "equation": "q\u03c6 = pD \u00b7 D / 2 \u2264 all.U\u03c6"
     },
     {
       "check_id": "SHELL-AXL",
@@ -878,7 +901,8 @@
       "unit": "N/mm",
       "margin": 8.002050667141974,
       "details": "q_x,p=13.120; q_x,M=0.000; q_x,w=0.186 N/mm",
-      "section": "Shell"
+      "section": "Shell",
+      "equation": "qx = qx,p + qx,M + qx,w \u2264 all.Ux"
     },
     {
       "check_id": "SHELL-BUCK-AX",
@@ -890,7 +914,8 @@
       "unit": "-",
       "margin": 110.11935358531066,
       "details": "u_c=200.150 N/mm, q_x,c=0.336 N/mm",
-      "section": "Shell"
+      "section": "Shell",
+      "equation": "uc = k \u00b7 \u221a(E\u03c6b \u00b7 Ex) \u00b7 t\u00b2 / D ; k = 0,84 / (1 + D/(200\u00b7t)) ; uc / qx,c \u2265 F"
     },
     {
       "check_id": "SHELL-BUCK-RAD",
@@ -902,7 +927,8 @@
       "unit": "-",
       "margin": 19.447574083091496,
       "details": "p_c=0.0548 N/mm^2, p_ext=0.0005 N/mm^2; short cylinder (L_S <= 6D), Eq 21",
-      "section": "Shell"
+      "section": "Shell",
+      "equation": "pc = 2,40 \u00b7 \u2074\u221a(E\u03c6b\u00b3 \u00b7 Ex) \u00b7 (D/LS) \u00b7 (t/D)^2,5 ; pc / pD \u2265 F"
     },
     {
       "check_id": "SHELL-BUCK-COMB",
@@ -914,7 +940,8 @@
       "unit": "-",
       "margin": 37.8044901749903,
       "details": "(q_xc*F/u_c)^1,25 + (p_D*F/p_c)^1,25 <= 1",
-      "section": "Shell"
+      "section": "Shell",
+      "equation": "(qx,c \u00b7 F / uc)^1,25 + (pD \u00b7 F / pc)^1,25 \u2264 1"
     },
     {
       "check_id": "SHELL-TMIN",
@@ -926,7 +953,8 @@
       "unit": "mm",
       "margin": 1.8481770833333333,
       "details": "",
-      "section": "Shell"
+      "section": "Shell",
+      "equation": "t \u2265 3 mm"
     },
     {
       "check_id": "SYM-SHELL",
@@ -938,7 +966,8 @@
       "unit": "pairs",
       "margin": Infinity,
       "details": "",
-      "section": "Shell"
+      "section": "Shell",
+      "equation": "layer(i) = layer(n + 1 \u2212 i) for all i"
     },
     {
       "check_id": "SEQ-SHELL",
@@ -950,7 +979,8 @@
       "unit": "violations",
       "margin": Infinity,
       "details": "",
-      "section": "Shell"
+      "section": "Shell",
+      "equation": "non-CSM layers may be adjacent only when both are FW"
     },
     {
       "check_id": "SHELL-TEST",
@@ -962,7 +992,8 @@
       "unit": "%",
       "margin": 4.710491367861887,
       "details": "test pressure 0.0587 N/mm^2 (gauge + head)",
-      "section": "Shell"
+      "section": "Shell",
+      "equation": "\u03b5test = 100 \u00b7 qtest / Xlam \u2264 \u03b5allow"
     },
     {
       "check_id": "BOTTOM-TMIN",
@@ -974,7 +1005,8 @@
       "unit": "mm",
       "margin": 0.6499131944444445,
       "details": "",
-      "section": "Bottom"
+      "section": "Bottom",
+      "equation": "t \u2265 3 mm"
     },
     {
       "check_id": "SYM-BOTTOM",
@@ -986,7 +1018,8 @@
       "unit": "pairs",
       "margin": Infinity,
       "details": "",
-      "section": "Bottom"
+      "section": "Bottom",
+      "equation": "layer(i) = layer(n + 1 \u2212 i) for all i"
     },
     {
       "check_id": "SEQ-BOTTOM",
@@ -998,7 +1031,8 @@
       "unit": "violations",
       "margin": Infinity,
       "details": "",
-      "section": "Bottom"
+      "section": "Bottom",
+      "equation": "non-CSM layers may be adjacent only when both are FW"
     },
     {
       "check_id": "BOTTOM-HOOP",
@@ -1010,7 +1044,8 @@
       "unit": "N/mm",
       "margin": 1.3791013638729375,
       "details": "",
-      "section": "Bottom"
+      "section": "Bottom",
+      "equation": "q\u03c6 = pD \u00b7 D / 2 \u2264 all.U\u03c6"
     },
     {
       "check_id": "KNUCKLE-TMIN",
@@ -1022,7 +1057,8 @@
       "unit": "mm",
       "margin": 0.751302083333333,
       "details": "",
-      "section": "Knuckle"
+      "section": "Knuckle",
+      "equation": "t \u2265 3 mm"
     },
     {
       "check_id": "SYM-KNUCKLE",
@@ -1034,7 +1070,8 @@
       "unit": "pairs",
       "margin": Infinity,
       "details": "",
-      "section": "Knuckle"
+      "section": "Knuckle",
+      "equation": "layer(i) = layer(n + 1 \u2212 i) for all i"
     },
     {
       "check_id": "SEQ-KNUCKLE",
@@ -1046,7 +1083,8 @@
       "unit": "violations",
       "margin": Infinity,
       "details": "",
-      "section": "Knuckle"
+      "section": "Knuckle",
+      "equation": "non-CSM layers may be adjacent only when both are FW"
     },
     {
       "check_id": "KNUCKLE-AXL",
@@ -1058,7 +1096,8 @@
       "unit": "N/mm",
       "margin": 0.4813364290183524,
       "details": "q_xk=37.786 N/mm plus global axial loads",
-      "section": "Knuckle"
+      "section": "Knuckle",
+      "equation": "qxk,max = WD/(\u03c0\u00b7D) \u00b1 4\u00b7MD/(\u03c0\u00b7D\u00b2) \u00b1 qxk \u2264 all.Ux,knuckle"
     },
     {
       "check_id": "TOP-MOMENT",
@@ -1070,7 +1109,8 @@
       "unit": "kg/m2",
       "margin": 0.031463046175189024,
       "details": "M_D=1350.0 N*mm/mm, p_D=0.0300 N/mm^2",
-      "section": "Top cover"
+      "section": "Top cover",
+      "equation": "MD = \u03b21 \u00b7 pD \u00b7 dp\u00b2 ; mreq = \u221a(6 \u00b7 MD / (ucomp \u00b7 tg,comp)) \u2264 msupplied"
     },
     {
       "check_id": "TOP-DEFL",
@@ -1082,7 +1122,8 @@
       "unit": "mm",
       "margin": 0.721690532884466,
       "details": "",
-      "section": "Top cover"
+      "section": "Top cover",
+      "equation": "tmin = (\u03b11 \u00b7 pD \u00b7 dp\u2074 / (1,5 \u00b7 Eb) + \u03b12 \u00b7 W \u00b7 dp\u00b2 / (1,5 \u00b7 Eb))^0,25 \u2264 t"
     },
     {
       "check_id": "TOP-TMIN",
@@ -1094,7 +1135,8 @@
       "unit": "mm",
       "margin": 8.457031249999998,
       "details": "",
-      "section": "Top cover"
+      "section": "Top cover",
+      "equation": "t \u2265 3 mm"
     },
     {
       "check_id": "SYM-TOP-COVER",
@@ -1106,7 +1148,8 @@
       "unit": "pairs",
       "margin": Infinity,
       "details": "",
-      "section": "Top cover"
+      "section": "Top cover",
+      "equation": "layer(i) = layer(n + 1 \u2212 i) for all i"
     },
     {
       "check_id": "SEQ-TOP-COVER",
@@ -1118,7 +1161,8 @@
       "unit": "violations",
       "margin": Infinity,
       "details": "",
-      "section": "Top cover"
+      "section": "Top cover",
+      "equation": "non-CSM layers may be adjacent only when both are FW"
     },
     {
       "check_id": "GLOBAL-HDT",
@@ -1130,7 +1174,8 @@
       "unit": "C",
       "margin": 0.16666666666666674,
       "details": "",
-      "section": "Global"
+      "section": "Global",
+      "equation": "HDT \u2265 TS + 20 \u00b0C (TS \u2264 60 \u00b0C) ; HDT \u2265 TS + 40 \u00b0C (TS > 60 \u00b0C)"
     },
     {
       "check_id": "GLOBAL-K",
@@ -1142,7 +1187,8 @@
       "unit": "-",
       "margin": 0.0,
       "details": "A1=1.3, A2=1.15, A3=1.267, A5(tension)=2",
-      "section": "Global"
+      "section": "Global",
+      "equation": "K = 2 \u00b7 A1 \u00b7 A2 \u00b7 A3 \u00b7 A4 \u00b7 A5 \u2265 Kmin (Table 6)"
     },
     {
       "check_id": "GLOBAL-F",
@@ -1154,7 +1200,8 @@
       "unit": "-",
       "margin": 0.3390245413069255,
       "details": "",
-      "section": "Global"
+      "section": "Global",
+      "equation": "F = 2 \u00b7 A1 \u00b7 A2 \u00b7 A3 \u00b7 A4 \u00b7 \u221aA5 \u2265 Fmin (Table 6)"
     }
   ],
   "overall_pass": true,

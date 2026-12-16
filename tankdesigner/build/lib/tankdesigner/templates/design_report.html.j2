@@ -128,7 +128,7 @@
   <tr>
     <td>{{ c.check_id }}</td>
     <td>{{ c.title }}{% if c.details %}<div class="small">{{ c.details }}</div>{% endif %}</td>
-    <td>{{ c.clause }}</td>
+    <td>{{ c.clause }}{% if c.equation %}<div class="eq mono">{{ c.equation }}</div>{% endif %}</td>
     <td class="num">{{ c.actual|val(4) }}</td>
     <td class="num">{{ c.required|val(4) }}</td>
     <td>{{ c.unit }}</td>
@@ -146,7 +146,7 @@
   <tr>
     <td>{{ c.check_id }}</td>
     <td>{{ c.title }}{% if c.details %}<div class="small">{{ c.details }}</div>{% endif %}</td>
-    <td>{{ c.clause }}</td>
+    <td>{{ c.clause }}{% if c.equation %}<div class="eq mono">{{ c.equation }}</div>{% endif %}</td>
     <td class="num">{{ c.actual|val(4) }}</td>
     <td class="num">{{ c.required|val(4) }}</td>
     <td>{{ c.unit }}</td>
