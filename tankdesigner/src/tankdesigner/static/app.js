@@ -80,7 +80,7 @@ function rowFromLayer(layer) {
     mass_g: (layer.mass_kg_m2 ?? 0.45) * 1000,
     count: layer.count ?? 1,
     glass: layer.glass_content_pct ?? 30,
-    warp: layer.warp_fraction ?? 0.5,
+    warp: 0.5, // fixed, not user editable
     angle: layer.winding_angle_deg ?? 90,
     resin: layer.resin ?? "",
   };
@@ -95,7 +95,7 @@ function layerFromRow(row) {
     orientation:
       row.reinforcement === "CSM" ? "isotropic" : row.reinforcement === "WR" ? "hoop" : "wound",
     winding_angle_deg: row.angle,
-    warp_fraction: row.warp,
+    warp_fraction: 0.5,
     resin: row.resin,
   };
 }
@@ -351,9 +351,7 @@ function layerRowHtml(section, row, index) {
   const product = findProduct(row);
   let extra;
   if (row.reinforcement === "WR") {
-    extra = `<label class="mini">warp fraction
-      <input type="number" step="0.05" min="0" max="1" data-section="${section}"
-             data-index="${index}" data-field="warp" value="${row.warp}"></label>`;
+    extra = `<span class="hint" title="fixed">warp 0,5</span>`;
   } else if (row.reinforcement === "FW") {
     const angleLocked = product && product.angle !== undefined ? " disabled" : "";
     extra = `<label class="mini">winding angle °
@@ -374,7 +372,8 @@ function layerRowHtml(section, row, index) {
     <td><input type="number" list="mass-options" min="0" step="50" ${attrs}
                data-field="mass_g" value="${row.mass_g}"${product ? ' disabled title="fixed for the selected product"' : ""}></td>
     <td><input type="number" min="1" step="1" ${attrs} data-field="count" value="${row.count}"></td>
-    <td><input type="number" min="1" max="99" step="1" ${attrs} data-field="glass" value="${row.glass}"></td>
+    <td><input type="number" min="1" max="99" step="1" ${attrs} data-field="glass"
+               value="${row.glass}" disabled title="fixed glass content"></td>
     <td>${extra}</td>
     <td class="num" data-thickness="${section}:${index}">${laminaThicknessMm(row).toFixed(2)}</td>
     <td class="row-actions">
