@@ -184,6 +184,30 @@
           "warp_fraction": 0.5,
           "resin": "Isophthalic polyester"
         }
+      ],
+      "end1": [
+        {
+          "reinforcement": "CSM",
+          "mass_kg_m2": 0.45,
+          "count": 55,
+          "glass_content_pct": 30.0,
+          "orientation": "isotropic",
+          "winding_angle_deg": 90.0,
+          "warp_fraction": 0.5,
+          "resin": "Isophthalic polyester"
+        }
+      ],
+      "end2": [
+        {
+          "reinforcement": "CSM",
+          "mass_kg_m2": 0.45,
+          "count": 55,
+          "glass_content_pct": 30.0,
+          "orientation": "isotropic",
+          "winding_angle_deg": 90.0,
+          "warp_fraction": 0.5,
+          "resin": "Isophthalic polyester"
+        }
       ]
     },
     "shell_courses": [],
@@ -197,6 +221,8 @@
     "saddle_width_mm": 200.0,
     "saddle_distance_mm": null,
     "horizontal_support": "saddles",
+    "end1_type": "flat",
+    "end2_type": "flat",
     "underground": true,
     "burial_depth_mm": 2130.0,
     "groundwater_depth_mm": 500.0,
@@ -290,8 +316,8 @@
       "notes": []
     },
     "check_summary": {
-      "total": 22,
-      "passed": 22
+      "total": 27,
+      "passed": 27
     }
   },
   "sections": [
@@ -619,18 +645,20 @@
       ]
     },
     {
-      "name": "Ends",
+      "name": "End 1 \u2013 flat",
       "kind": "top",
-      "area_m2": 2.261946710584651,
-      "volume_l": 130.72461555898403,
+      "area_m2": 1.1309733552923256,
+      "volume_l": 65.36230777949201,
       "capacity_volume_l": 0.0,
       "holds_liquid": false,
       "parameters": {
-        "shape": "flat circular (2 ends)",
-        "diameter_mm": 1200.0
+        "shape": "flat",
+        "diameter_mm": 1200.0,
+        "head_height_mm": 0.0,
+        "crown_radius_mm": "\u2013"
       },
       "laminate": {
-        "name": "Ends",
+        "name": "End 1 \u2013 flat",
         "layers": [
           {
             "reinforcement": "CSM",
@@ -678,7 +706,7 @@
       "applied_unit_load": 2215.642676366276,
       "checks": [
         {
-          "check_id": "END-MOMENT",
+          "check_id": "END1-MOMENT",
           "title": "Required reinforcement for flat end bending",
           "clause": "10.9.6.1 / Eq 92, 96",
           "passed": true,
@@ -687,13 +715,13 @@
           "unit": "kg/m2",
           "margin": 0.6400973316393543,
           "details": "",
-          "section": "Ends",
+          "section": "End 1 \u2013 flat",
           "equation": "MD = \u03b21\u00b7pD\u00b7dp\u00b2 ; mreq = \u221a(6\u00b7MD/(ucomp\u00b7tg,comp)) \u2264 msupplied",
           "criterion": "\u2265",
           "advisory": false
         },
         {
-          "check_id": "END-DEFL",
+          "check_id": "END1-DEFL",
           "title": "Deflection-limited minimum end thickness",
           "clause": "10.9.6.3 / Eq 97",
           "passed": true,
@@ -702,13 +730,13 @@
           "unit": "mm",
           "margin": 2.098578680635152,
           "details": "",
-          "section": "Ends",
+          "section": "End 1 \u2013 flat",
           "equation": "tmin = (\u03b11\u00b7pD\u00b7dp\u2074/(1,5\u00b7Eb))^0,25 \u2264 t",
           "criterion": "\u2265",
           "advisory": false
         },
         {
-          "check_id": "END-TMIN",
+          "check_id": "END1-TMIN",
           "title": "Minimum end laminate thickness",
           "clause": "8.5",
           "passed": true,
@@ -717,13 +745,13 @@
           "unit": "mm",
           "margin": 18.264322916666664,
           "details": "",
-          "section": "Ends",
+          "section": "End 1 \u2013 flat",
           "equation": "t \u2265 3 mm",
           "criterion": "\u2265",
           "advisory": false
         },
         {
-          "check_id": "SYM-ENDS",
+          "check_id": "SYM-END-1-\u2013-FLAT",
           "title": "Laminate symmetry about the mid-plane",
           "clause": "8.4, 8.5",
           "passed": true,
@@ -732,13 +760,13 @@
           "unit": "pairs",
           "margin": Infinity,
           "details": "",
-          "section": "Ends",
+          "section": "End 1 \u2013 flat",
           "equation": "layer(i) = layer(n + 1 \u2212 i) for all i",
           "criterion": "\u2264",
           "advisory": true
         },
         {
-          "check_id": "SEQ-ENDS",
+          "check_id": "SEQ-END-1-\u2013-FLAT",
           "title": "Lay-up sequence: CSM binding layer between dissimilar reinforcements",
           "clause": "7.3, 15.4 (lay-up practice)",
           "passed": true,
@@ -747,7 +775,145 @@
           "unit": "violations",
           "margin": Infinity,
           "details": "",
-          "section": "Ends",
+          "section": "End 1 \u2013 flat",
+          "equation": "non-CSM layers may be adjacent only when both are FW",
+          "criterion": "\u2264",
+          "advisory": false
+        }
+      ]
+    },
+    {
+      "name": "End 2 \u2013 flat",
+      "kind": "top",
+      "area_m2": 1.1309733552923256,
+      "volume_l": 65.36230777949201,
+      "capacity_volume_l": 0.0,
+      "holds_liquid": false,
+      "parameters": {
+        "shape": "flat",
+        "diameter_mm": 1200.0,
+        "head_height_mm": 0.0,
+        "crown_radius_mm": "\u2013"
+      },
+      "laminate": {
+        "name": "End 2 \u2013 flat",
+        "layers": [
+          {
+            "reinforcement": "CSM",
+            "orientation": "isotropic",
+            "mass_kg_m2": 0.45,
+            "count": 55,
+            "glass_content_pct": 30.0,
+            "thickness_mm": 57.79296874999999,
+            "utus": 200.0,
+            "unit_modulus": 14000.0,
+            "allowable_unit_load": 618.75,
+            "glass_mass_kg_m2": 24.75,
+            "resin_mass_kg_m2": 57.75,
+            "resin": "Isophthalic polyester"
+          }
+        ],
+        "thickness_mm": 57.79296874999999,
+        "glass_mass_kg_m2": 24.75,
+        "resin_mass_kg_m2": 57.75,
+        "utus": 4950.0,
+        "unit_modulus": 346500.0,
+        "tensile_modulus_n_mm2": 5995.539033457249,
+        "flexural_modulus_n_mm2": 5995.5390334572485,
+        "allowable_unit_load": 618.75,
+        "design_strain_pct": 0.17857142857142858,
+        "directions": {
+          "hoop": {
+            "utus": 4950.0,
+            "unit_modulus": 346500.0,
+            "allowable_unit_load": 618.75,
+            "design_strain_pct": 0.17857142857142858,
+            "tensile_modulus_n_mm2": 5995.539033457249,
+            "flexural_modulus_n_mm2": 5995.5390334572485
+          },
+          "axial": {
+            "utus": 4950.0,
+            "unit_modulus": 346500.0,
+            "allowable_unit_load": 618.75,
+            "design_strain_pct": 0.17857142857142858,
+            "tensile_modulus_n_mm2": 5995.539033457249,
+            "flexural_modulus_n_mm2": 5995.5390334572485
+          }
+        }
+      },
+      "applied_unit_load": 2215.642676366276,
+      "checks": [
+        {
+          "check_id": "END2-MOMENT",
+          "title": "Required reinforcement for flat end bending",
+          "clause": "10.9.6.1 / Eq 92, 96",
+          "passed": true,
+          "required": 15.090567811156191,
+          "actual": 24.75,
+          "unit": "kg/m2",
+          "margin": 0.6400973316393543,
+          "details": "",
+          "section": "End 2 \u2013 flat",
+          "equation": "MD = \u03b21\u00b7pD\u00b7dp\u00b2 ; mreq = \u221a(6\u00b7MD/(ucomp\u00b7tg,comp)) \u2264 msupplied",
+          "criterion": "\u2265",
+          "advisory": false
+        },
+        {
+          "check_id": "END2-DEFL",
+          "title": "Deflection-limited minimum end thickness",
+          "clause": "10.9.6.3 / Eq 97",
+          "passed": true,
+          "required": 18.65144464821319,
+          "actual": 57.79296874999999,
+          "unit": "mm",
+          "margin": 2.098578680635152,
+          "details": "",
+          "section": "End 2 \u2013 flat",
+          "equation": "tmin = (\u03b11\u00b7pD\u00b7dp\u2074/(1,5\u00b7Eb))^0,25 \u2264 t",
+          "criterion": "\u2265",
+          "advisory": false
+        },
+        {
+          "check_id": "END2-TMIN",
+          "title": "Minimum end laminate thickness",
+          "clause": "8.5",
+          "passed": true,
+          "required": 3.0,
+          "actual": 57.79296874999999,
+          "unit": "mm",
+          "margin": 18.264322916666664,
+          "details": "",
+          "section": "End 2 \u2013 flat",
+          "equation": "t \u2265 3 mm",
+          "criterion": "\u2265",
+          "advisory": false
+        },
+        {
+          "check_id": "SYM-END-2-\u2013-FLAT",
+          "title": "Laminate symmetry about the mid-plane",
+          "clause": "8.4, 8.5",
+          "passed": true,
+          "required": 0.0,
+          "actual": 0.0,
+          "unit": "pairs",
+          "margin": Infinity,
+          "details": "",
+          "section": "End 2 \u2013 flat",
+          "equation": "layer(i) = layer(n + 1 \u2212 i) for all i",
+          "criterion": "\u2264",
+          "advisory": true
+        },
+        {
+          "check_id": "SEQ-END-2-\u2013-FLAT",
+          "title": "Lay-up sequence: CSM binding layer between dissimilar reinforcements",
+          "clause": "7.3, 15.4 (lay-up practice)",
+          "passed": true,
+          "required": 0.0,
+          "actual": 0.0,
+          "unit": "violations",
+          "margin": Infinity,
+          "details": "",
+          "section": "End 2 \u2013 flat",
           "equation": "non-CSM layers may be adjacent only when both are FW",
           "criterion": "\u2264",
           "advisory": false
@@ -982,7 +1148,7 @@
       "advisory": false
     },
     {
-      "check_id": "END-MOMENT",
+      "check_id": "END1-MOMENT",
       "title": "Required reinforcement for flat end bending",
       "clause": "10.9.6.1 / Eq 92, 96",
       "passed": true,
@@ -991,13 +1157,13 @@
       "unit": "kg/m2",
       "margin": 0.6400973316393543,
       "details": "",
-      "section": "Ends",
+      "section": "End 1 \u2013 flat",
       "equation": "MD = \u03b21\u00b7pD\u00b7dp\u00b2 ; mreq = \u221a(6\u00b7MD/(ucomp\u00b7tg,comp)) \u2264 msupplied",
       "criterion": "\u2265",
       "advisory": false
     },
     {
-      "check_id": "END-DEFL",
+      "check_id": "END1-DEFL",
       "title": "Deflection-limited minimum end thickness",
       "clause": "10.9.6.3 / Eq 97",
       "passed": true,
@@ -1006,13 +1172,13 @@
       "unit": "mm",
       "margin": 2.098578680635152,
       "details": "",
-      "section": "Ends",
+      "section": "End 1 \u2013 flat",
       "equation": "tmin = (\u03b11\u00b7pD\u00b7dp\u2074/(1,5\u00b7Eb))^0,25 \u2264 t",
       "criterion": "\u2265",
       "advisory": false
     },
     {
-      "check_id": "END-TMIN",
+      "check_id": "END1-TMIN",
       "title": "Minimum end laminate thickness",
       "clause": "8.5",
       "passed": true,
@@ -1021,13 +1187,13 @@
       "unit": "mm",
       "margin": 18.264322916666664,
       "details": "",
-      "section": "Ends",
+      "section": "End 1 \u2013 flat",
       "equation": "t \u2265 3 mm",
       "criterion": "\u2265",
       "advisory": false
     },
     {
-      "check_id": "SYM-ENDS",
+      "check_id": "SYM-END-1-\u2013-FLAT",
       "title": "Laminate symmetry about the mid-plane",
       "clause": "8.4, 8.5",
       "passed": true,
@@ -1036,13 +1202,13 @@
       "unit": "pairs",
       "margin": Infinity,
       "details": "",
-      "section": "Ends",
+      "section": "End 1 \u2013 flat",
       "equation": "layer(i) = layer(n + 1 \u2212 i) for all i",
       "criterion": "\u2264",
       "advisory": true
     },
     {
-      "check_id": "SEQ-ENDS",
+      "check_id": "SEQ-END-1-\u2013-FLAT",
       "title": "Lay-up sequence: CSM binding layer between dissimilar reinforcements",
       "clause": "7.3, 15.4 (lay-up practice)",
       "passed": true,
@@ -1051,7 +1217,82 @@
       "unit": "violations",
       "margin": Infinity,
       "details": "",
-      "section": "Ends",
+      "section": "End 1 \u2013 flat",
+      "equation": "non-CSM layers may be adjacent only when both are FW",
+      "criterion": "\u2264",
+      "advisory": false
+    },
+    {
+      "check_id": "END2-MOMENT",
+      "title": "Required reinforcement for flat end bending",
+      "clause": "10.9.6.1 / Eq 92, 96",
+      "passed": true,
+      "required": 15.090567811156191,
+      "actual": 24.75,
+      "unit": "kg/m2",
+      "margin": 0.6400973316393543,
+      "details": "",
+      "section": "End 2 \u2013 flat",
+      "equation": "MD = \u03b21\u00b7pD\u00b7dp\u00b2 ; mreq = \u221a(6\u00b7MD/(ucomp\u00b7tg,comp)) \u2264 msupplied",
+      "criterion": "\u2265",
+      "advisory": false
+    },
+    {
+      "check_id": "END2-DEFL",
+      "title": "Deflection-limited minimum end thickness",
+      "clause": "10.9.6.3 / Eq 97",
+      "passed": true,
+      "required": 18.65144464821319,
+      "actual": 57.79296874999999,
+      "unit": "mm",
+      "margin": 2.098578680635152,
+      "details": "",
+      "section": "End 2 \u2013 flat",
+      "equation": "tmin = (\u03b11\u00b7pD\u00b7dp\u2074/(1,5\u00b7Eb))^0,25 \u2264 t",
+      "criterion": "\u2265",
+      "advisory": false
+    },
+    {
+      "check_id": "END2-TMIN",
+      "title": "Minimum end laminate thickness",
+      "clause": "8.5",
+      "passed": true,
+      "required": 3.0,
+      "actual": 57.79296874999999,
+      "unit": "mm",
+      "margin": 18.264322916666664,
+      "details": "",
+      "section": "End 2 \u2013 flat",
+      "equation": "t \u2265 3 mm",
+      "criterion": "\u2265",
+      "advisory": false
+    },
+    {
+      "check_id": "SYM-END-2-\u2013-FLAT",
+      "title": "Laminate symmetry about the mid-plane",
+      "clause": "8.4, 8.5",
+      "passed": true,
+      "required": 0.0,
+      "actual": 0.0,
+      "unit": "pairs",
+      "margin": Infinity,
+      "details": "",
+      "section": "End 2 \u2013 flat",
+      "equation": "layer(i) = layer(n + 1 \u2212 i) for all i",
+      "criterion": "\u2264",
+      "advisory": true
+    },
+    {
+      "check_id": "SEQ-END-2-\u2013-FLAT",
+      "title": "Lay-up sequence: CSM binding layer between dissimilar reinforcements",
+      "clause": "7.3, 15.4 (lay-up practice)",
+      "passed": true,
+      "required": 0.0,
+      "actual": 0.0,
+      "unit": "violations",
+      "margin": Infinity,
+      "details": "",
+      "section": "End 2 \u2013 flat",
       "equation": "non-CSM layers may be adjacent only when both are FW",
       "criterion": "\u2264",
       "advisory": false
@@ -1150,24 +1391,24 @@
         "subtotal": 67583.25246479725
       },
       {
-        "section": "Ends",
+        "section": "End 1 \u2013 flat",
         "lines": [
           {
             "category": "Glass reinforcement",
             "item": "Glass \u2013 CSM 450",
-            "quantity": 58.78234014131862,
+            "quantity": 29.39117007065931,
             "unit": "kg",
             "unit_price": 180.0,
-            "amount": 10580.821225437352,
+            "amount": 5290.410612718676,
             "hidden": false
           },
           {
             "category": "Resin",
             "item": "Resin \u2013 Isophthalic polyester",
-            "quantity": 137.15879366307678,
+            "quantity": 68.57939683153839,
             "unit": "kg",
             "unit_price": 250.0,
-            "amount": 34289.69841576919,
+            "amount": 17144.849207884596,
             "hidden": false
           },
           {
@@ -1175,21 +1416,63 @@
             "item": "Consumables",
             "quantity": 1.0,
             "unit": "lot",
-            "unit_price": 1346.1155892361962,
-            "amount": 1346.1155892361962,
+            "unit_price": 673.0577946180981,
+            "amount": 673.0577946180981,
             "hidden": false
           },
           {
             "category": "Labour",
             "item": "Hand moulding",
-            "quantity": 124.40706908215581,
+            "quantity": 62.20353454107791,
             "unit": "m2",
             "unit_price": 150.0,
-            "amount": 18661.060362323373,
+            "amount": 9330.530181161686,
             "hidden": false
           }
         ],
-        "subtotal": 64877.69559276611
+        "subtotal": 32438.847796383056
+      },
+      {
+        "section": "End 2 \u2013 flat",
+        "lines": [
+          {
+            "category": "Glass reinforcement",
+            "item": "Glass \u2013 CSM 450",
+            "quantity": 29.39117007065931,
+            "unit": "kg",
+            "unit_price": 180.0,
+            "amount": 5290.410612718676,
+            "hidden": false
+          },
+          {
+            "category": "Resin",
+            "item": "Resin \u2013 Isophthalic polyester",
+            "quantity": 68.57939683153839,
+            "unit": "kg",
+            "unit_price": 250.0,
+            "amount": 17144.849207884596,
+            "hidden": false
+          },
+          {
+            "category": "Consumables",
+            "item": "Consumables",
+            "quantity": 1.0,
+            "unit": "lot",
+            "unit_price": 673.0577946180981,
+            "amount": 673.0577946180981,
+            "hidden": false
+          },
+          {
+            "category": "Labour",
+            "item": "Hand moulding",
+            "quantity": 62.20353454107791,
+            "unit": "m2",
+            "unit_price": 150.0,
+            "amount": 9330.530181161686,
+            "hidden": false
+          }
+        ],
+        "subtotal": 32438.847796383056
       }
     ],
     "accessory_lines": [

@@ -233,7 +233,9 @@ See `examples/vertical_tank_open.json`. Key fields:
   `design_life_years`, `wind_pressure_kn_m2`, `snow_load_kn_m2`,
   `top_walkable`, `test_pressure_mpa`. Legacy `*_bar` fields are converted on load.
 - Horizontal tanks: `saddle_angle_deg`, `saddle_width_mm`, `saddle_distance_mm`,
-  `horizontal_support` (`saddles`/`full`), and for underground installation
+  `horizontal_support` (`saddles`/`full`), `end1_type`/`end2_type` (`flat`,
+  `torispherical`, `hemispherical`, `ellipsoidal`) with laminates under
+  `sections.end1` / `sections.end2`, and for underground installation
   `underground`, `burial_depth_mm`, `groundwater_depth_mm`,
   `soil_density_kg_m3`, `wheel_load_kn`, `anchor_capacity_kn`.
 - `resins`: list of resin systems, each `{name, kind, density_kg_m3, hdt_c,
@@ -280,7 +282,9 @@ See `examples/vertical_tank_open.json`. Key fields:
   outside the 60–75° range of 10.4.5.1 the cover is designed as a flat plate.
 - 10.11.2 horizontal vessels on rigid saddles: beam moments (Eq 107–109), axial
   unit loads (Eq 110–114), stability (Eq 115/116), shear (Eq 117–119), saddle
-  hoop load (Eq 121) and saddle horn (Eq 122–127) with Tables 13–16.
+  hoop load (Eq 121) and saddle horn (Eq 122–127) with Tables 13–16; each end is
+  a separate section (flat, torispherical, hemispherical or ellipsoidal) designed
+  per 10.9.6 / 10.5.2 with 10.5.3 buckling.
 - 10.10 rectangular tanks: hydrostatic wall panels (Eq 86, 89, 90 with
   Table 10b), flat bottom and uniform-load top cover (Table 10a).
 

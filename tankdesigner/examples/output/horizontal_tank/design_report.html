@@ -94,7 +94,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
 <h2>1. Summary</h2>
 <p>The design satisfies all calculated checks of EN 13121-3:2008+A1:2010 for the configuration covered by this report.</p>
 <table>
-  <tr><th>Checks evaluated</th><td class="num">16</td><th>Checks passed</th><td class="num">16</td></tr>
+  <tr><th>Checks evaluated</th><td class="num">21</td><th>Checks passed</th><td class="num">21</td></tr>
   <tr><th>Diameter D</th><td class="num">1,200 mm</td><th>Cylinder length L</th><td class="num">1,500 mm</td></tr>
   <tr><th>Liquid capacity (contributing sections)</th><td class="num">1,000 L (1.00 m³)</td><th>Desired capacity</th><td class="num">1,000 L (level 685 mm)</td></tr>
   <tr><th>Design pressure (internal)</th><td class="num">0.0067 N/mm²</td><th>External pressure</th><td class="num">0.0000 N/mm²</td></tr>
@@ -112,9 +112,16 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td class="num">1,000.0</td>
   </tr>
   <tr>
-    <td>Ends</td>
-    <td class="num">2.26</td>
-    <td class="num">34.5</td>
+    <td>End 1 – flat</td>
+    <td class="num">1.13</td>
+    <td class="num">17.2</td>
+    <td>no</td>
+    <td class="num">0.0</td>
+  </tr>
+  <tr>
+    <td>End 2 – flat</td>
+    <td class="num">1.13</td>
+    <td class="num">17.2</td>
     <td>no</td>
     <td class="num">0.0</td>
   </tr>
@@ -414,13 +421,13 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td><span class="tag pass">PASS</span></td>
   </tr>
 </table>
-<h3>3.2 Ends <span class="small">(top · 2.26 m² · 34.5 L)</span></h3>
+<h3>3.2 End 1 – flat <span class="small">(top · 1.13 m² · 17.2 L)</span></h3>
 <div class="params-line">
-<span class="chip"><b>shape</b> flat circular (2 ends)</span><span class="chip"><b>diameter_mm</b> 1200.0</span></div>
+<span class="chip"><b>shape</b> flat</span><span class="chip"><b>diameter_mm</b> 1200.0</span><span class="chip"><b>head_height_mm</b> 0.0</span><span class="chip"><b>crown_radius_mm</b> –</span></div>
 <table>
   <tr><th>Laminate</th><th class="num">Thickness<br>mm</th><th class="num">Glass<br>kg/m²</th><th class="num">Resin<br>kg/m²</th><th class="num">U<sub>lam</sub><br>N/mm</th><th class="num">X<sub>lam</sub><br>N/mm</th><th class="num">E tension<br>N/mm²</th><th class="num">E flexural<br>N/mm²</th><th class="num">ε<sub>d</sub><br>%</th><th class="num">All. load<br>N/mm</th></tr>
   <tr>
-    <td>Ends</td>
+    <td>End 1 – flat</td>
     <td class="num">15.23</td>
     <td class="num">6.360</td>
     <td class="num">15.300</td>
@@ -498,11 +505,11 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
   </tr>
 </table>
 
-<h3>Validation checks – Ends</h3>
+<h3>Validation checks – End 1 – flat</h3>
 <table>
   <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th>Crit.</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
   <tr>
-    <td>END-MOMENT</td>
+    <td>END1-MOMENT</td>
     <td>Required reinforcement for flat end bending</td>
     <td>10.9.6.1 / Eq 92, 96<div class="eq mono">MD = β1·pD·dp² ; mreq = √(6·MD/(ucomp·tg,comp)) ≤ msupplied</div></td>
     <td class="num">6.3600</td>
@@ -513,7 +520,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td><span class="tag pass">PASS</span></td>
   </tr>
   <tr>
-    <td>END-DEFL</td>
+    <td>END1-DEFL</td>
     <td>Deflection-limited minimum end thickness</td>
     <td>10.9.6.3 / Eq 97<div class="eq mono">tmin = (α1·pD·dp⁴/(1,5·Eb))^0,25 ≤ t</div></td>
     <td class="num">15.2344</td>
@@ -524,7 +531,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td><span class="tag pass">PASS</span></td>
   </tr>
   <tr>
-    <td>END-TMIN</td>
+    <td>END1-TMIN</td>
     <td>Minimum end laminate thickness</td>
     <td>8.5<div class="eq mono">t ≥ 3 mm</div></td>
     <td class="num">15.2344</td>
@@ -535,7 +542,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td><span class="tag pass">PASS</span></td>
   </tr>
   <tr>
-    <td>SYM-ENDS</td>
+    <td>SYM-END-1-–-FLAT</td>
     <td>Laminate symmetry about the mid-plane</td>
     <td>8.4, 8.5<div class="eq mono">layer(i) = layer(n + 1 − i) for all i</div></td>
     <td class="num">0.0000</td>
@@ -546,7 +553,150 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td><span class="tag pass">PASS</span></td>
   </tr>
   <tr>
-    <td>SEQ-ENDS</td>
+    <td>SEQ-END-1-–-FLAT</td>
+    <td>Lay-up sequence: CSM binding layer between dissimilar reinforcements</td>
+    <td>7.3, 15.4 (lay-up practice)<div class="eq mono">non-CSM layers may be adjacent only when both are FW</div></td>
+    <td class="num">0.0000</td>
+    <td style="text-align:center">≤</td>
+    <td class="num">0.0000</td>
+    <td>violations</td>
+    <td class="num">inf %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+</table>
+<h3>3.3 End 2 – flat <span class="small">(top · 1.13 m² · 17.2 L)</span></h3>
+<div class="params-line">
+<span class="chip"><b>shape</b> flat</span><span class="chip"><b>diameter_mm</b> 1200.0</span><span class="chip"><b>head_height_mm</b> 0.0</span><span class="chip"><b>crown_radius_mm</b> –</span></div>
+<table>
+  <tr><th>Laminate</th><th class="num">Thickness<br>mm</th><th class="num">Glass<br>kg/m²</th><th class="num">Resin<br>kg/m²</th><th class="num">U<sub>lam</sub><br>N/mm</th><th class="num">X<sub>lam</sub><br>N/mm</th><th class="num">E tension<br>N/mm²</th><th class="num">E flexural<br>N/mm²</th><th class="num">ε<sub>d</sub><br>%</th><th class="num">All. load<br>N/mm</th></tr>
+  <tr>
+    <td>End 2 – flat</td>
+    <td class="num">15.23</td>
+    <td class="num">6.360</td>
+    <td class="num">15.300</td>
+    <td class="num">1,272.0</td>
+    <td class="num">89,040</td>
+    <td class="num">5,845</td>
+    <td class="num">5,558</td>
+    <td class="num">0.179</td>
+    <td class="num">159.00</td>
+  </tr>
+</table>
+<table>
+  <tr><th>Direction</th><th class="num">U<sub>lam</sub> N/mm</th><th class="num">X<sub>lam</sub> N/mm</th><th class="num">ε<sub>d</sub> %</th><th class="num">Allowable load N/mm</th><th class="num">E tension N/mm²</th><th class="num">E flexural N/mm²</th></tr>
+  <tr>
+    <td>hoop</td>
+    <td class="num">1,272.0</td>
+    <td class="num">89,040</td>
+    <td class="num">0.179</td>
+    <td class="num">159.00</td>
+    <td class="num">5,845</td>
+    <td class="num">5,558</td>
+  </tr>
+  <tr>
+    <td>axial</td>
+    <td class="num">1,272.0</td>
+    <td class="num">89,040</td>
+    <td class="num">0.179</td>
+    <td class="num">159.00</td>
+    <td class="num">5,845</td>
+    <td class="num">5,558</td>
+  </tr>
+</table>
+
+<h3>Layer sequence</h3>
+<table>
+  <tr><th>#</th><th>Reinforcement</th><th>Resin</th><th>Orientation</th><th class="num">g/m² / layer</th><th class="num">Layers</th><th class="num">Glass content %</th><th class="num">Thickness mm</th><th class="num">U<sub>i</sub></th><th class="num">X<sub>i</sub></th><th class="num">All. u<sub>i</sub> N/mm per kg/m²</th></tr>
+  <tr>
+    <td>1</td>
+    <td>SM</td>
+    <td>Isophthalic polyester</td>
+    <td>isotropic</td>
+    <td class="num">30</td>
+    <td class="num">1</td>
+    <td class="num">9</td>
+    <td class="num">0.262</td>
+    <td class="num">200.0</td>
+    <td class="num">14,000</td>
+    <td class="num">0.75</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td>CSM</td>
+    <td>Isophthalic polyester</td>
+    <td>isotropic</td>
+    <td class="num">450</td>
+    <td class="num">14</td>
+    <td class="num">30</td>
+    <td class="num">14.711</td>
+    <td class="num">200.0</td>
+    <td class="num">14,000</td>
+    <td class="num">157.50</td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td>SM</td>
+    <td>Isophthalic polyester</td>
+    <td>isotropic</td>
+    <td class="num">30</td>
+    <td class="num">1</td>
+    <td class="num">9</td>
+    <td class="num">0.262</td>
+    <td class="num">200.0</td>
+    <td class="num">14,000</td>
+    <td class="num">0.75</td>
+  </tr>
+</table>
+
+<h3>Validation checks – End 2 – flat</h3>
+<table>
+  <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th>Crit.</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
+  <tr>
+    <td>END2-MOMENT</td>
+    <td>Required reinforcement for flat end bending</td>
+    <td>10.9.6.1 / Eq 92, 96<div class="eq mono">MD = β1·pD·dp² ; mreq = √(6·MD/(ucomp·tg,comp)) ≤ msupplied</div></td>
+    <td class="num">6.3600</td>
+    <td style="text-align:center">≥</td>
+    <td class="num">5.5028</td>
+    <td>kg/m2</td>
+    <td class="num">15.6 %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>END2-DEFL</td>
+    <td>Deflection-limited minimum end thickness</td>
+    <td>10.9.6.3 / Eq 97<div class="eq mono">tmin = (α1·pD·dp⁴/(1,5·Eb))^0,25 ≤ t</div></td>
+    <td class="num">15.2344</td>
+    <td style="text-align:center">≥</td>
+    <td class="num">11.5515</td>
+    <td>mm</td>
+    <td class="num">31.9 %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>END2-TMIN</td>
+    <td>Minimum end laminate thickness</td>
+    <td>8.5<div class="eq mono">t ≥ 3 mm</div></td>
+    <td class="num">15.2344</td>
+    <td style="text-align:center">≥</td>
+    <td class="num">3.0000</td>
+    <td>mm</td>
+    <td class="num">407.8 %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>SYM-END-2-–-FLAT</td>
+    <td>Laminate symmetry about the mid-plane</td>
+    <td>8.4, 8.5<div class="eq mono">layer(i) = layer(n + 1 − i) for all i</div></td>
+    <td class="num">0.0000</td>
+    <td style="text-align:center">≤</td>
+    <td class="num">0.0000</td>
+    <td>pairs</td>
+    <td class="num">inf %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>SEQ-END-2-–-FLAT</td>
     <td>Lay-up sequence: CSM binding layer between dissimilar reinforcements</td>
     <td>7.3, 15.4 (lay-up practice)<div class="eq mono">non-CSM layers may be adjacent only when both are FW</div></td>
     <td class="num">0.0000</td>

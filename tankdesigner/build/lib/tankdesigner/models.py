@@ -297,6 +297,8 @@ class TankSpec:
     saddle_width_mm: float = 200.0
     saddle_distance_mm: float | None = None
     horizontal_support: str = "saddles"  # saddles | full
+    end1_type: str = "flat"  # flat | torispherical | hemispherical | ellipsoidal
+    end2_type: str = "flat"
     underground: bool = False
     burial_depth_mm: float = 2130.0  # UL 1316 minimum burial depth
     groundwater_depth_mm: float | None = None  # from grade, None = flooding at grade
@@ -372,6 +374,14 @@ class TankSpec:
     def section_layers(self, name: str) -> list[Layer]:
         return list(self.sections.get(name, []))
 
+    def end_layers(self, index: int) -> list[Layer]:
+        """Laminate of end 1/2, falling back to the legacy top laminate."""
+        layers = self.sections.get(f"end{index}")
+        if layers:
+            return list(layers)
+        fallback = self.sections.get("top") or self.sections.get("shell")
+        return list(fallback or [])
+
     def validate(self) -> list[str]:
         errors: list[str] = []
         if self.tank_type not in {"vertical", "horizontal", "rectangular"}:
@@ -419,10 +429,19 @@ class TankSpec:
             errors.append(f"unknown a1_basis '{self.a1_basis}'")
         if not self.section_layers("shell"):
             errors.append("sections.shell must contain at least one layer")
-        if not self.section_layers("bottom"):
+        if self.tank_type != "horizontal" and not self.section_layers("bottom"):
             errors.append("sections.bottom must contain at least one layer")
-        if self.top_type == "flat_cover" and not self.section_layers("top"):
+        if self.tank_type != "horizontal" and self.top_type == "flat_cover" and not self.section_layers("top"):
             errors.append("sections.top is required for a flat cover top")
+        if self.tank_type == "horizontal":
+            for index, end_type in ((1, self.end1_type), (2, self.end2_type)):
+                if end_type not in {"flat", "torispherical", "hemispherical", "ellipsoidal"}:
+                    errors.append(
+                        f"end{index}_type must be 'flat', 'torispherical', "
+                        "'hemispherical' or 'ellipsoidal'"
+                    )
+                if end_type != "flat" and not self.end_layers(index):
+                    errors.append(f"sections.end{index} is required for a {end_type} end")
         if self.top_type not in {"open", "flat_cover", "cone"}:
             errors.append("top_type must be 'open', 'flat_cover' or 'cone'")
         if self.bottom_type not in {
@@ -565,6 +584,8 @@ class TankSpec:
                 None if d.get("saddle_distance_mm") is None else float(d["saddle_distance_mm"])
             ),
             horizontal_support=str(_get(d, "horizontal_support", "saddles")),
+            end1_type=str(_get(d, "end1_type", "flat")),
+            end2_type=str(_get(d, "end2_type", "flat")),
             underground=bool(_get(d, "underground", False)),
             burial_depth_mm=float(_get(d, "burial_depth_mm", 2130.0)),
             groundwater_depth_mm=(
@@ -620,6 +641,8 @@ class TankSpec:
             "saddle_width_mm": self.saddle_width_mm,
             "saddle_distance_mm": self.saddle_distance_mm,
             "horizontal_support": self.horizontal_support,
+            "end1_type": self.end1_type,
+            "end2_type": self.end2_type,
             "underground": self.underground,
             "burial_depth_mm": self.burial_depth_mm,
             "groundwater_depth_mm": self.groundwater_depth_mm,

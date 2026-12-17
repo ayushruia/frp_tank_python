@@ -4,12 +4,28 @@
 const $ = (id) => document.getElementById(id);
 let lastRun = null;
 
-const SECTION_DEFS = [
-  { key: "shell", label: "Shell" },
-  { key: "bottom", label: "Bottom" },
-  { key: "top", label: "Top cover" },
-  { key: "knuckle", label: "Knuckle" },
-];
+const CORE_SECTION_SETS = {
+  vertical: [
+    { key: "shell", label: "Shell" },
+    { key: "bottom", label: "Bottom" },
+    { key: "top", label: "Top cover" },
+    { key: "knuckle", label: "Knuckle" },
+  ],
+  horizontal: [
+    { key: "shell", label: "Shell" },
+    { key: "end1", label: "End 1" },
+    { key: "end2", label: "End 2" },
+  ],
+  rectangular: [
+    { key: "shell", label: "Side walls" },
+    { key: "bottom", label: "Bottom" },
+    { key: "top", label: "Top cover" },
+  ],
+};
+
+function sectionDefs() {
+  return CORE_SECTION_SETS[text("tank-type")] || CORE_SECTION_SETS.vertical;
+}
 
 const REINFORCEMENT_DEFAULTS = {
   CSM: { mass_g: 450, glass: 30 },
@@ -91,8 +107,11 @@ function toggleBottomSlope() {
 
 function toggleTankTypeFields() {
   const type = text("tank-type");
+  ensureSectionState();
   $("width-label").classList.toggle("hidden", type !== "rectangular");
   $("horizontal-support-label").classList.toggle("hidden", type !== "horizontal");
+  $("end1-type-label").classList.toggle("hidden", type !== "horizontal");
+  $("end2-type-label").classList.toggle("hidden", type !== "horizontal");
   $("underground-label").classList.toggle("hidden", type !== "horizontal");
   $("underground-fields").classList.toggle(
     "hidden",
@@ -116,6 +135,16 @@ function toggleTankTypeFields() {
         : "Shell height H (mm)";
   toggleConeSlope();
   toggleBottomSlope();
+  renderSectionEditors();
+}
+
+function ensureSectionState() {
+  for (const def of sectionDefs()) {
+    if (!layerState[def.key]) {
+      const fallback = layerState.top || layerState.shell || [];
+      layerState[def.key] = fallback.map((row) => ({ ...row }));
+    }
+  }
 }
 
 function esc(value) {
@@ -272,7 +301,7 @@ function sectionThicknessMm(rows) {
 
 function collectSpec() {
   const sections = {};
-  for (const def of SECTION_DEFS) {
+  for (const def of sectionDefs()) {
     const layers = layerState[def.key].map(layerFromRow);
     if (layers.length) sections[def.key] = layers;
   }
@@ -310,6 +339,8 @@ function collectSpec() {
     bottom_cone_slope_deg: num("bottom-cone-slope", 15),
     top_type: text("top-type"),
     top_edge_type: text("top-edge"),
+    end1_type: text("end1-type"),
+    end2_type: text("end2-type"),
     cone_slope_deg: num("cone-slope", 15),
     design_pressure_mpa: num("pressure"),
     vacuum_pressure_mpa: num("vacuum"),
@@ -395,6 +426,8 @@ function fillForm(spec) {
   $("bottom-cone-slope").value = spec.bottom_cone_slope_deg ?? 15;
   toggleBottomSlope();
   $("top-type").value = spec.top_type;
+  $("end1-type").value = spec.end1_type ?? "flat";
+  $("end2-type").value = spec.end2_type ?? "flat";
   $("cone-slope").value = spec.cone_slope_deg ?? 15;
   toggleConeSlope();
   $("top-edge").value = spec.top_edge_type ?? "type1";
@@ -420,9 +453,12 @@ function fillForm(spec) {
   }
   renderResinEditors();
 
-  layerState = { shell: [], bottom: [], top: [], knuckle: [] };
-  for (const def of SECTION_DEFS) {
-    layerState[def.key] = (spec.sections[def.key] ?? []).map(rowFromLayer);
+  layerState = {};
+  for (const def of sectionDefs()) {
+    let layers = spec.sections[def.key];
+    if (!layers && def.key === "end1") layers = spec.sections.top;
+    if (!layers && def.key === "end2") layers = spec.sections.top;
+    layerState[def.key] = (layers ?? []).map(rowFromLayer);
   }
   extraSections = [];
   extraSeq = 0;
@@ -594,6 +630,8 @@ function sectionParamPairs(section) {
     };
     pairs.push(["shape", shapes[text("bottom-type")] || text("bottom-type")]);
     pairs.push(["Ø", `${fmt(D, 0)} mm`]);
+  } else if (section === "end1" || section === "end2") {
+    pairs.push(["shape", text(`${section}-type`)], ["Ø", `${fmt(D, 0)} mm`]);
   } else if (section === "top") {
     if (text("tank-type") === "horizontal") {
       pairs.push(["shape", "flat circular ends"], ["Ø", `${fmt(D, 0)} mm`]);
@@ -757,7 +795,7 @@ function renderSectionEditors() {
         )
       )
       .join("") +
-    SECTION_DEFS.filter((def) => def.key !== "shell")
+    sectionDefs().filter((def) => def.key !== "shell")
       .map((def) =>
         sectionBlockHtml(
           def.key,
@@ -854,7 +892,7 @@ function renderResinEditors() {
 }
 
 function refreshAllThickness() {
-  for (const def of SECTION_DEFS) refreshThickness(def.key);
+  for (const def of sectionDefs()) refreshThickness(def.key);
 }
 
 function bindResinEditors() {
@@ -1359,7 +1397,7 @@ $("bottom-type").addEventListener("change", toggleBottomSlope);
 $("tank-type").addEventListener("change", toggleTankTypeFields);
 $("horizontal-support").addEventListener("change", toggleTankTypeFields);
 $("underground").addEventListener("change", toggleTankTypeFields);
-for (const id of ["diameter", "height", "desired-capacity", "knuckle", "cone-slope", "top-edge", "bottom-cone-slope"]) {
+for (const id of ["diameter", "height", "desired-capacity", "knuckle", "cone-slope", "top-edge", "bottom-cone-slope", "end1-type", "end2-type"]) {
   $(id).addEventListener("input", refreshSectionParams);
   $(id).addEventListener("change", refreshSectionParams);
 }

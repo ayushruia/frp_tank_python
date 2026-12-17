@@ -15,6 +15,9 @@ from . import standards
 from .checks import check
 from .design import (
     DesignOutput,
+    _area_disc,
+    _area_torispherical,
+    _kd_torispherical,
     _liner_design_cap,
     _liner_test_cap,
     _mass_per_m2,
@@ -368,32 +371,156 @@ def design_horizontal(spec: TankSpec) -> DesignOutput:
     checks.append(_symmetry_check("Shell", shell_layers))
     checks.append(_sequence_check("Shell", shell_layers))
 
-    # Flat ends designed as circular covers (10.9.6), type 1 edge.
-    end_layers = spec.section_layers("top") or shell_layers
-    end_lam = build_laminate(
-        "Ends", end_layers, resins, factors.k_tension, resin_cap, liner_cap
-    )
+    # Ends: each end is a separate section with its own type and laminate.
     p_end = max(p_bottom, p_ext)
-    md = 0.03125 * p_end * D**2  # Eq 92
-    u_comp = end_lam.allowable_unit_load / end_lam.glass_mass_kg_m2 if end_lam.glass_mass_kg_m2 else 0.0
-    tg_comp = end_lam.thickness_mm / end_lam.glass_mass_kg_m2 if end_lam.glass_mass_kg_m2 else 0.0
-    m_required = math.sqrt(6.0 * md / (u_comp * tg_comp)) if u_comp * tg_comp > 0 else math.inf
-    e_b_end = end_lam.directions["hoop"]["flexural_modulus_n_mm2"]
-    t_min_end = (0.01066 * p_end * D**4 / (1.5 * e_b_end)) ** 0.25  # Eq 97
-    end_checks = [
-        check("END-MOMENT", "Required reinforcement for flat end bending",
-              "10.9.6.1 / Eq 92, 96", end_lam.glass_mass_kg_m2, m_required, "kg/m2",
-              section="Ends",
-              equation="MD = β1·pD·dp² ; mreq = √(6·MD/(ucomp·tg,comp)) ≤ msupplied"),
-        check("END-DEFL", "Deflection-limited minimum end thickness",
-              "10.9.6.3 / Eq 97", end_lam.thickness_mm, t_min_end, "mm",
-              section="Ends", equation="tmin = (α1·pD·dp⁴/(1,5·Eb))^0,25 ≤ t"),
-        check("END-TMIN", "Minimum end laminate thickness", "8.5",
-              end_lam.thickness_mm, standards.MIN_LAMINATE_THICKNESS_MM, "mm",
-              section="Ends", equation="t ≥ 3 mm"),
-        _symmetry_check("Ends", end_layers),
-        _sequence_check("Ends", end_layers),
-    ]
+    end_sections: list[SectionResult] = []
+    end_checks: list[CheckResult] = []
+    for index, end_type in ((1, spec.end1_type), (2, spec.end2_type)):
+        end_layers = spec.end_layers(index)
+        end_name = f"End {index} – {end_type}"
+        end_lam = build_laminate(
+            end_name, end_layers, resins, factors.k_tension, resin_cap, liner_cap
+        )
+        t_end = end_lam.thickness_mm
+        cap_end = end_lam.directions["hoop"]["allowable_unit_load"]
+        e_b_end = end_lam.directions["hoop"]["flexural_modulus_n_mm2"]
+        head_height = 0.0
+        crown = None
+        if end_type == "flat":
+            md = 0.03125 * p_end * D**2  # Eq 92
+            u_comp = (
+                end_lam.allowable_unit_load / end_lam.glass_mass_kg_m2
+                if end_lam.glass_mass_kg_m2
+                else 0.0
+            )
+            tg_comp = (
+                end_lam.thickness_mm / end_lam.glass_mass_kg_m2
+                if end_lam.glass_mass_kg_m2
+                else 0.0
+            )
+            m_required = (
+                math.sqrt(6.0 * md / (u_comp * tg_comp))
+                if u_comp * tg_comp > 0
+                else math.inf
+            )
+            t_min_end = (0.01066 * p_end * D**4 / (1.5 * e_b_end)) ** 0.25  # Eq 97
+            applied = md
+            area = _area_disc(D)
+            volume_l = area * t_end
+            checks_i = [
+                check(
+                    f"END{index}-MOMENT",
+                    "Required reinforcement for flat end bending",
+                    "10.9.6.1 / Eq 92, 96",
+                    end_lam.glass_mass_kg_m2,
+                    m_required,
+                    "kg/m2",
+                    section=end_name,
+                    greater_or_equal=True,
+                    equation="MD = β1·pD·dp² ; mreq = √(6·MD/(ucomp·tg,comp)) ≤ msupplied",
+                ),
+                check(
+                    f"END{index}-DEFL",
+                    "Deflection-limited minimum end thickness",
+                    "10.9.6.3 / Eq 97",
+                    t_end,
+                    t_min_end,
+                    "mm",
+                    section=end_name,
+                    equation="tmin = (α1·pD·dp⁴/(1,5·Eb))^0,25 ≤ t",
+                ),
+            ]
+        else:
+            if end_type == "hemispherical":
+                crown = D / 2.0
+                head_height = D / 2.0
+            elif end_type == "torispherical":
+                crown = D
+                if r < D / 2.0:
+                    head_height = crown - math.sqrt(
+                        (crown - r) ** 2 - (D / 2.0 - r) ** 2
+                    )
+                else:
+                    head_height = 0.2 * D
+            else:  # ellipsoidal, 2:1
+                crown = D
+                head_height = D / 4.0
+            kd = _kd_torispherical(
+                head_height / D, t_end / D, crown_equals_d=(end_type != "hemispherical")
+            )
+            qk = p_end * D * kd / 2.0  # Eq 38, knuckle region
+            qp = 0.6 * p_end * crown  # Eq 39, crown region
+            applied = max(qk, qp)
+            volume_l = (2.0 / 3.0) * math.pi * R**2 * head_height / 1e6
+            if end_type == "hemispherical":
+                area = 2.0 * math.pi * R**2 / 1e6
+            elif end_type == "ellipsoidal":
+                area = _area_torispherical(D, D, D / 6.0)
+            else:
+                area = _area_torispherical(D, crown, r)
+            checks_i = [
+                check(
+                    f"END{index}-MEMBRANE",
+                    f"Unit load in the {end_type} end (crown and knuckle)",
+                    "10.5.2 / Eq 38-39",
+                    applied,
+                    cap_end,
+                    "N/mm",
+                    section=end_name,
+                    details=f"Kd = {kd:.2f}, h_i/D = {head_height / D:.3f}",
+                    greater_or_equal=False,
+                    equation="qk,p = pD·D·Kd/2 ; qp = 0,6·pD·R",
+                )
+            ]
+            if p_ext > 0:
+                pc_end = 0.242 * e_b_end * (t_end / crown) ** 2  # Eq 41
+                checks_i.append(
+                    check(
+                        f"END{index}-BUCK",
+                        "Buckling of the end under external pressure",
+                        "10.5.3 / Eq 41",
+                        pc_end / p_ext,
+                        factors.f_buckling,
+                        "-",
+                        section=end_name,
+                        details=f"p_c = {pc_end:.4f} N/mm², p_ext = {p_ext:.4f} N/mm²",
+                        equation="pc = 0,242·Eb·(t/R)² ; pc/pD ≥ F",
+                    )
+                )
+        checks_i.extend(
+            [
+                check(
+                    f"END{index}-TMIN",
+                    "Minimum end laminate thickness",
+                    "8.5",
+                    t_end,
+                    standards.MIN_LAMINATE_THICKNESS_MM,
+                    "mm",
+                    section=end_name,
+                    equation="t ≥ 3 mm",
+                ),
+                _symmetry_check(end_name, end_layers),
+                _sequence_check(end_name, end_layers),
+            ]
+        )
+        end_checks.extend(checks_i)
+        end_sections.append(
+            SectionResult(
+                name=end_name,
+                kind="top",
+                area_m2=area,
+                laminate=end_lam,
+                applied_unit_load=applied,
+                checks=checks_i,
+                volume_l=volume_l,
+                parameters={
+                    "shape": end_type,
+                    "diameter_mm": D,
+                    "head_height_mm": head_height,
+                    "crown_radius_mm": crown if crown is not None else "–",
+                },
+            )
+        )
 
     sections = [
         SectionResult(
@@ -420,16 +547,7 @@ def design_horizontal(spec: TankSpec) -> DesignOutput:
                 "earth_traffic_pressure_n_mm2": p_net_earth,
             },
         ),
-        SectionResult(
-            name="Ends",
-            kind="top",
-            area_m2=2.0 * math.pi * R**2 / 1e6,
-            laminate=end_lam,
-            applied_unit_load=md,
-            checks=end_checks,
-            volume_l=2.0 * math.pi * R**2 * end_lam.thickness_mm / 1e6,
-            parameters={"shape": "flat circular (2 ends)", "diameter_mm": D},
-        ),
+        *end_sections,
     ]
     all_checks = checks + end_checks
 

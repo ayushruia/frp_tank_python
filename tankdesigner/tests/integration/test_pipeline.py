@@ -623,3 +623,33 @@ def test_underground_horizontal_tank():
     shell = next(s for s in result.sections if s.name == "Shell")
     assert shell.parameters["underground"] is True
     assert shell.parameters["net_external_pressure_n_mm2"] > 0
+
+
+def test_horizontal_ends_can_differ():
+    spec = default_spec()
+    spec.tank_type = "horizontal"
+    spec.end1_type = "hemispherical"
+    spec.end2_type = "flat"
+    spec.diameter_mm = 1200.0
+    spec.shell_height_mm = 1500.0
+    spec.desired_capacity_l = 1000.0
+    spec.sections["end1"] = [
+        Layer("SM", 0.03, glass_content_pct=100 / 11),
+        Layer("CSM", 0.45, count=14),
+        Layer("SM", 0.03, glass_content_pct=100 / 11),
+    ]
+    spec.sections["end2"] = [Layer("CSM", 0.45, count=55)]
+    result = run_design(spec)
+    ends = [s for s in result.sections if s.name.startswith("End ")]
+    assert len(ends) == 2
+    assert ends[0].parameters["shape"] == "hemispherical"
+    assert ends[1].parameters["shape"] == "flat"
+    assert any(c.check_id == "END1-MEMBRANE" for c in result.checks)
+    assert any(c.check_id == "END2-MOMENT" for c in result.checks)
+
+
+def test_invalid_end_type():
+    spec = default_spec()
+    spec.tank_type = "horizontal"
+    spec.end1_type = "spherical-cap"
+    assert any("end1_type" in e for e in spec.validate())
