@@ -1493,7 +1493,7 @@ function quotationToDict() {
   };
 }
 
-async function downloadEdited(kind) {
+async function downloadEdited(kind, format = "html") {
   if (!currentResult) {
     showError("Run a design first.");
     return;
@@ -1505,8 +1505,16 @@ async function downloadEdited(kind) {
       pricing: pricingToDict(),
       quotation: quotationToDict(),
     };
-    const html = await apiText(`/api/render/${kind}`, payload);
-    triggerDownload(new Blob([html], { type: "text/html" }), `${kind}.html`);
+    const url = format === "docx" ? "/api/render/quotation.docx" : `/api/render/${kind}`;
+    const response = await apiJson(url, payload);
+    if (format === "docx") {
+      triggerDownload(await response.blob(), "quotation.docx");
+    } else {
+      triggerDownload(
+        new Blob([await response.text()], { type: "text/html" }),
+        `${kind}.html`
+      );
+    }
   } catch (error) {
     showError(error.message);
   }
@@ -1600,6 +1608,9 @@ $("btn-reset-pricing").addEventListener("click", () => {
 });
 $("btn-download-pricing").addEventListener("click", () => downloadEdited("pricing"));
 $("btn-download-quotation").addEventListener("click", () => downloadEdited("quotation"));
+$("btn-download-quotation-word").addEventListener("click", () =>
+  downloadEdited("quotation", "docx")
+);
 
 document.addEventListener("click", (event) => {
   const tab = event.target.closest("[data-view]");

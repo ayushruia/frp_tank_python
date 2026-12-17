@@ -125,6 +125,19 @@ def _cmd_quote(args: argparse.Namespace) -> int:
     path.write_text(render_quotation(result, args.templates), encoding="utf-8")
     print(f"Quotation total: {result.pricing.grand_total:,.2f} {spec.pricing.currency}")
     print(f"wrote {path}")
+    if args.word:
+        from .docx_export import build_quotation_docx
+        from .reports import DEFAULT_QUOTATION_TERMS
+
+        word_path = out_dir / "quotation.docx"
+        word_path.write_bytes(
+            build_quotation_docx(
+                result.to_dict(),
+                result.pricing.to_dict(),
+                {"terms": DEFAULT_QUOTATION_TERMS},
+            )
+        )
+        print(f"wrote {word_path}")
     return 0
 
 
@@ -183,6 +196,7 @@ def build_parser() -> argparse.ArgumentParser:
     quote.add_argument("--spec", required=True)
     quote.add_argument("--out", default="out")
     quote.add_argument("--templates", default=None)
+    quote.add_argument("--word", action="store_true", help="also write quotation.docx")
     quote.set_defaults(func=_cmd_quote)
 
     default = sub.add_parser("default-spec", help="print or save a complete example spec")

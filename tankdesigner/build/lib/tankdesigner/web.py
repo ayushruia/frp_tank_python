@@ -14,6 +14,7 @@ from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from . import STANDARD_EDITION, __version__
+from .docx_export import DOCX_MIME, build_quotation_docx
 from .models import TankSpec
 from .reports import DEFAULT_QUOTATION_TERMS, REPORT_TEMPLATES, render, render_edited
 from .service import SpecError, auto_design, default_spec, run_design
@@ -84,6 +85,19 @@ def create_app() -> FastAPI:
     def gad(payload: dict) -> Response:
         result = _run(payload, include_gad=True)
         return Response(content=result.gad_svg or "", media_type="image/svg+xml")
+
+    @app.post("/api/render/quotation.docx")
+    def render_quotation_word(payload: dict) -> Response:
+        data = build_quotation_docx(
+            payload.get("result") or {},
+            payload.get("pricing") or {},
+            payload.get("quotation") or {},
+        )
+        return Response(
+            content=data,
+            media_type=DOCX_MIME,
+            headers={"Content-Disposition": 'attachment; filename="quotation.docx"'},
+        )
 
     @app.post("/api/render/{kind}")
     def render_document(kind: str, payload: dict) -> HTMLResponse:

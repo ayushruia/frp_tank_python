@@ -148,3 +148,13 @@ def test_web_open_flag_is_parsed():
     args = build_parser().parse_args(["web", "--open", "--port", "9000"])
     assert args.open is True
     assert args.port == 9000
+
+
+def test_quote_command_word_output(tmp_path):
+    spec_path = _write_spec(tmp_path / "spec.json")
+    out = tmp_path / "quotes"
+    assert main(["quote", "--spec", str(spec_path), "--out", str(out), "--word"]) == 0
+    assert (out / "quotation.html").exists()
+    word = out / "quotation.docx"
+    assert word.exists()
+    assert word.read_bytes()[:2] == b"PK"

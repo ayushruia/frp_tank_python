@@ -191,3 +191,17 @@ def test_quotation_defaults_endpoint(client):
     response = client.get("/api/quotation-defaults")
     assert response.status_code == 200
     assert response.json()["terms"]
+
+
+def test_render_quotation_docx_endpoint(client, payload):
+    design = client.post("/api/design", json=payload).json()
+    quotation = {"customer": "Word Customer", "terms": ["Word term"], "order_value": 55.0}
+    response = client.post(
+        "/api/render/quotation.docx",
+        json={"result": design, "pricing": design["pricing"], "quotation": quotation},
+    )
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith(
+        "application/vnd.openxmlformats-officedocument.wordprocessingml"
+    )
+    assert response.content[:2] == b"PK"
