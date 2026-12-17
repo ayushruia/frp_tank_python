@@ -250,6 +250,7 @@
       }
     ]
   },
+  "shell_courses": [],
   "extra_sections": [
     {
       "name": "Stiffener ring 1",
@@ -288,6 +289,8 @@
       ],
       "count": 1,
       "ring_width_mm": 150.0,
+      "ring_tip_width_mm": 60.0,
+      "ring_depth_mm": 40.0,
       "area_m2": null,
       "volume_l": null,
       "holds_liquid": false

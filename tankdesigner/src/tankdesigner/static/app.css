@@ -132,3 +132,9 @@ label.mini input { width: 70px; min-width: 0; }
 .btn.danger:hover { border-color: var(--fail); }
 
 .tag.warn { background: #fdf1e3; color: #9a5b12; }
+
+/* tabs */
+.tabbar { display: flex; gap: 4px; margin: 4px 0 10px; border-bottom: 1px solid var(--line); }
+.tab { border: 1px solid transparent; border-bottom: none; background: transparent; padding: 6px 12px; cursor: pointer; border-radius: 6px 6px 0 0; font: inherit; color: var(--muted); }
+.tab.active { background: #fbfdff; border-color: var(--line); color: var(--accent); font-weight: bold; margin-bottom: -1px; }
+.course-actions { display: flex; gap: 8px; align-items: center; margin: 4px 0 10px; }

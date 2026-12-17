@@ -1,3 +1,5 @@
+import math
+
 import pytest
 
 from tankdesigner.models import Layer
@@ -294,17 +296,19 @@ def test_stiffener_ring_section():
     )
 
 
-def test_stiffener_ring_stiffness_scales_with_layers():
+def test_stiffener_ring_stiffness_scales_with_depth():
     from tankdesigner.models import ExtraSection
 
-    def build(count):
+    def build(depth):
         spec = default_spec()
         spec.extra_sections.append(
             ExtraSection(
                 name="Ring",
                 kind="stiffener_ring",
-                layers=[Layer("CSM", 0.45, count=count)],
+                layers=[Layer("CSM", 0.45, count=4)],
                 ring_width_mm=150.0,
+                ring_tip_width_mm=60.0,
+                ring_depth_mm=depth,
             )
         )
         result = run_design(spec, include_pricing=False)
@@ -315,7 +319,7 @@ def test_stiffener_ring_stiffness_scales_with_layers():
             if c.check_id == "EXTRA1-RING"
         )
 
-    assert build(8) > build(4)
+    assert build(40) > build(20)
 
 
 def test_custom_section_can_hold_liquid():
@@ -348,3 +352,53 @@ def test_asymmetry_is_advisory_not_blocking():
     assert not sym.passed
     assert sym.advisory is True
     assert result.overall_pass, [c.check_id for c in result.checks if not c.passed]
+
+
+def test_multiple_shell_courses():
+    from tankdesigner.models import ShellCourse
+
+    spec = default_spec()
+    spec.shell_courses = [
+        ShellCourse(
+            height_mm=1800.0,
+            layers=[
+                Layer("SM", 0.03, glass_content_pct=100 / 11),
+                Layer("CSM", 0.45, count=2),
+                Layer("WR", 0.61),
+                Layer("CSM", 0.45, count=2),
+                Layer("WR", 0.61),
+                Layer("CSM", 0.45, count=2),
+                Layer("SM", 0.03, glass_content_pct=100 / 11),
+            ],
+        ),
+        ShellCourse(
+            height_mm=1200.0,
+            layers=[
+                Layer("SM", 0.03, glass_content_pct=100 / 11),
+                Layer("CSM", 0.45, count=3),
+                Layer("SM", 0.03, glass_content_pct=100 / 11),
+            ],
+        ),
+    ]
+    result = run_design(spec)
+    shell_sections = [s for s in result.sections if s.kind == "shell"]
+    assert [s.name for s in shell_sections] == ["Shell course 1", "Shell course 2"]
+    bottom = next(c for c in result.checks if c.check_id == "CS1-HOOP")
+    upper = next(c for c in result.checks if c.check_id == "CS2-HOOP")
+    assert bottom.actual > upper.actual
+    # capacity still equals the volume below the liquid level
+    assert result.design["capacity"]["total_l"] == pytest.approx(
+        math.pi * 1000.0**2 * 2800.0 / 1e6
+    )
+    assert result.overall_pass, [c.check_id for c in result.checks if not c.passed]
+
+
+def test_shell_courses_height_must_match():
+    from tankdesigner.models import ShellCourse
+
+    spec = default_spec()
+    spec.shell_courses = [
+        ShellCourse(height_mm=1000.0, layers=[Layer("CSM", 0.45)])
+    ]
+    errors = spec.validate()
+    assert any("shell_courses heights" in e for e in errors)

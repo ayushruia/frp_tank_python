@@ -57,9 +57,13 @@ let layerState = { shell: [], bottom: [], top: [], knuckle: [] };
 let resinState = [];
 /* Accessories: {name, quantity, unitPrice} */
 let accessoryState = [];
-/* Additional sections: {key, name, kind, count, ringWidth, area, volume, holdsLiquid} */
+/* Additional sections: {key, name, kind, count, ringWidth, ringTipWidth, ringDepth, area, volume, holdsLiquid} */
 let extraSections = [];
 let extraSeq = 0;
+/* Additional shell courses above the first: {key, height} */
+let shellCourses = [];
+let courseSeq = 0;
+let activeTab = "core";
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -273,11 +277,28 @@ function collectSpec() {
       kind: s.kind,
       count: s.count,
       ring_width_mm: s.ringWidth,
+      ring_tip_width_mm: s.ringTipWidth,
+      ring_depth_mm: s.ringDepth,
       area_m2: s.kind === "custom" ? s.area : null,
       volume_l: s.kind === "custom" ? s.volume : null,
       holds_liquid: !!s.holdsLiquid,
       layers: (layerState[s.key] || []).map(layerFromRow),
     })),
+    shell_courses: shellCourses.length
+      ? [
+          {
+            height_mm: Math.max(
+              num("height") - shellCourses.reduce((sum, c) => sum + c.height, 0),
+              0
+            ),
+            layers: layerState.shell.map(layerFromRow),
+          },
+          ...shellCourses.map((c) => ({
+            height_mm: c.height,
+            layers: (layerState[c.key] || []).map(layerFromRow),
+          })),
+        ]
+      : [],
     accessories: accessoryState.map(accessoryFromRow),
     pricing: { currency: text("currency") },
   };
@@ -342,11 +363,22 @@ function fillForm(spec) {
       kind: extra.kind,
       count: extra.count ?? 1,
       ringWidth: extra.ring_width_mm ?? 100,
+      ringTipWidth: extra.ring_tip_width_mm ?? 60,
+      ringDepth: extra.ring_depth_mm ?? 20,
       area: extra.area_m2 ?? 0,
       volume: extra.volume_l ?? 0,
       holdsLiquid: !!extra.holds_liquid,
     });
     layerState[key] = (extra.layers ?? []).map(rowFromLayer);
+  }
+  // The first shell course is the core Shell block; the rest are extra blocks.
+  shellCourses = [];
+  courseSeq = 0;
+  for (const course of (spec.shell_courses ?? []).slice(1)) {
+    courseSeq += 1;
+    const key = `course-${courseSeq}`;
+    shellCourses.push({ key, height: course.height_mm });
+    layerState[key] = (course.layers ?? []).map(rowFromLayer);
   }
   reconcileLayerResins();
   renderSectionEditors();
@@ -464,7 +496,9 @@ function extraLabelHtml(extra) {
   const isRing = extra.kind === "stiffener_ring";
   const geometry = isRing
     ? `<label class="mini">count <input type="number" min="1" step="1" data-extra="${extra.key}" data-efield="count" value="${extra.count}"></label>
-       <label class="mini">ring width mm <input type="number" min="10" step="10" data-extra="${extra.key}" data-efield="ringWidth" value="${extra.ringWidth}"></label>`
+       <label class="mini">base width mm <input type="number" min="10" step="10" data-extra="${extra.key}" data-efield="ringWidth" value="${extra.ringWidth}"></label>
+       <label class="mini">tip width mm <input type="number" min="10" step="10" data-extra="${extra.key}" data-efield="ringTipWidth" value="${extra.ringTipWidth}"></label>
+       <label class="mini">depth mm <input type="number" min="5" step="5" data-extra="${extra.key}" data-efield="ringDepth" value="${extra.ringDepth}"></label>`
     : `<label class="mini">area m² <input type="number" min="0" step="0.1" data-extra="${extra.key}" data-efield="area" value="${extra.area ?? 0}"></label>
        <label class="mini">volume L <input type="number" min="0" step="1" data-extra="${extra.key}" data-efield="volume" value="${extra.volume ?? 0}"></label>
        <label class="inline"><input type="checkbox" data-extra="${extra.key}" data-efield="holdsLiquid"${extra.holdsLiquid ? " checked" : ""}> holds liquid</label>`;
@@ -477,23 +511,50 @@ function extraLabelHtml(extra) {
     <button class="btn small danger" type="button" data-action="remove-extra" data-extra-key="${extra.key}">Remove section</button>`;
 }
 
+function courseLabelHtml(course, number) {
+  return `<h4>Shell course ${number}</h4>
+    <label class="mini">height mm <input type="number" min="10" step="10" data-course="${course.key}" data-cfield="height" value="${course.height}"></label>
+    <button class="btn small danger" type="button" data-action="remove-course" data-course-key="${course.key}">Remove</button>`;
+}
+
 function renderSectionEditors() {
-  const core = SECTION_DEFS.map((def) =>
-    sectionBlockHtml(def.key, `<h4>${def.label}</h4>`, layerState[def.key])
-  ).join("");
+  const core =
+    sectionBlockHtml("shell", `<h4>Shell</h4>`, layerState.shell) +
+    `<div class="course-actions">
+       <button class="btn small" type="button" data-action="add-course">+ Add shell course</button>
+       <span class="hint">the first course takes the remaining height</span>
+     </div>` +
+    shellCourses
+      .map((course, i) =>
+        sectionBlockHtml(
+          course.key,
+          courseLabelHtml(course, i + 2),
+          layerState[course.key] || []
+        )
+      )
+      .join("") +
+    SECTION_DEFS.filter((def) => def.key !== "shell")
+      .map((def) => sectionBlockHtml(def.key, `<h4>${def.label}</h4>`, layerState[def.key]))
+      .join("");
   const extras = extraSections
     .map((extra) =>
       sectionBlockHtml(extra.key, extraLabelHtml(extra), layerState[extra.key] || [])
     )
     .join("");
-  $("section-editors").innerHTML =
-    `<datalist id="mass-options">${MASS_OPTIONS.map((v) => `<option value="${v}">`).join("")}</datalist>` +
-    core +
+  const extraPanel =
     extras +
     `<div class="add-section">
        <button class="btn small" type="button" data-action="add-extra" data-kind="stiffener_ring">+ Stiffener ring</button>
        <button class="btn small" type="button" data-action="add-extra" data-kind="custom">+ Custom section</button>
      </div>`;
+  $("section-editors").innerHTML =
+    `<datalist id="mass-options">${MASS_OPTIONS.map((v) => `<option value="${v}">`).join("")}</datalist>` +
+    `<div class="tabbar">
+       <button type="button" class="tab${activeTab === "core" ? " active" : ""}" data-tab="core">Core sections</button>
+       <button type="button" class="tab${activeTab === "extra" ? " active" : ""}" data-tab="extra">Rings &amp; extra sections</button>
+     </div>` +
+    `<div class="tabpanel${activeTab === "core" ? "" : " hidden"}">${core}</div>` +
+    `<div class="tabpanel${activeTab === "extra" ? "" : " hidden"}">${extraPanel}</div>`;
 }
 
 function refreshBadges(section) {
@@ -697,6 +758,12 @@ function bindSectionEditors() {
             : target.value;
       return;
     }
+    if (target.dataset.cfield !== undefined) {
+      const course = shellCourses.find((c) => c.key === target.dataset.course);
+      if (!course) return;
+      course[target.dataset.cfield] = parseFloat(target.value) || 0;
+      return;
+    }
     if (target.matches("input, select")) updateFromInput(target);
   });
   container.addEventListener("change", (event) => {
@@ -713,10 +780,35 @@ function bindSectionEditors() {
   });
 
   container.addEventListener("click", (event) => {
+    const tab = event.target.closest("button[data-tab]");
+    if (tab) {
+      activeTab = tab.dataset.tab;
+      renderSectionEditors();
+      return;
+    }
     const button = event.target.closest("button[data-action]");
     if (!button) return;
     const action = button.dataset.action;
 
+    if (action === "add-course") {
+      courseSeq += 1;
+      const key = `course-${courseSeq}`;
+      shellCourses.push({ key, height: 500 });
+      layerState[key] = [
+        { reinforcement: "SM", mass_g: 30, count: 1, glass: 100 / 11, warp: 0.5, angle: 90, resin: resinState[0]?.name ?? "" },
+        { reinforcement: "CSM", mass_g: 450, count: 4, glass: 30, warp: 0.5, angle: 90, resin: resinState[0]?.name ?? "" },
+        { reinforcement: "SM", mass_g: 30, count: 1, glass: 100 / 11, warp: 0.5, angle: 90, resin: resinState[0]?.name ?? "" },
+      ];
+      renderSectionEditors();
+      return;
+    }
+    if (action === "remove-course") {
+      const key = button.dataset.courseKey;
+      shellCourses = shellCourses.filter((c) => c.key !== key);
+      delete layerState[key];
+      renderSectionEditors();
+      return;
+    }
     if (action === "add-extra") {
       extraSeq += 1;
       const key = `extra-${extraSeq}`;
@@ -1026,6 +1118,25 @@ $("btn-run").addEventListener("click", runDesign);
 $("btn-suggest").addEventListener("click", suggestDesign);
 $("btn-load-default").addEventListener("click", loadDefault);
 $("top-type").addEventListener("change", toggleConeSlope);
+$("btn-download-design").addEventListener("click", () => {
+  const spec = collectSpec();
+  triggerDownload(
+    new Blob([JSON.stringify(spec, null, 2)], { type: "application/json" }),
+    "tank-design.json"
+  );
+});
+$("btn-upload-design").addEventListener("click", () => $("design-upload").click());
+$("design-upload").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    fillForm(JSON.parse(await file.text()));
+    showError("");
+  } catch (error) {
+    showError(`Invalid design file: ${error.message}`);
+  }
+  event.target.value = "";
+});
 bindResinEditors();
 bindAccessoryEditors();
 bindSectionEditors();

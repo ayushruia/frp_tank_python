@@ -28,6 +28,7 @@ from .models import (
     SectionResult,
     TankSpec,
 )
+from .ring import TrapezoidSection
 from .units import G, bar_to_n_mm2, liquid_pressure_n_mm2
 
 
@@ -239,188 +240,229 @@ def design_tank(spec: TankSpec) -> DesignOutput:
     checks: list[CheckResult] = []
 
     # =====================================================================
-    # Shell
+    # Shell courses (10.2 / 10.3)
     # =====================================================================
-    shell_layers = spec.section_layers("shell")
-    shell_lam = build_laminate(
-        "Shell",
-        shell_layers,
-        resins,
-        factors.k_tension,
-        resin_cap,
-        liner_cap,
-    )
-    t_shell = shell_lam.thickness_mm
-    cap_hoop = shell_lam.directions["hoop"]["allowable_unit_load"]
-    cap_axial = shell_lam.directions["axial"]["allowable_unit_load"]
-
-    q_hoop = p_int * D / 2.0  # Eq 11
-    wind_moment = p_wind * D * H * (H / 2.0)  # N*mm at the base
-    qx_p = p_int * D / 4.0  # Eq 12
-    qx_m_strength = 4.0 * (wind_moment / factors.a5_tension) / (math.pi * D**2)  # Eq 13
-    qx_m_buckling = 4.0 * (wind_moment / math.sqrt(factors.a5_flexural)) / (
-        math.pi * D**2
-    )  # Eq 13, stability case
-    w_laminate = _mass_per_m2(shell_lam) * _area_cylinder(D, H)
-    w_shell = w_laminate * G  # N
-    qx_w = w_shell / (math.pi * D)  # Eq 14
-    qx_strength_t = qx_p + qx_m_strength
-    qx_strength_c = qx_p + qx_m_strength + qx_w
-
-    shell_checks = [
-        check(
-            "SHELL-HOOP",
-            "Shell circumferential membrane strength",
-            "10.2.1 / Eq 11",
-            q_hoop,
-            cap_hoop,
-            "N/mm",
-            section="Shell",
-            details=f"q_phi = p_D * D / 2 with p_D = {p_int:.4f} N/mm^2",
-            greater_or_equal=False,
-        equation="qφ = pD · D / 2 ≤ all.Uφ",
-        ),
-        check(
-            "SHELL-AXL",
-            "Shell axial membrane strength (worst of tension/compression)",
-            "10.2.2 / Eq 12-14, 17",
-            max(qx_strength_t, qx_strength_c),
-            cap_axial,
-            "N/mm",
-            section="Shell",
-            details=(
-                f"q_x,p={qx_p:.3f}; q_x,M={qx_m_strength:.3f}; "
-                f"q_x,w={qx_w:.3f} N/mm"
-            ),
-            greater_or_equal=False,
-        equation="qx = qx,p + qx,M + qx,w ≤ all.Ux",
-        ),
-    ]
-
-    # ---- buckling (10.3) --------------------------------------------------
-    e_hoop_b = shell_lam.directions["hoop"]["flexural_modulus_n_mm2"]
-    e_ax = shell_lam.directions["axial"]["flexural_modulus_n_mm2"]
-    qx_c = qx_m_buckling + qx_w + (p_ext * D / 4.0 if p_ext > 0 else 0.0)
-    k_buckle = 0.84 / (1.0 + D / (200.0 * t_shell))
-    uc = k_buckle * math.sqrt(e_hoop_b * e_ax) * t_shell**2 / D  # Eq 18
-    if qx_c > 0:
-        shell_checks.append(
-            check(
-                "SHELL-BUCK-AX",
-                "Shell axial (compressive) buckling",
-                "10.3.2 / Eq 18",
-                uc / qx_c,
-                factors.f_buckling,
-                "-",
-                section="Shell",
-                details=f"u_c={uc:.3f} N/mm, q_x,c={qx_c:.3f} N/mm",
-            equation="uc = k · √(Eφb · Ex) · t² / D ; k = 0,84 / (1 + D/(200·t)) ; uc / qx,c ≥ F",
-            )
+    if spec.shell_courses:
+        courses = [
+            (f"Shell course {i}", course.height_mm, course.layers)
+            for i, course in enumerate(spec.shell_courses, start=1)
+        ]
+        assumptions.append(
+            "The shell is divided into courses of different thickness; each "
+            "course is checked at the pressure of its lower edge with its own "
+            "laminate, and buckling uses the ring stiffener spacing over the "
+            "full shell height."
         )
+    else:
+        courses = [("Shell", H, spec.section_layers("shell"))]
 
     ring_sections = [x for x in spec.extra_sections if x.kind == "stiffener_ring"]
     ring_count = sum(x.count for x in ring_sections)
     ls = H / (ring_count + 1) if ring_count else H
-    if ls <= 6.0 * D:
-        pc = (
-            2.40
-            * (e_hoop_b**3 * e_ax) ** 0.25
-            * (D / ls)
-            * (t_shell / D) ** 2.5
-        )  # Eq 21
-        buck_case = "short cylinder (L_S <= 6D), Eq 21"
-    else:
-        pc = 2.1 * e_hoop_b * (t_shell / D) ** 3  # Eq 22
-        buck_case = "long cylinder (L_S > 6D), Eq 22"
 
-    if p_ext > 0:
-        shell_checks.append(
-            check(
-                "SHELL-BUCK-RAD",
-                "Shell circumferential buckling under external pressure",
-                "10.3.3 / Eq 21-22",
-                pc / p_ext,
-                factors.f_buckling,
-                "-",
-                section="Shell",
-                details=f"p_c={pc:.4f} N/mm^2, p_ext={p_ext:.4f} N/mm^2; {buck_case}",
-            equation="pc = 2,40 · ⁴√(Eφb³ · Ex) · (D/LS) · (t/D)^2,5 ; pc / pD ≥ F",
-            )
-        )
-        lhs = (qx_c * factors.f_buckling / uc) ** 1.25 if uc else 0.0
-        lhs += (p_ext * factors.f_buckling / pc) ** 1.25 if pc else 0.0
-        shell_checks.append(
-            check(
-                "SHELL-BUCK-COMB",
-                "Combined axial and radial buckling interaction",
-                "10.3.4 / Eq 23",
-                lhs,
-                1.0,
-                "-",
-                section="Shell",
-                details="(q_xc*F/u_c)^1,25 + (p_D*F/p_c)^1,25 <= 1",
-                greater_or_equal=False,
-            equation="(qx,c · F / uc)^1,25 + (pD · F / pc)^1,25 ≤ 1",
-            )
-        )
-
-    shell_checks.append(
-        check(
-            "SHELL-TMIN",
-            "Minimum laminate thickness",
-            "8.5",
-            t_shell,
-            standards.MIN_LAMINATE_THICKNESS_MM,
-            "mm",
-            section="Shell",
-        equation="t ≥ 3 mm",
-        )
+    course_lams = [
+        build_laminate(name, layers, resins, factors.k_tension, resin_cap, liner_cap)
+        for name, _, layers in courses
+    ]
+    w_laminate = sum(
+        _mass_per_m2(lam) * _area_cylinder(D, height)
+        for lam, (_, height, _) in zip(course_lams, courses)
     )
-    shell_checks.append(_symmetry_check("Shell", shell_layers))
-    shell_checks.append(_sequence_check("Shell", shell_layers))
+    w_shell = w_laminate * G  # N
+    qx_w = w_shell / (math.pi * D)  # Eq 14
+    wind_moment = p_wind * D * H * (H / 2.0)  # N*mm at the base
+    qx_m_strength = 4.0 * (wind_moment / factors.a5_tension) / (math.pi * D**2)  # Eq 13
+    qx_m_buckling = 4.0 * (wind_moment / math.sqrt(factors.a5_flexural)) / (
+        math.pi * D**2
+    )  # Eq 13, stability case
 
-    # Test strain (8.2.5)
     test_cap = min(
         {r.kind: _resin_test_cap(r.kind, assumptions) for r in used_resins}.values()
     )
     liner_test_cap = _liner_test_cap(spec.thermoplastic_liner)
     if liner_test_cap is not None:
         test_cap = min(test_cap, liner_test_cap)
-    xlam_hoop = shell_lam.directions["hoop"]["unit_modulus"]
-    xlam_axial = shell_lam.directions["axial"]["unit_modulus"]
-    eps_test_hoop = 100.0 * (p_test * D / 2.0) / xlam_hoop if xlam_hoop else math.inf
-    eps_test_axial = 100.0 * (p_test * D / 4.0) / xlam_axial if xlam_axial else math.inf
-    shell_checks.append(
-        check(
-            "SHELL-TEST",
-            "Strain during pressure test",
-            "8.2.5",
-            max(eps_test_hoop, eps_test_axial),
-            test_cap,
-            "%",
-            section="Shell",
-            details=f"test pressure {p_test:.4f} N/mm^2 (gauge + head)",
-            greater_or_equal=False,
-        equation="εtest = 100 · qtest / Xlam ≤ εallow",
-        )
-    )
+    p_test_base = max(p_test - p_hydro, 0.0)
 
-    shell_volume_l = math.pi * (D / 2.0) ** 2 * H / 1e6
-    shell_capacity_l = math.pi * (D / 2.0) ** 2 * h_liquid / 1e6
-    sections.append(
-        SectionResult(
-            name="Shell",
-            kind="shell",
-            area_m2=_area_cylinder(D, H),
-            laminate=shell_lam,
-            applied_unit_load=max(q_hoop, qx_strength_c),
-            checks=shell_checks,
-            volume_l=shell_volume_l,
-            capacity_volume_l=shell_capacity_l,
-            holds_liquid=True,
+    q_hoop = 0.0
+    qx_p = 0.0
+    qx_c = 0.0
+    qx_strength_c = 0.0
+    cumulative = 0.0
+    for index, ((name, height, layers), shell_lam) in enumerate(
+        zip(courses, course_lams), start=1
+    ):
+        z_bottom = cumulative
+        z_top = z_bottom + height
+        cumulative = z_top
+        prefix = "SHELL" if len(courses) == 1 else f"CS{index}"
+
+        p_course = bar_to_n_mm2(spec.design_pressure_bar) + liquid_pressure_n_mm2(
+            rho, max(h_liquid - z_bottom, 0.0)
         )
-    )
-    checks.extend(shell_checks)
+        q_hoop_c = p_course * D / 2.0  # Eq 11
+        qx_p_c = p_course * D / 4.0  # Eq 12
+        qx_strength_t_c = qx_p_c + qx_m_strength
+        qx_strength_c_c = qx_p_c + qx_m_strength + qx_w
+        q_hoop = max(q_hoop, q_hoop_c)
+        qx_p = max(qx_p, qx_p_c)
+        qx_strength_c = max(qx_strength_c, qx_strength_c_c)
+
+        t_shell = shell_lam.thickness_mm
+        cap_hoop = shell_lam.directions["hoop"]["allowable_unit_load"]
+        cap_axial = shell_lam.directions["axial"]["allowable_unit_load"]
+
+        shell_checks = [
+            check(
+                f"{prefix}-HOOP",
+                "Shell circumferential membrane strength",
+                "10.2.1 / Eq 11",
+                q_hoop_c,
+                cap_hoop,
+                "N/mm",
+                section=name,
+                details=f"q_phi = p_D * D / 2 with p_D = {p_course:.4f} N/mm^2",
+                greater_or_equal=False,
+                equation="qφ = pD · D / 2 ≤ all.Uφ",
+            ),
+            check(
+                f"{prefix}-AXL",
+                "Shell axial membrane strength (worst of tension/compression)",
+                "10.2.2 / Eq 12-14, 17",
+                max(qx_strength_t_c, qx_strength_c_c),
+                cap_axial,
+                "N/mm",
+                section=name,
+                details=(
+                    f"q_x,p={qx_p_c:.3f}; q_x,M={qx_m_strength:.3f}; "
+                    f"q_x,w={qx_w:.3f} N/mm"
+                ),
+                greater_or_equal=False,
+                equation="qx = qx,p + qx,M + qx,w ≤ all.Ux",
+            ),
+        ]
+
+        e_hoop_b = shell_lam.directions["hoop"]["flexural_modulus_n_mm2"]
+        e_ax = shell_lam.directions["axial"]["flexural_modulus_n_mm2"]
+        qx_c_c = qx_m_buckling + qx_w + (p_ext * D / 4.0 if p_ext > 0 else 0.0)
+        qx_c = max(qx_c, qx_c_c)
+        k_buckle = 0.84 / (1.0 + D / (200.0 * t_shell))
+        uc = k_buckle * math.sqrt(e_hoop_b * e_ax) * t_shell**2 / D  # Eq 18
+        if qx_c_c > 0:
+            shell_checks.append(
+                check(
+                    f"{prefix}-BUCK-AX",
+                    "Shell axial (compressive) buckling",
+                    "10.3.2 / Eq 18",
+                    uc / qx_c_c,
+                    factors.f_buckling,
+                    "-",
+                    section=name,
+                    details=f"u_c={uc:.3f} N/mm, q_x,c={qx_c_c:.3f} N/mm",
+                    equation="uc = k · √(Eφb · Ex) · t² / D ; k = 0,84 / (1 + D/(200·t)) ; uc / qx,c ≥ F",
+                )
+            )
+
+        if ls <= 6.0 * D:
+            pc = (
+                2.40
+                * (e_hoop_b**3 * e_ax) ** 0.25
+                * (D / ls)
+                * (t_shell / D) ** 2.5
+            )  # Eq 21
+            buck_case = "short cylinder (L_S <= 6D), Eq 21"
+        else:
+            pc = 2.1 * e_hoop_b * (t_shell / D) ** 3  # Eq 22
+            buck_case = "long cylinder (L_S > 6D), Eq 22"
+
+        if p_ext > 0:
+            shell_checks.append(
+                check(
+                    f"{prefix}-BUCK-RAD",
+                    "Shell circumferential buckling under external pressure",
+                    "10.3.3 / Eq 21-22",
+                    pc / p_ext,
+                    factors.f_buckling,
+                    "-",
+                    section=name,
+                    details=f"p_c={pc:.4f} N/mm^2, p_ext={p_ext:.4f} N/mm^2; {buck_case}",
+                    equation="pc = 2,40 · ⁴√(Eφb³ · Ex) · (D/LS) · (t/D)^2,5 ; pc / pD ≥ F",
+                )
+            )
+            lhs = (qx_c_c * factors.f_buckling / uc) ** 1.25 if uc else 0.0
+            lhs += (p_ext * factors.f_buckling / pc) ** 1.25 if pc else 0.0
+            shell_checks.append(
+                check(
+                    f"{prefix}-BUCK-COMB",
+                    "Combined axial and radial buckling interaction",
+                    "10.3.4 / Eq 23",
+                    lhs,
+                    1.0,
+                    "-",
+                    section=name,
+                    details="(q_xc*F/u_c)^1,25 + (p_D*F/p_c)^1,25 <= 1",
+                    greater_or_equal=False,
+                    equation="(qx,c · F / uc)^1,25 + (pD · F / pc)^1,25 ≤ 1",
+                )
+            )
+
+        shell_checks.append(
+            check(
+                f"{prefix}-TMIN",
+                "Minimum laminate thickness",
+                "8.5",
+                t_shell,
+                standards.MIN_LAMINATE_THICKNESS_MM,
+                "mm",
+                section=name,
+                equation="t ≥ 3 mm",
+            )
+        )
+        shell_checks.append(_symmetry_check(name, layers))
+        shell_checks.append(_sequence_check(name, layers))
+
+        # Test strain (8.2.5), at the pressure of this course's lower edge.
+        xlam_hoop = shell_lam.directions["hoop"]["unit_modulus"]
+        xlam_axial = shell_lam.directions["axial"]["unit_modulus"]
+        p_test_course = p_test_base + liquid_pressure_n_mm2(
+            rho, max(h_liquid - z_bottom, 0.0)
+        )
+        eps_test_hoop = (
+            100.0 * (p_test_course * D / 2.0) / xlam_hoop if xlam_hoop else math.inf
+        )
+        eps_test_axial = (
+            100.0 * (p_test_course * D / 4.0) / xlam_axial if xlam_axial else math.inf
+        )
+        shell_checks.append(
+            check(
+                f"{prefix}-TEST",
+                "Strain during pressure test",
+                "8.2.5",
+                max(eps_test_hoop, eps_test_axial),
+                test_cap,
+                "%",
+                section=name,
+                details=f"test pressure {p_test_course:.4f} N/mm^2 (gauge + head)",
+                greater_or_equal=False,
+                equation="εtest = 100 · qtest / Xlam ≤ εallow",
+            )
+        )
+
+        liquid_in_course = max(0.0, min(z_top, h_liquid) - z_bottom)
+        sections.append(
+            SectionResult(
+                name=name,
+                kind="shell",
+                area_m2=_area_cylinder(D, height),
+                laminate=shell_lam,
+                applied_unit_load=max(q_hoop_c, qx_strength_c_c),
+                checks=shell_checks,
+                volume_l=math.pi * (D / 2.0) ** 2 * height / 1e6,
+                capacity_volume_l=math.pi * (D / 2.0) ** 2 * liquid_in_course / 1e6,
+                holds_liquid=True,
+            )
+        )
+        checks.extend(shell_checks)
 
     # =====================================================================
     # Bottom (fully supported) and knuckle, 10.6.1
@@ -771,13 +813,16 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             _sequence_check(extra.name, extra.layers),
         ]
         if extra.kind == "stiffener_ring":
-            area = math.pi * D * extra.ring_width_mm * extra.count / 1e6
-            volume_l = (
-                extra.ring_width_mm * extra_lam.thickness_mm * math.pi * D * extra.count / 1e6
+            ring_section = TrapezoidSection(
+                base_width_mm=extra.ring_width_mm,
+                tip_width_mm=extra.ring_tip_width_mm,
+                depth_mm=extra.ring_depth_mm,
             )
-            second_moment = extra.ring_width_mm * extra_lam.thickness_mm**3 / 12.0
+            area = math.pi * D * extra.ring_width_mm * extra.count / 1e6
+            volume_l = ring_section.area_mm2 * math.pi * D * extra.count / 1e6
+            second_moment = ring_section.second_moment_mm4
             e_ring = extra_lam.directions["hoop"]["flexural_modulus_n_mm2"]
-            p_ring = max(p_ext, p_int)
+            p_ring = p_ext  # ring stiffness is a buckling check for external pressure
             stiffness_required = p_ring * ls * D**3 * factors.f_buckling / 24.0
             extra_checks.append(
                 check(
@@ -788,7 +833,11 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                     stiffness_required,
                     "N·mm²",
                     section=extra.name,
-                    details=f"L_S = {ls:.0f} mm, {ring_count} ring(s), I = b·t³/12, D_s ≈ D",
+                    details=(
+                        f"L_S = {ls:.0f} mm, {ring_count} ring(s), "
+                        f"p_D = {p_ring:.5f} N/mm², F = {factors.f_buckling:.3f}, "
+                        f"trapezoid I = {second_moment:,.0f} mm⁴, D_s ≈ D"
+                    ),
                     equation="Es · Is ≥ pD · Ls · Ds³ · F / 24",
                 )
             )

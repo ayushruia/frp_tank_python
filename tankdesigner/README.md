@@ -126,14 +126,18 @@ coverage run -m pytest && coverage report
 `tankdesigner web` (or `uvicorn tankdesigner.web:app`) serves a single-page form:
 edit geometry, design conditions, resin systems (each with its own HDT,
 elongation and price), section laminates, raw material prices and accessories,
-then run the design. Section laminates are edited as a row per
+then run the design. The section editor has tabs: core sections (shell, bottom,
+top, knuckle, plus any number of additional shell courses) and rings/extra
+sections (trapezoid stiffener rings or custom sections). Section laminates are
+edited as a row per
 layer (reinforcement dropdown, mass, number of layers, glass content, and only the
 fields relevant to that reinforcement: warp fraction for WR, winding angle for
 FW), with reordering, add/remove and a "Make symmetric" helper. Each row shows its
 calculated thickness and each section its total thickness. "Suggest layers"
-thickens failing sections symmetrically until every check passes. The right-hand
-panel shows the validation checks, pricing and download buttons for the design
-report, pricing report, quotation and GAD.
+thickens failing sections symmetrically until every check passes. The current
+design can be downloaded as JSON and loaded back through "Upload design". The
+right-hand panel shows the validation checks, pricing and download buttons for
+the design report, pricing report, quotation and GAD.
 
 The API is stateless JSON:
 
@@ -222,11 +226,15 @@ See `examples/vertical_tank_open.json`. Key fields:
 - `accessories`: `[{name, quantity, unit_price}]`.
 - `extra_sections`: additional sections of the design, e.g.
   `{name, kind: "stiffener_ring" | "custom", layers, count, ring_width_mm,
-  area_m2, volume_l, holds_liquid}`. Stiffener rings also shorten the buckling
+  ring_tip_width_mm, ring_depth_mm, area_m2, volume_l, holds_liquid}`.
+  Stiffener rings are trapezoidal GRP rings; they also shorten the buckling
   length of the shell (10.3.5). Every section in the result reports its surface
   area, volume and whether its volume contributes to the liquid capacity –
   e.g. a cone top has a volume but does not hold liquid, while a sump flagged
   `holds_liquid` does.
+- `shell_courses`: optional list of `{height_mm, layers}` replacing the single
+  shell laminate. Heights must sum to `shell_height_mm`; each course is checked
+  at the pressure of its lower edge.
 
 ## Calculations implemented
 
@@ -270,8 +278,9 @@ trace it back to the standard.
 - The knuckle `k_n` in Eq 46 uses the first term only (conservative).
 - Test pressure defaults to 1,5 × PS + hydrostatic if not supplied; confirm with
   EN 13121-3 Annex C before testing.
-- Stiffener rings are modelled as rectangular GRP rings: I = b·t³/12 and
-  D_s ≈ D. Custom sections use the area and volume supplied by the user.
+- Stiffener rings are modelled as trapezoidal GRP rings: I is taken about the
+  centroidal axis parallel to the shell surface and D_s ≈ D. Custom sections
+  use the area and volume supplied by the user.
 - Liquid capacity is the sum of the volumes of sections flagged as holding
   liquid; the shell contributes at the liquid level, a cone top or ring
   contributes nothing. Material volumes (plates, rings) are area × thickness.

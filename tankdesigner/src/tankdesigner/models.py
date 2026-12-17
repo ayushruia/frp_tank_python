@@ -187,6 +187,8 @@ class ExtraSection:
     layers: list[Layer] = field(default_factory=list)
     count: int = 1
     ring_width_mm: float = 100.0
+    ring_tip_width_mm: float = 60.0
+    ring_depth_mm: float = 20.0
     area_m2: float | None = None
     volume_l: float | None = None
     holds_liquid: bool = False
@@ -199,6 +201,8 @@ class ExtraSection:
             layers=[Layer.from_dict(x) for x in (d.get("layers") or [])],
             count=int(_get(d, "count", 1)),
             ring_width_mm=float(_get(d, "ring_width_mm", 100.0)),
+            ring_tip_width_mm=float(_get(d, "ring_tip_width_mm", 60.0)),
+            ring_depth_mm=float(_get(d, "ring_depth_mm", 20.0)),
             area_m2=None if d.get("area_m2") is None else float(d["area_m2"]),
             volume_l=None if d.get("volume_l") is None else float(d["volume_l"]),
             holds_liquid=bool(_get(d, "holds_liquid", False)),
@@ -211,9 +215,32 @@ class ExtraSection:
             "layers": [x.to_dict() for x in self.layers],
             "count": self.count,
             "ring_width_mm": self.ring_width_mm,
+            "ring_tip_width_mm": self.ring_tip_width_mm,
+            "ring_depth_mm": self.ring_depth_mm,
             "area_m2": self.area_m2,
             "volume_l": self.volume_l,
             "holds_liquid": self.holds_liquid,
+        }
+
+
+@dataclass
+class ShellCourse:
+    """One cylindrical shell course: its height and laminate."""
+
+    height_mm: float = 1000.0
+    layers: list[Layer] = field(default_factory=list)
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> "ShellCourse":
+        return cls(
+            height_mm=float(_get(d, "height_mm", 1000.0)),
+            layers=[Layer.from_dict(x) for x in (d.get("layers") or [])],
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "height_mm": self.height_mm,
+            "layers": [x.to_dict() for x in self.layers],
         }
 
 
@@ -242,6 +269,7 @@ class TankSpec:
     design_life_years: float = 10.0
     resins: list[ResinSystem] = field(default_factory=lambda: [ResinSystem()])
     sections: dict[str, list[Layer]] = field(default_factory=dict)
+    shell_courses: list[ShellCourse] = field(default_factory=list)
     extra_sections: list[ExtraSection] = field(default_factory=list)
     thermoplastic_liner: str | None = None  # e.g. "PVC-U"
     wind_pressure_kn_m2: float = 0.0
@@ -266,7 +294,7 @@ class TankSpec:
         names = {r.name for r in self.resins}
         all_layer_lists = list(self.sections.values()) + [
             extra.layers for extra in self.extra_sections
-        ]
+        ] + [course.layers for course in self.shell_courses]
         for layers in all_layer_lists:
             for layer in layers:
                 if not layer.resin or layer.resin not in names:
@@ -288,7 +316,7 @@ class TankSpec:
         used: list[ResinSystem] = []
         layer_lists = list(self.sections.values()) + [
             extra.layers for extra in self.extra_sections
-        ]
+        ] + [course.layers for course in self.shell_courses]
         for layers in layer_lists:
             for layer in layers:
                 resin = self.resin_by_name(layer.resin)
@@ -366,6 +394,26 @@ class TankSpec:
                     errors.append(
                         f"sections.{name}: unknown resin system '{layer.resin}'"
                     )
+        for index, course in enumerate(self.shell_courses, start=1):
+            label = f"shell_courses[{index}]"
+            if course.height_mm <= 0:
+                errors.append(f"{label}: height_mm must be positive")
+            if not course.layers:
+                errors.append(f"{label}: at least one layer is required")
+            for layer in course.layers:
+                if layer.mass_kg_m2 <= 0:
+                    errors.append(f"{label}: layer mass must be positive")
+                if not (0 < layer.glass_content_pct < 100):
+                    errors.append(f"{label}: glass content must be between 0 and 100 %")
+                if layer.resin not in resin_names:
+                    errors.append(f"{label}: unknown resin system '{layer.resin}'")
+        if self.shell_courses:
+            total = sum(course.height_mm for course in self.shell_courses)
+            if abs(total - self.shell_height_mm) > 1.0:
+                errors.append(
+                    f"shell_courses heights sum to {total:g} mm but "
+                    f"shell_height_mm is {self.shell_height_mm:g} mm"
+                )
         for index, extra in enumerate(self.extra_sections, start=1):
             label = f"extra_sections[{index}]"
             if extra.kind not in {"custom", "stiffener_ring"}:
@@ -424,6 +472,9 @@ class TankSpec:
             design_life_years=float(_get(d, "design_life_years", 10.0)),
             resins=resins,
             sections=sections,
+            shell_courses=[
+                ShellCourse.from_dict(x) for x in (d.get("shell_courses") or [])
+            ],
             extra_sections=[
                 ExtraSection.from_dict(x) for x in (d.get("extra_sections") or [])
             ],
@@ -467,6 +518,7 @@ class TankSpec:
                 for resin in self.resins
             ],
             "sections": {k: [x.to_dict() for x in v] for k, v in self.sections.items()},
+            "shell_courses": [x.to_dict() for x in self.shell_courses],
             "extra_sections": [x.to_dict() for x in self.extra_sections],
             "thermoplastic_liner": self.thermoplastic_liner,
             "wind_pressure_kn_m2": self.wind_pressure_kn_m2,

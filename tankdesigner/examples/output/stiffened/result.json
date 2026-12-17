@@ -263,6 +263,7 @@
         }
       ]
     },
+    "shell_courses": [],
     "extra_sections": [
       {
         "name": "Stiffener ring 1",
@@ -301,6 +302,8 @@
         ],
         "count": 1,
         "ring_width_mm": 150.0,
+        "ring_tip_width_mm": 60.0,
+        "ring_depth_mm": 40.0,
         "area_m2": null,
         "volume_l": null,
         "holds_liquid": false
@@ -390,7 +393,7 @@
     },
     "check_summary": {
       "total": 24,
-      "passed": 23
+      "passed": 24
     }
   },
   "sections": [
@@ -1020,7 +1023,7 @@
       "name": "Stiffener ring 1",
       "kind": "stiffener_ring",
       "area_m2": 0.9424777960769379,
-      "volume_l": 8.41603219465578,
+      "volume_l": 26.389378290154262,
       "capacity_volume_l": 0.0,
       "holds_liquid": false,
       "laminate": {
@@ -1097,7 +1100,7 @@
           }
         }
       },
-      "applied_unit_load": 73560652201.23726,
+      "applied_unit_load": 2678049082.613851,
       "checks": [
         {
           "check_id": "EXTRA1-TMIN",
@@ -1148,12 +1151,12 @@
           "check_id": "EXTRA1-RING",
           "title": "Ring stiffener stiffness",
           "clause": "10.3.5 / Eq 24a",
-          "passed": false,
-          "required": 73560652201.23726,
-          "actual": 46886404.81567383,
+          "passed": true,
+          "required": 2678049082.613851,
+          "actual": 2769350443.0467463,
           "unit": "N\u00b7mm\u00b2",
-          "margin": -0.9993626156999341,
-          "details": "L_S = 1500 mm, 1 ring(s), I = b\u00b7t\u00b3/12, D_s \u2248 D",
+          "margin": 0.034092489575950014,
+          "details": "L_S = 1500 mm, 1 ring(s), p_D = 0.00100 N/mm\u00b2, F = 5.356, trapezoid I = 525,714 mm\u2074, D_s \u2248 D",
           "section": "Stiffener ring 1",
           "equation": "Es \u00b7 Is \u2265 pD \u00b7 Ls \u00b7 Ds\u00b3 \u00b7 F / 24",
           "criterion": "\u2265",
@@ -1467,12 +1470,12 @@
       "check_id": "EXTRA1-RING",
       "title": "Ring stiffener stiffness",
       "clause": "10.3.5 / Eq 24a",
-      "passed": false,
-      "required": 73560652201.23726,
-      "actual": 46886404.81567383,
+      "passed": true,
+      "required": 2678049082.613851,
+      "actual": 2769350443.0467463,
       "unit": "N\u00b7mm\u00b2",
-      "margin": -0.9993626156999341,
-      "details": "L_S = 1500 mm, 1 ring(s), I = b\u00b7t\u00b3/12, D_s \u2248 D",
+      "margin": 0.034092489575950014,
+      "details": "L_S = 1500 mm, 1 ring(s), p_D = 0.00100 N/mm\u00b2, F = 5.356, trapezoid I = 525,714 mm\u2074, D_s \u2248 D",
       "section": "Stiffener ring 1",
       "equation": "Es \u00b7 Is \u2265 pD \u00b7 Ls \u00b7 Ds\u00b3 \u00b7 F / 24",
       "criterion": "\u2265",
@@ -1524,7 +1527,7 @@
       "advisory": false
     }
   ],
-  "overall_pass": false,
+  "overall_pass": true,
   "assumptions": [
     "Vertical cylindrical tank with continuously supported flat bottom.",
     "Shell courses are represented by a single uniform shell laminate designed at the most severe (bottom) pressure.",
