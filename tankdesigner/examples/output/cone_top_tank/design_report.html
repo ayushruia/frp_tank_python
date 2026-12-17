@@ -94,9 +94,9 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
 <h2>1. Summary</h2>
 <p>The design satisfies all calculated checks of EN 13121-3:2008+A1:2010 for the configuration covered by this report.</p>
 <table>
-  <tr><th>Checks evaluated</th><td class="num">22</td><th>Checks passed</th><td class="num">22</td></tr>
+  <tr><th>Checks evaluated</th><td class="num">23</td><th>Checks passed</th><td class="num">23</td></tr>
   <tr><th>Tank diameter D</th><td class="num">2,000 mm</td><th>Shell height H</th><td class="num">3,000 mm</td></tr>
-  <tr><th>Liquid capacity (contributing sections)</th><td class="num">8,796 L (8.80 m³)</td><th>Liquid level</th><td class="num">2,800 mm</td></tr>
+  <tr><th>Liquid capacity (contributing sections)</th><td class="num">8,796 L (8.80 m³)</td><th>Desired capacity</th><td class="num">8,796 L (level 2,800 mm)</td></tr>
   <tr><th>Design pressure (internal)</th><td class="num">0.0275 N/mm²</td><th>External pressure</th><td class="num">0.0000 N/mm²</td></tr>
   <tr><th>Design temperature</th><td class="num">40 °C</td><th>Resin HDT</th><td class="num">70 °C</td></tr>
 </table>
@@ -863,6 +863,17 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td class="num">4.0000</td>
     <td>-</td>
     <td class="num">33.9 %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>GLOBAL-CAPACITY</td>
+    <td>Tank liquid capacity is at least the desired capacity<div class="small">design liquid level 2800 mm, capacity 8796 L</div></td>
+    <td>Design requirement / 10.6 geometry<div class="eq mono">Vactual = Σ capacity volumes ≥ Vdesired</div></td>
+    <td class="num">8,796.4594</td>
+    <td style="text-align:center">≥</td>
+    <td class="num">8,796.4594</td>
+    <td>L</td>
+    <td class="num">0.0 %</td>
     <td><span class="tag pass">PASS</span></td>
   </tr>
 </table>

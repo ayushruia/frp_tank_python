@@ -21,7 +21,7 @@
   "design_pressure_bar": 0.0,
   "vacuum_pressure_bar": 0.01,
   "liquid_density_kg_m3": 1000.0,
-  "liquid_level_mm": 2800.0,
+  "desired_capacity_l": 8796.45943005142,
   "design_temperature_c": 40.0,
   "insulated": false,
   "chemical_factor_a2": 1.15,

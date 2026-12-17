@@ -26,7 +26,7 @@ def test_pressurised_tank():
     spec = default_spec()
     spec.diameter_mm = 1200.0
     spec.shell_height_mm = 1500.0
-    spec.liquid_level_mm = 1400.0
+    spec.desired_capacity_l = math.pi * 600**2 * 1400 / 1e6
     spec.design_pressure_bar = 0.3
     spec.top_type = "flat_cover"
     spec.vacuum_pressure_bar = 0.005
@@ -201,7 +201,7 @@ def test_cone_top_reinforcement_governs_axial_check():
     spec.cone_slope_deg = 15.0
     spec.diameter_mm = 1200.0
     spec.shell_height_mm = 1500.0
-    spec.liquid_level_mm = 1400.0
+    spec.desired_capacity_l = math.pi * 600**2 * 1400 / 1e6
     spec.design_pressure_bar = 0.2
     spec.sections["top"] = [Layer("CSM", 0.45, count=4, glass_content_pct=30.0)]
     thin = run_design(spec)
@@ -388,7 +388,7 @@ def test_multiple_shell_courses():
     assert bottom.actual > upper.actual
     # capacity still equals the volume below the liquid level
     assert result.design["capacity"]["total_l"] == pytest.approx(
-        math.pi * 1000.0**2 * 2800.0 / 1e6
+        math.pi * 1000.0**2 * 2800.0 / 1e6, rel=1e-4
     )
     assert result.overall_pass, [c.check_id for c in result.checks if not c.passed]
 
@@ -519,3 +519,19 @@ def test_ring_count_includes_all_rings_for_pricing():
     # only the intermediate ring shortens the buckling span
     ring = next(c for c in result.checks if c.check_id == "EXTRA2-RING")
     assert "L_S = 1500" in ring.details
+
+
+def test_capacity_check_passes_for_default():
+    result = run_design(default_spec(), include_pricing=False)
+    cap = next(c for c in result.checks if c.check_id == "GLOBAL-CAPACITY")
+    assert cap.passed
+    assert cap.required == pytest.approx(8796.5, rel=1e-6)
+
+
+def test_capacity_check_fails_when_desired_exceeds_tank():
+    spec = default_spec()
+    spec.desired_capacity_l = 20000.0  # geometric volume is ~9425 L
+    result = run_design(spec, include_pricing=False)
+    cap = next(c for c in result.checks if c.check_id == "GLOBAL-CAPACITY")
+    assert not cap.passed
+    assert not result.overall_pass

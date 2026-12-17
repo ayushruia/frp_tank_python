@@ -146,7 +146,7 @@ def default_spec() -> TankSpec:
         design_pressure_bar=0.0,
         vacuum_pressure_bar=0.0,
         liquid_density_kg_m3=1000.0,
-        liquid_level_mm=2800.0,
+        desired_capacity_l=8796.5,
         design_temperature_c=40.0,
         chemical_factor_a2=1.15,
         design_method="basic",

@@ -215,7 +215,7 @@ suite and builds both artifacts on `windows-latest`.
 
 See `examples/vertical_tank_open.json`. Key fields:
 
-- Geometry: `diameter_mm`, `shell_height_mm`, `liquid_level_mm`, `knuckle_radius_mm`,
+- Geometry: `diameter_mm`, `shell_height_mm`, `desired_capacity_l`, `knuckle_radius_mm`,
   `top_type` (`open`, `flat_cover` or `cone`), `top_edge_type` (`type1`/`type2`),
   `cone_slope_deg` (cone top slope from horizontal, default 15°).
 - Design: `design_pressure_bar`, `vacuum_pressure_bar`, `liquid_density_kg_m3`,
@@ -296,6 +296,9 @@ trace it back to the standard.
 - Liquid capacity is the sum of the volumes of sections flagged as holding
   liquid; the shell contributes at the liquid level, a cone top or ring
   contributes nothing. Material volumes (plates, rings) are area × thickness.
+  The design liquid level is derived from `desired_capacity_l` (capped at the
+  shell height) and the `GLOBAL-CAPACITY` check requires the actual capacity
+  to be at least the desired capacity.
 - Laminate symmetry (8.4/8.5) is reported as an advisory only, not a blocking
   check: symmetry is good practice but many GRP tanks are not symmetric, and
   unsymmetrical laminates would require measured elastic properties (Annex B.1)

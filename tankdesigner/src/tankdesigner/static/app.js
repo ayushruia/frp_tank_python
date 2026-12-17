@@ -259,7 +259,8 @@ function collectSpec() {
     },
     diameter_mm: num("diameter"),
     shell_height_mm: num("height"),
-    liquid_level_mm: num("liquid-level") || null,
+    desired_capacity_l:
+      $("desired-capacity").value === "" ? null : num("desired-capacity"),
     knuckle_radius_mm: num("knuckle"),
     bottom_type: text("bottom-type"),
     bottom_cone_slope_deg: num("bottom-cone-slope", 15),
@@ -331,7 +332,7 @@ function fillForm(spec) {
 
   $("diameter").value = spec.diameter_mm;
   $("height").value = spec.shell_height_mm;
-  $("liquid-level").value = spec.liquid_level_mm ?? spec.shell_height_mm;
+  $("desired-capacity").value = spec.desired_capacity_l ?? "";
   $("knuckle").value = spec.knuckle_radius_mm;
   $("bottom-type").value = spec.bottom_type ?? "flat_supported";
   $("bottom-cone-slope").value = spec.bottom_cone_slope_deg ?? 15;
@@ -498,6 +499,16 @@ function paramsInner(pairs) {
     .join("");
 }
 
+function designLiquidLevel() {
+  const diameter = num("diameter");
+  const height = num("height");
+  const field = $("desired-capacity");
+  const desired = field && field.value !== "" ? parseFloat(field.value) : null;
+  if (desired === null || !Number.isFinite(desired)) return height;
+  const area = Math.PI * (diameter / 2) ** 2;
+  return area > 0 ? Math.min((desired * 1e6) / area, height) : 0;
+}
+
 function sectionParamPairs(section) {
   const D = num("diameter");
   const pairs = [];
@@ -509,7 +520,7 @@ function sectionParamPairs(section) {
         ? Math.max(num("height") - extraHeight, 0)
         : shellCourses.find((c) => c.key === section)?.height ?? 0;
     pairs.push(["Ø", `${fmt(D, 0)} mm`], ["h", `${fmt(height, 0)} mm`]);
-    if (section === "shell") pairs.push(["LL", `${fmt(num("liquid-level"), 0)} mm`]);
+    if (section === "shell") pairs.push(["LL", `${fmt(designLiquidLevel(), 0)} mm`]);
   } else if (section === "bottom") {
     const shapes = {
       flat_supported: "flat (supported)",
@@ -1273,7 +1284,7 @@ $("btn-suggest").addEventListener("click", suggestDesign);
 $("btn-load-default").addEventListener("click", loadDefault);
 $("top-type").addEventListener("change", toggleConeSlope);
 $("bottom-type").addEventListener("change", toggleBottomSlope);
-for (const id of ["diameter", "height", "liquid-level", "knuckle", "cone-slope", "top-edge", "bottom-cone-slope"]) {
+for (const id of ["diameter", "height", "desired-capacity", "knuckle", "cone-slope", "top-edge", "bottom-cone-slope"]) {
   $(id).addEventListener("input", refreshSectionParams);
   $(id).addEventListener("change", refreshSectionParams);
 }

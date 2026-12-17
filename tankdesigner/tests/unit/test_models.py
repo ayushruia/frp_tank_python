@@ -37,10 +37,16 @@ def test_spec_validate_unknown_a1_basis():
     assert any("a1_basis" in e for e in spec.validate())
 
 
-def test_spec_liquid_level_default():
+def test_liquid_level_derived_from_desired_capacity():
+    import math
+
     spec = default_spec()
-    spec.liquid_level_mm = None
+    spec.desired_capacity_l = None
     assert spec.liquid_level == spec.shell_height_mm
+    spec.desired_capacity_l = 10000.0  # more than the geometric volume (~9425 L)
+    assert spec.liquid_level == spec.shell_height_mm
+    spec.desired_capacity_l = 5000.0
+    assert spec.liquid_level == pytest.approx(5000.0 * 1e6 / (math.pi * 1000.0**2))
 
 
 def test_from_dict_applies_defaults():

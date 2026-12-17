@@ -1205,6 +1205,8 @@ def design_tank(spec: TankSpec) -> DesignOutput:
     # =====================================================================
     # Global checks
     # =====================================================================
+    capacity_l = sum(s.capacity_volume_l for s in sections)
+    desired_capacity_l = spec.desired_capacity_l or 0.0
     global_checks = [
         check(
             "GLOBAL-HDT",
@@ -1238,16 +1240,27 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             section="Global",
         equation="F = 2 · A1 · A2 · A3 · A4 · √A5 ≥ Fmin (Table 6)",
         ),
+        check(
+            "GLOBAL-CAPACITY",
+            "Tank liquid capacity is at least the desired capacity",
+            "Design requirement / 10.6 geometry",
+            capacity_l,
+            desired_capacity_l,
+            "L",
+            section="Global",
+            details=f"design liquid level {h_liquid:.0f} mm, capacity {capacity_l:.0f} L",
+            equation="Vactual = Σ capacity volumes ≥ Vdesired",
+        ),
     ]
     checks.extend(global_checks)
 
-    capacity_l = sum(s.capacity_volume_l for s in sections)
     design = {
         "geometry": {
             "diameter_mm": D,
             "shell_height_mm": H,
             "knuckle_radius_mm": r,
             "liquid_level_mm": h_liquid,
+            "desired_capacity_l": spec.desired_capacity_l,
         },
         "capacity": {
             "total_l": capacity_l,

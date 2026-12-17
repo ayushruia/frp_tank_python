@@ -9,6 +9,7 @@ Two families of dataclasses live here:
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -261,7 +262,7 @@ class TankSpec:
     design_pressure_bar: float = 0.0
     vacuum_pressure_bar: float = 0.0
     liquid_density_kg_m3: float = 1000.0
-    liquid_level_mm: float | None = None
+    desired_capacity_l: float | None = None
     design_temperature_c: float = 40.0
     insulated: bool = False
     chemical_factor_a2: float = 1.15
@@ -334,7 +335,13 @@ class TankSpec:
 
     @property
     def liquid_level(self) -> float:
-        return self.shell_height_mm if self.liquid_level_mm is None else self.liquid_level_mm
+        """Design liquid level derived from the desired capacity, capped at H."""
+        if self.desired_capacity_l is None:
+            return self.shell_height_mm
+        area_mm2 = math.pi * self.radius_mm**2
+        if area_mm2 <= 0:
+            return 0.0
+        return min(self.desired_capacity_l * 1e6 / area_mm2, self.shell_height_mm)
 
     @property
     def radius_mm(self) -> float:
@@ -355,6 +362,8 @@ class TankSpec:
             errors.append("vacuum_pressure_bar must be >= 0")
         if self.liquid_density_kg_m3 <= 0:
             errors.append("liquid_density_kg_m3 must be positive")
+        if self.desired_capacity_l is not None and self.desired_capacity_l < 0:
+            errors.append("desired_capacity_l must be >= 0")
         if not (0 < self.chemical_factor_a2):
             errors.append("chemical_factor_a2 must be positive")
         if self.design_method not in {"basic", "advanced"}:
@@ -466,6 +475,11 @@ class TankSpec:
             resins = [ResinSystem.from_dict(d["resin"])]
         else:
             resins = [ResinSystem()]
+        desired_capacity = d.get("desired_capacity_l")
+        if desired_capacity is None and d.get("liquid_level_mm") is not None:
+            # backward compatibility with the old liquid-level field
+            radius = float(_get(d, "diameter_mm", 2000.0)) / 2.0
+            desired_capacity = math.pi * radius**2 * float(d["liquid_level_mm"]) / 1e6
         return cls(
             project=ProjectInfo.from_dict(d.get("project")),
             diameter_mm=float(_get(d, "diameter_mm", 2000.0)),
@@ -479,8 +493,8 @@ class TankSpec:
             design_pressure_bar=float(_get(d, "design_pressure_bar", 0.0)),
             vacuum_pressure_bar=float(_get(d, "vacuum_pressure_bar", 0.0)),
             liquid_density_kg_m3=float(_get(d, "liquid_density_kg_m3", 1000.0)),
-            liquid_level_mm=(
-                None if d.get("liquid_level_mm") is None else float(d["liquid_level_mm"])
+            desired_capacity_l=(
+                None if desired_capacity is None else float(desired_capacity)
             ),
             design_temperature_c=float(_get(d, "design_temperature_c", 40.0)),
             insulated=bool(_get(d, "insulated", False)),
@@ -525,7 +539,7 @@ class TankSpec:
             "design_pressure_bar": self.design_pressure_bar,
             "vacuum_pressure_bar": self.vacuum_pressure_bar,
             "liquid_density_kg_m3": self.liquid_density_kg_m3,
-            "liquid_level_mm": self.liquid_level_mm,
+            "desired_capacity_l": self.desired_capacity_l,
             "design_temperature_c": self.design_temperature_c,
             "insulated": self.insulated,
             "chemical_factor_a2": self.chemical_factor_a2,

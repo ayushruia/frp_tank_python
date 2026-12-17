@@ -27,10 +27,12 @@ def check(
     exceed it (applied load, strain, interaction expressions…).
     """
     if greater_or_equal:
-        passed = actual >= required - 1e-12
+        tolerance = 1e-9 * max(1.0, abs(required), abs(actual))
+        passed = actual >= required - tolerance
         margin = (actual / required - 1.0) if required else math.inf
     else:
-        passed = actual <= required + 1e-12
+        tolerance = 1e-9 * max(1.0, abs(required), abs(actual))
+        passed = actual <= required + tolerance
         margin = (required / actual - 1.0) if actual else math.inf
     return CheckResult(
         check_id=check_id,

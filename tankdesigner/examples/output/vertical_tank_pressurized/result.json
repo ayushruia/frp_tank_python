@@ -34,7 +34,7 @@
     "design_pressure_bar": 0.3,
     "vacuum_pressure_bar": 0.005,
     "liquid_density_kg_m3": 1000.0,
-    "liquid_level_mm": 1400.0,
+    "desired_capacity_l": 1583.3626974092558,
     "design_temperature_c": 40.0,
     "insulated": false,
     "chemical_factor_a2": 1.15,
@@ -308,7 +308,8 @@
       "diameter_mm": 1200.0,
       "shell_height_mm": 1500.0,
       "knuckle_radius_mm": 25.0,
-      "liquid_level_mm": 1400.0
+      "liquid_level_mm": 1400.0,
+      "desired_capacity_l": 1583.3626974092558
     },
     "capacity": {
       "total_l": 1583.3626974092558,
@@ -349,8 +350,8 @@
       "notes": []
     },
     "check_summary": {
-      "total": 25,
-      "passed": 25
+      "total": 26,
+      "passed": 26
     }
   },
   "sections": [
@@ -1533,6 +1534,21 @@
       "equation": "F = 2 \u00b7 A1 \u00b7 A2 \u00b7 A3 \u00b7 A4 \u00b7 \u221aA5 \u2265 Fmin (Table 6)",
       "criterion": "\u2265",
       "advisory": false
+    },
+    {
+      "check_id": "GLOBAL-CAPACITY",
+      "title": "Tank liquid capacity is at least the desired capacity",
+      "clause": "Design requirement / 10.6 geometry",
+      "passed": true,
+      "required": 1583.3626974092558,
+      "actual": 1583.3626974092558,
+      "unit": "L",
+      "margin": 0.0,
+      "details": "design liquid level 1400 mm, capacity 1583 L",
+      "section": "Global",
+      "equation": "Vactual = \u03a3 capacity volumes \u2265 Vdesired",
+      "criterion": "\u2265",
+      "advisory": false
     }
   ],
   "overall_pass": true,
@@ -1556,7 +1572,8 @@
             "quantity": 0.35625660691708255,
             "unit": "kg",
             "unit_price": 250.0,
-            "amount": 89.06415172927063
+            "amount": 89.06415172927063,
+            "hidden": false
           },
           {
             "category": "Glass reinforcement",
@@ -1564,7 +1581,8 @@
             "quantity": 16.031547311268717,
             "unit": "kg",
             "unit_price": 180.0,
-            "amount": 2885.678516028369
+            "amount": 2885.678516028369,
+            "hidden": false
           },
           {
             "category": "Glass reinforcement",
@@ -1572,7 +1590,8 @@
             "quantity": 10.865826510971019,
             "unit": "kg",
             "unit_price": 210.0,
-            "amount": 2281.823567303914
+            "amount": 2281.823567303914,
+            "hidden": false
           },
           {
             "category": "Resin",
@@ -1580,7 +1599,8 @@
             "quantity": 51.835336306435515,
             "unit": "kg",
             "unit_price": 250.0,
-            "amount": 12958.834076608879
+            "amount": 12958.834076608879,
+            "hidden": false
           },
           {
             "category": "Consumables",
@@ -1588,7 +1608,8 @@
             "quantity": 1.0,
             "unit": "lot",
             "unit_price": 546.462009350113,
-            "amount": 546.462009350113
+            "amount": 546.462009350113,
+            "hidden": false
           },
           {
             "category": "Labour",
@@ -1596,7 +1617,8 @@
             "quantity": 62.2035345410779,
             "unit": "m2",
             "unit_price": 150.0,
-            "amount": 9330.530181161685
+            "amount": 9330.530181161685,
+            "hidden": false
           }
         ],
         "subtotal": 28092.39250218223
@@ -1610,7 +1632,8 @@
             "quantity": 0.07125132138341651,
             "unit": "kg",
             "unit_price": 250.0,
-            "amount": 17.812830345854128
+            "amount": 17.812830345854128,
+            "hidden": false
           },
           {
             "category": "Glass reinforcement",
@@ -1618,7 +1641,8 @@
             "quantity": 2.1375396415024954,
             "unit": "kg",
             "unit_price": 180.0,
-            "amount": 384.75713547044916
+            "amount": 384.75713547044916,
+            "hidden": false
           },
           {
             "category": "Glass reinforcement",
@@ -1626,7 +1650,8 @@
             "quantity": 0.7243884340647345,
             "unit": "kg",
             "unit_price": 210.0,
-            "amount": 152.12157115359426
+            "amount": 152.12157115359426,
+            "hidden": false
           },
           {
             "category": "Resin",
@@ -1634,7 +1659,8 @@
             "quantity": 6.424494144738055,
             "unit": "kg",
             "unit_price": 250.0,
-            "amount": 1606.1235361845136
+            "amount": 1606.1235361845136,
+            "hidden": false
           },
           {
             "category": "Consumables",
@@ -1642,7 +1668,8 @@
             "quantity": 1.0,
             "unit": "lot",
             "unit_price": 64.82445219463233,
-            "amount": 64.82445219463233
+            "amount": 64.82445219463233,
+            "hidden": false
           },
           {
             "category": "Labour",
@@ -1650,7 +1677,8 @@
             "quantity": 7.916813487046279,
             "unit": "m2",
             "unit_price": 150.0,
-            "amount": 1187.5220230569419
+            "amount": 1187.5220230569419,
+            "hidden": false
           }
         ],
         "subtotal": 3413.1615484059853
@@ -1664,7 +1692,8 @@
             "quantity": 0.009326776159029444,
             "unit": "kg",
             "unit_price": 250.0,
-            "amount": 2.331694039757361
+            "amount": 2.331694039757361,
+            "hidden": false
           },
           {
             "category": "Glass reinforcement",
@@ -1672,7 +1701,8 @@
             "quantity": 0.3497541059636042,
             "unit": "kg",
             "unit_price": 180.0,
-            "amount": 62.955739073448754
+            "amount": 62.955739073448754,
+            "hidden": false
           },
           {
             "category": "Resin",
@@ -1680,7 +1710,8 @@
             "quantity": 0.9093606755053707,
             "unit": "kg",
             "unit_price": 250.0,
-            "amount": 227.3401688763427
+            "amount": 227.3401688763427,
+            "hidden": false
           },
           {
             "category": "Consumables",
@@ -1688,7 +1719,8 @@
             "quantity": 1.0,
             "unit": "lot",
             "unit_price": 8.778828059686465,
-            "amount": 8.778828059686465
+            "amount": 8.778828059686465,
+            "hidden": false
           },
           {
             "category": "Labour",
@@ -1696,7 +1728,8 @@
             "quantity": 1.0363084621143825,
             "unit": "m2",
             "unit_price": 150.0,
-            "amount": 155.44626931715737
+            "amount": 155.44626931715737,
+            "hidden": false
           }
         ],
         "subtotal": 456.85269936639264
@@ -1710,7 +1743,8 @@
             "quantity": 0.07125132138341651,
             "unit": "kg",
             "unit_price": 250.0,
-            "amount": 17.812830345854128
+            "amount": 17.812830345854128,
+            "hidden": false
           },
           {
             "category": "Glass reinforcement",
@@ -1718,7 +1752,8 @@
             "quantity": 14.428392580141844,
             "unit": "kg",
             "unit_price": 180.0,
-            "amount": 2597.110664425532
+            "amount": 2597.110664425532,
+            "hidden": false
           },
           {
             "category": "Resin",
@@ -1726,7 +1761,8 @@
             "quantity": 34.37876256749848,
             "unit": "kg",
             "unit_price": 250.0,
-            "amount": 8594.690641874618
+            "amount": 8594.690641874618,
+            "hidden": false
           },
           {
             "category": "Consumables",
@@ -1734,7 +1770,8 @@
             "quantity": 1.0,
             "unit": "lot",
             "unit_price": 336.2884240993801,
-            "amount": 336.2884240993801
+            "amount": 336.2884240993801,
+            "hidden": false
           },
           {
             "category": "Labour",
@@ -1742,7 +1779,8 @@
             "quantity": 32.79822730347744,
             "unit": "m2",
             "unit_price": 150.0,
-            "amount": 4919.734095521616
+            "amount": 4919.734095521616,
+            "hidden": false
           }
         ],
         "subtotal": 16465.636656267
@@ -1755,7 +1793,8 @@
         "quantity": 1.0,
         "unit": "ea",
         "unit_price": 25000.0,
-        "amount": 25000.0
+        "amount": 25000.0,
+        "hidden": false
       },
       {
         "category": "Accessory",
@@ -1763,7 +1802,8 @@
         "quantity": 1.0,
         "unit": "ea",
         "unit_price": 8000.0,
-        "amount": 8000.0
+        "amount": 8000.0,
+        "hidden": false
       }
     ],
     "material_total": 31878.457123460397,
