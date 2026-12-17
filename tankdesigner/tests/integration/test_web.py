@@ -205,3 +205,10 @@ def test_render_quotation_docx_endpoint(client, payload):
         "application/vnd.openxmlformats-officedocument.wordprocessingml"
     )
     assert response.content[:2] == b"PK"
+
+
+def test_health_aliases(client):
+    for path in ("/api/health", "/health", "/Health", "/healthz"):
+        response = client.get(path)
+        assert response.status_code == 200, path
+        assert response.json()["status"] == "ok"

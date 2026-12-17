@@ -56,6 +56,9 @@ def create_app() -> FastAPI:
         )
 
     @app.get("/api/health")
+    @app.get("/health")
+    @app.get("/Health")
+    @app.get("/healthz")
     def health() -> dict:
         return {"status": "ok", "standard": STANDARD_EDITION, "version": __version__}
 
