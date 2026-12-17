@@ -595,6 +595,7 @@ function ringDiagramSvg(extra) {
   const b1 = extra.ringWidth || 1;
   const b2 = extra.ringTipWidth || 1;
   const h = extra.ringDepth || 1;
+  const thickness = sectionThicknessMm(layerState[extra.key] || []);
   const scale = 74 / Math.max(b1, b2, h);
   const shellX = 64;
   const cy = 76;
@@ -602,6 +603,7 @@ function ringDiagramSvg(extra) {
   const hb2 = (b2 * scale) / 2;
   const depth = h * scale;
   const x2 = shellX + depth;
+  const wall = Math.max(2, thickness * scale);
   const arrow = `rarrow-${extra.key}`;
   const hatch = `rhatch-${extra.key}`;
   return `<svg class="ring-diagram" viewBox="0 0 310 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trapezoid stiffener parameters">
@@ -615,8 +617,8 @@ function ringDiagramSvg(extra) {
     </defs>
     <rect x="${shellX - 14}" y="14" width="14" height="132" fill="url(#${hatch})" stroke="#1f3b5c"/>
     <text x="${shellX - 7}" y="10" font-size="9" text-anchor="middle" fill="#5b6b7c">shell</text>
-    <polygon points="${shellX},${cy - hb1} ${x2},${cy - hb2} ${x2},${cy + hb2} ${shellX},${cy + hb1}"
-             fill="#eaf2fb" stroke="#1f3b5c" stroke-width="1.4"/>
+    <path d="M ${shellX} ${cy - hb1} L ${x2} ${cy - hb2} L ${x2} ${cy + hb2} L ${shellX} ${cy + hb1}"
+          fill="none" stroke="#1f3b5c" stroke-width="${wall.toFixed(1)}" stroke-linejoin="round"/>
     <line x1="${shellX - 26}" y1="${cy - hb1}" x2="${shellX - 26}" y2="${cy + hb1}"
           stroke="#333" marker-start="url(#${arrow})" marker-end="url(#${arrow})"/>
     <text x="${shellX - 32}" y="${cy + 3}" font-size="9" text-anchor="end" fill="#1f2a37">b₁ = ${fmt(b1, 0)}</text>
@@ -626,20 +628,21 @@ function ringDiagramSvg(extra) {
     <line x1="${shellX}" y1="${cy + Math.max(hb1, hb2) + 20}" x2="${x2}" y2="${cy + Math.max(hb1, hb2) + 20}"
           stroke="#333" marker-start="url(#${arrow})" marker-end="url(#${arrow})"/>
     <text x="${(shellX + x2) / 2}" y="${cy + Math.max(hb1, hb2) + 33}" font-size="9" text-anchor="middle" fill="#1f2a37">h = ${fmt(h, 0)} mm</text>
-    <text x="${shellX - 14}" y="156" font-size="9" fill="#5b6b7c">b₁ base width · b₂ tip width · h radial depth · ${esc(extra.ringPosition === "top_edge" ? "top edge" : "intermediate")}</text>
+    <text x="${x2 + 8}" y="${cy - hb2 - 6}" font-size="9" fill="#1f2a37">t = ${fmt(thickness, 2)} mm</text>
+    <text x="${shellX - 14}" y="156" font-size="9" fill="#5b6b7c">thin-walled membrane · b₁ base · b₂ tip · h depth · t laminate thickness · ${esc(extra.ringPosition === "top_edge" ? "top edge" : "intermediate")}</text>
   </svg>`;
 }
 
 function extraLabelHtml(extra) {
   const isRing = extra.kind === "stiffener_ring";
   const geometry = isRing
-    ? `<label class="mini">count <input type="number" min="1" step="1" data-extra="${extra.key}" data-efield="count" value="${extra.count}"></label>
-       <label class="mini">position
+    ? `<label class="mini">position
          <select data-extra="${extra.key}" data-efield="ringPosition">
            <option value="intermediate"${extra.ringPosition === "intermediate" ? " selected" : ""}>intermediate</option>
            <option value="top_edge"${extra.ringPosition === "top_edge" ? " selected" : ""}>top edge</option>
          </select>
        </label>
+       ${extra.ringPosition === "intermediate" ? `<label class="mini">count <input type="number" min="1" step="1" data-extra="${extra.key}" data-efield="count" value="${extra.count}"></label>` : ""}
        <label class="mini">base width mm <input type="number" min="10" step="10" data-extra="${extra.key}" data-efield="ringWidth" value="${extra.ringWidth}"></label>
        <label class="mini">tip width mm <input type="number" min="10" step="10" data-extra="${extra.key}" data-efield="ringTipWidth" value="${extra.ringTipWidth}"></label>
        <label class="mini">depth mm <input type="number" min="5" step="5" data-extra="${extra.key}" data-efield="ringDepth" value="${extra.ringDepth}"></label>`
@@ -731,6 +734,11 @@ function refreshThickness(section) {
   });
   const total = block.querySelector(`[data-total-thickness="${section}"]`);
   if (total) total.textContent = `t = ${sectionThicknessMm(rows).toFixed(2)} mm`;
+  const extra = extraSections.find((s) => s.key === section);
+  const diagram = block.querySelector(`[data-ring-diagram="${section}"]`);
+  if (extra && extra.kind === "stiffener_ring" && diagram) {
+    diagram.innerHTML = ringDiagramSvg(extra);
+  }
 }
 
 /* --------------------------------------------------------- resin editor */
@@ -896,6 +904,10 @@ function bindSectionEditors() {
           : target.type === "checkbox"
             ? target.checked
             : target.value;
+      if (field === "ringPosition") {
+        renderSectionEditors();
+        return;
+      }
       if (["ringWidth", "ringTipWidth", "ringDepth"].includes(field)) {
         const holder = document.querySelector(`[data-ring-diagram="${extra.key}"]`);
         if (holder) holder.innerHTML = ringDiagramSvg(extra);

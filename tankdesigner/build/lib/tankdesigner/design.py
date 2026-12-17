@@ -1138,6 +1138,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                 base_width_mm=extra.ring_width_mm,
                 tip_width_mm=extra.ring_tip_width_mm,
                 depth_mm=extra.ring_depth_mm,
+                wall_thickness_mm=extra_lam.thickness_mm,
             )
             area = math.pi * D * extra.ring_width_mm * extra.count / 1e6
             volume_l = ring_section.area_mm2 * math.pi * D * extra.count / 1e6
@@ -1158,7 +1159,8 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                         f"L_S = {ls:.0f} mm, {ring_count} ring(s) "
                         f"({extra.ring_position}), "
                         f"p_D = {p_ring:.5f} N/mm², F = {factors.f_buckling:.3f}, "
-                        f"trapezoid I = {second_moment:,.0f} mm⁴, D_s ≈ D"
+                        f"thin-walled I = {second_moment:,.0f} mm⁴ "
+                        f"(t = {extra_lam.thickness_mm:.2f} mm), D_s ≈ D"
                     ),
                     equation="Es · Is ≥ pD · Ls · Ds³ · F / 24",
                 )

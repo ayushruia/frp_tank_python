@@ -124,3 +124,20 @@ def test_extra_sections_round_trip():
     assert restored.extra_sections[0].kind == "stiffener_ring"
     assert restored.extra_sections[0].count == 2
     assert restored.to_dict() == data
+
+
+def test_top_edge_ring_count_is_forced_to_one():
+    from tankdesigner.models import ExtraSection, Layer
+
+    spec = default_spec()
+    spec.extra_sections.append(
+        ExtraSection(
+            name="Top ring",
+            kind="stiffener_ring",
+            layers=[Layer("CSM", 0.45, count=4)],
+            ring_position="top_edge",
+            count=3,
+        )
+    )
+    spec.normalize()
+    assert spec.extra_sections[0].count == 1

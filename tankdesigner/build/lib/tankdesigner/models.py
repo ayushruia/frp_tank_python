@@ -299,6 +299,10 @@ class TankSpec:
         all_layer_lists = list(self.sections.values()) + [
             extra.layers for extra in self.extra_sections
         ] + [course.layers for course in self.shell_courses]
+        for extra in self.extra_sections:
+            if extra.kind == "stiffener_ring" and extra.ring_position == "top_edge":
+                # there is only one stiffener at the top edge
+                extra.count = 1
         for layers in all_layer_lists:
             for layer in layers:
                 if not layer.resin or layer.resin not in names:
