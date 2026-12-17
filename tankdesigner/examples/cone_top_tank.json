@@ -16,6 +16,7 @@
   "top_type": "cone",
   "top_edge_type": "type1",
   "cone_slope_deg": 15.0,
+  "bottom_cone_slope_deg": 15.0,
   "knuckle_radius_mm": 25.0,
   "design_pressure_bar": 0.0,
   "vacuum_pressure_bar": 0.0,
@@ -260,12 +261,12 @@
   "accessories": [
     {
       "name": "Ladder with safety cage",
-      "quantity": 1,
+      "quantity": 1.0,
       "unit_price": 25000.0
     },
     {
       "name": "Manhole cover DN 500",
-      "quantity": 1,
+      "quantity": 1.0,
       "unit_price": 8000.0
     }
   ],

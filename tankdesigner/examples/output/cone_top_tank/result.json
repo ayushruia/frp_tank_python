@@ -1,11 +1,11 @@
 {
   "standard_edition": "EN 13121-3:2008+A1:2010",
   "project": {
-    "name": "Vertical GRP Pressure Tank \u2013 1,7 m\u00b3",
+    "name": "Cone-roof Tank \u2013 15\u00b0 cone top",
     "customer": "Example Customer Ltd.",
     "vendor": "Example GRP Fabrication Works",
     "location": "Workshop, Unit 4",
-    "document_no": "FRP-TD-2026-002",
+    "document_no": "FRP-TD-2026-004",
     "revision": "0",
     "date": "",
     "prepared_by": "Design Engineering",
@@ -13,27 +13,28 @@
   },
   "input": {
     "project": {
-      "name": "Vertical GRP Pressure Tank \u2013 1,7 m\u00b3",
+      "name": "Cone-roof Tank \u2013 15\u00b0 cone top",
       "customer": "Example Customer Ltd.",
       "vendor": "Example GRP Fabrication Works",
       "location": "Workshop, Unit 4",
-      "document_no": "FRP-TD-2026-002",
+      "document_no": "FRP-TD-2026-004",
       "revision": "0",
       "date": "",
       "prepared_by": "Design Engineering",
       "checked_by": "Quality"
     },
-    "diameter_mm": 1200.0,
-    "shell_height_mm": 1500.0,
+    "diameter_mm": 2000.0,
+    "shell_height_mm": 3000.0,
     "bottom_type": "flat_supported",
-    "top_type": "flat_cover",
+    "top_type": "cone",
     "top_edge_type": "type1",
     "cone_slope_deg": 15.0,
+    "bottom_cone_slope_deg": 15.0,
     "knuckle_radius_mm": 25.0,
-    "design_pressure_bar": 0.3,
-    "vacuum_pressure_bar": 0.005,
+    "design_pressure_bar": 0.0,
+    "vacuum_pressure_bar": 0.0,
     "liquid_density_kg_m3": 1000.0,
-    "liquid_level_mm": 1400.0,
+    "liquid_level_mm": 2800.0,
     "design_temperature_c": 40.0,
     "insulated": false,
     "chemical_factor_a2": 1.15,
@@ -212,7 +213,7 @@
         {
           "reinforcement": "CSM",
           "mass_kg_m2": 0.45,
-          "count": 27,
+          "count": 4,
           "glass_content_pct": 30.0,
           "orientation": "isotropic",
           "winding_angle_deg": 90.0,
@@ -304,30 +305,30 @@
   },
   "design": {
     "geometry": {
-      "diameter_mm": 1200.0,
-      "shell_height_mm": 1500.0,
+      "diameter_mm": 2000.0,
+      "shell_height_mm": 3000.0,
       "knuckle_radius_mm": 25.0,
-      "liquid_level_mm": 1400.0
+      "liquid_level_mm": 2800.0
     },
     "capacity": {
-      "total_l": 1583.3626974092558,
-      "total_m3": 1.5833626974092558
+      "total_l": 8796.45943005142,
+      "total_m3": 8.79645943005142
     },
     "pressures_n_mm2": {
-      "hydrostatic": 0.013734,
-      "internal_design": 0.043733999999999995,
-      "external": 0.0005,
+      "hydrostatic": 0.027468,
+      "internal_design": 0.027468,
+      "external": 0.0,
       "wind": 0.0,
-      "test": 0.058733999999999995
+      "test": 0.027468
     },
     "loads": {
-      "q_hoop_n_mm": 26.240399999999998,
-      "qx_pressure_n_mm": 13.120199999999999,
+      "q_hoop_n_mm": 27.468,
+      "qx_pressure_n_mm": 13.734,
       "qx_wind_moment_n_mm": 0.0,
       "qx_from_moment_n_mm": 0.0,
-      "qx_weight_n_mm": 0.19600380000000003,
-      "qx_compression_n_mm": 0.34600380000000003,
-      "shell_mass_kg": 75.32282546246888
+      "qx_weight_n_mm": 0.39200760000000007,
+      "qx_compression_n_mm": 0.39200760000000007,
+      "shell_mass_kg": 251.07608487489628
     },
     "factors": {
       "a1": 1.3,
@@ -348,23 +349,24 @@
       "notes": []
     },
     "check_summary": {
-      "total": 25,
-      "passed": 25
+      "total": 22,
+      "passed": 22
     }
   },
   "sections": [
     {
       "name": "Shell",
       "kind": "shell",
-      "area_m2": 5.654866776461628,
-      "volume_l": 1696.4600329384884,
-      "capacity_volume_l": 1583.3626974092558,
+      "area_m2": 18.84955592153876,
+      "volume_l": 9424.77796076938,
+      "capacity_volume_l": 8796.45943005142,
       "holds_liquid": true,
       "parameters": {
-        "diameter_mm": 1200.0,
-        "height_mm": 1500.0,
+        "shape": "cylinder",
+        "diameter_mm": 2000.0,
+        "height_mm": 3000.0,
         "z_bottom_mm": 0.0,
-        "liquid_level_mm": 1400.0
+        "liquid_level_mm": 2800.0
       },
       "laminate": {
         "name": "Shell",
@@ -524,7 +526,7 @@
           }
         }
       },
-      "applied_unit_load": 26.240399999999998,
+      "applied_unit_load": 27.468,
       "checks": [
         {
           "check_id": "SHELL-HOOP",
@@ -532,10 +534,10 @@
           "clause": "10.2.1 / Eq 11",
           "passed": true,
           "required": 121.28571428571428,
-          "actual": 26.240399999999998,
+          "actual": 27.468,
           "unit": "N/mm",
-          "margin": 3.622098530727972,
-          "details": "q_phi = p_D * D / 2 with p_D = 0.0437 N/mm^2",
+          "margin": 3.4155276789614923,
+          "details": "q_phi = p_D * D / 2 with p_D = 0.0275 N/mm^2",
           "section": "Shell",
           "equation": "q\u03c6 = pD \u00b7 D / 2 \u2264 all.U\u03c6",
           "criterion": "\u2264",
@@ -547,10 +549,10 @@
           "clause": "10.2.2 / Eq 12-14, 17",
           "passed": true,
           "required": 121.28571428571428,
-          "actual": 13.316203799999998,
+          "actual": 14.1260076,
           "unit": "N/mm",
-          "margin": 8.108129922562036,
-          "details": "q_x,p=13.120; q_x,M=0.000; q_x,w=0.196 N/mm",
+          "margin": 7.5859867642796885,
+          "details": "q_x,p=13.734; q_x,M=0.000; q_x,w=0.392 N/mm",
           "section": "Shell",
           "equation": "qx = qx,p + qx,M + qx,w \u2264 all.Ux",
           "criterion": "\u2264",
@@ -562,43 +564,13 @@
           "clause": "10.3.2 / Eq 18",
           "passed": true,
           "required": 5.356098165227702,
-          "actual": 584.6123647824969,
+          "actual": 244.65602079311608,
           "unit": "-",
-          "margin": 108.14892646625783,
-          "details": "u_c=202.278 N/mm, q_x,c=0.346 N/mm",
+          "margin": 44.678031515823626,
+          "details": "u_c=95.907 N/mm, q_x,c=0.392 N/mm",
           "section": "Shell",
           "equation": "uc = k \u00b7 \u221a(E\u03c6b \u00b7 Ex) \u00b7 t\u00b2 / D ; k = 0,84 / (1 + D/(200\u00b7t)) ; uc / qx,c \u2265 F",
           "criterion": "\u2265",
-          "advisory": false
-        },
-        {
-          "check_id": "SHELL-BUCK-RAD",
-          "title": "Shell circumferential buckling under external pressure",
-          "clause": "10.3.3 / Eq 21-22",
-          "passed": true,
-          "required": 5.356098165227702,
-          "actual": 111.30857882481955,
-          "unit": "-",
-          "margin": 19.781653993469615,
-          "details": "p_c=0.0557 N/mm^2, p_ext=0.0005 N/mm^2; short cylinder (L_S <= 6D), Eq 21",
-          "section": "Shell",
-          "equation": "pc = 2,40 \u00b7 \u2074\u221a(E\u03c6b\u00b3 \u00b7 Ex) \u00b7 (D/LS) \u00b7 (t/D)^2,5 ; pc / pD \u2265 F",
-          "criterion": "\u2265",
-          "advisory": false
-        },
-        {
-          "check_id": "SHELL-BUCK-COMB",
-          "title": "Combined axial and radial buckling interaction",
-          "clause": "10.3.4 / Eq 23",
-          "passed": true,
-          "required": 1.0,
-          "actual": 0.02537168982285829,
-          "unit": "-",
-          "margin": 38.41400856552578,
-          "details": "(q_xc*F/u_c)^1,25 + (p_D*F/p_c)^1,25 <= 1",
-          "section": "Shell",
-          "equation": "(qx,c \u00b7 F / uc)^1,25 + (pD \u00b7 F / pc)^1,25 \u2264 1",
-          "criterion": "\u2264",
           "advisory": false
         },
         {
@@ -652,10 +624,10 @@
           "clause": "8.2.5",
           "passed": true,
           "required": 0.3,
-          "actual": 0.0518851590106007,
+          "actual": 0.04044169611307421,
           "unit": "%",
-          "margin": 4.782000204310962,
-          "details": "test pressure 0.0587 N/mm^2 (gauge + head)",
+          "margin": 6.418086500655307,
+          "details": "test pressure 0.0275 N/mm^2 (gauge + head)",
           "section": "Shell",
           "equation": "\u03b5test = 100 \u00b7 qtest / Xlam \u2264 \u03b5allow",
           "criterion": "\u2264",
@@ -666,12 +638,13 @@
     {
       "name": "Bottom",
       "kind": "bottom",
-      "area_m2": 1.1309733552923256,
-      "volume_l": 6.190017450046565,
+      "area_m2": 3.141592653589793,
+      "volume_l": 17.194492916796012,
       "capacity_volume_l": 0.0,
       "holds_liquid": false,
       "parameters": {
-        "diameter_mm": 1200.0
+        "shape": "flat (fully supported)",
+        "diameter_mm": 2000.0
       },
       "laminate": {
         "name": "Bottom",
@@ -775,7 +748,7 @@
           }
         }
       },
-      "applied_unit_load": 26.240399999999998,
+      "applied_unit_load": 27.468,
       "checks": [
         {
           "check_id": "BOTTOM-TMIN",
@@ -828,9 +801,9 @@
           "clause": "10.6.1.2 / Eq 11",
           "passed": true,
           "required": 63.92857142857142,
-          "actual": 26.240399999999998,
+          "actual": 27.468,
           "unit": "N/mm",
-          "margin": 1.4362651266204565,
+          "margin": 1.3273835528095028,
           "details": "",
           "section": "Bottom",
           "equation": "q\u03c6 = pD \u00b7 D / 2 \u2264 all.U\u03c6",
@@ -842,12 +815,13 @@
     {
       "name": "Knuckle",
       "kind": "knuckle",
-      "area_m2": 0.14804406601634038,
-      "volume_l": 0.8553014595240913,
+      "area_m2": 0.24674011002723395,
+      "volume_l": 1.4255024325401522,
       "capacity_volume_l": 0.0,
       "holds_liquid": false,
       "parameters": {
-        "diameter_mm": 1200.0,
+        "shape": "fillet (torus)",
+        "diameter_mm": 2000.0,
         "knuckle_radius_mm": 25.0
       },
       "laminate": {
@@ -924,7 +898,7 @@
           }
         }
       },
-      "applied_unit_load": 37.98217979999999,
+      "applied_unit_load": 39.9459276,
       "checks": [
         {
           "check_id": "KNUCKLE-TMIN",
@@ -977,10 +951,10 @@
           "clause": "10.6.1.2-10.6.1.3 / Eq 43-52",
           "passed": true,
           "required": 57.75,
-          "actual": 37.98217979999999,
+          "actual": 39.9459276,
           "unit": "N/mm",
-          "margin": 0.5204498610687955,
-          "details": "q_xk=37.786 N/mm plus global axial loads",
+          "margin": 0.44570431755351203,
+          "details": "q_xk=39.554 N/mm plus global axial loads",
           "section": "Knuckle",
           "equation": "qxk,max = WD/(\u03c0\u00b7D) \u00b1 4\u00b7MD/(\u03c0\u00b7D\u00b2) \u00b1 qxk \u2264 all.Ux,knuckle",
           "criterion": "\u2264",
@@ -989,18 +963,20 @@
       ]
     },
     {
-      "name": "Top cover",
+      "name": "Cone top",
       "kind": "top",
-      "area_m2": 1.1309733552923256,
-      "volume_l": 32.67894495741145,
+      "area_m2": 3.2524160428128184,
+      "volume_l": 280.5957381589776,
       "capacity_volume_l": 0.0,
       "holds_liquid": false,
       "parameters": {
-        "diameter_mm": 1200.0,
-        "edge_type": "type1"
+        "shape": "cone",
+        "diameter_mm": 2000.0,
+        "slope_deg": 15.0,
+        "half_apex_deg": 75.0
       },
       "laminate": {
-        "name": "Top cover",
+        "name": "Cone top",
         "layers": [
           {
             "reinforcement": "SM",
@@ -1020,14 +996,14 @@
             "reinforcement": "CSM",
             "orientation": "isotropic",
             "mass_kg_m2": 0.45,
-            "count": 27,
+            "count": 4,
             "glass_content_pct": 30.0,
-            "thickness_mm": 28.371093749999996,
+            "thickness_mm": 4.203125,
             "utus": 200.0,
             "unit_modulus": 14000.0,
-            "allowable_unit_load": 303.75,
-            "glass_mass_kg_m2": 12.15,
-            "resin_mass_kg_m2": 28.35,
+            "allowable_unit_load": 45.0,
+            "glass_mass_kg_m2": 1.8,
+            "resin_mass_kg_m2": 4.2,
             "resin": "Isophthalic polyester"
           },
           {
@@ -1045,83 +1021,68 @@
             "resin": "Isophthalic polyester"
           }
         ],
-        "thickness_mm": 28.894531249999996,
-        "glass_mass_kg_m2": 12.21,
-        "resin_mass_kg_m2": 28.950000000000003,
-        "utus": 2442.0,
-        "unit_modulus": 170940.0,
-        "tensile_modulus_n_mm2": 5915.998377720698,
-        "flexural_modulus_n_mm2": 5761.213708265047,
-        "allowable_unit_load": 305.25,
+        "thickness_mm": 4.7265625,
+        "glass_mass_kg_m2": 1.86,
+        "resin_mass_kg_m2": 4.8,
+        "utus": 372.0,
+        "unit_modulus": 26040.0,
+        "tensile_modulus_n_mm2": 5509.289256198347,
+        "flexural_modulus_n_mm2": 4692.373688876646,
+        "allowable_unit_load": 46.5,
         "design_strain_pct": 0.17857142857142858,
         "directions": {
           "hoop": {
-            "utus": 2442.0,
-            "unit_modulus": 170940.0,
-            "allowable_unit_load": 305.25,
+            "utus": 372.0,
+            "unit_modulus": 26040.0,
+            "allowable_unit_load": 46.5,
             "design_strain_pct": 0.17857142857142858,
-            "tensile_modulus_n_mm2": 5915.998377720698,
-            "flexural_modulus_n_mm2": 5761.213708265047
+            "tensile_modulus_n_mm2": 5509.289256198347,
+            "flexural_modulus_n_mm2": 4692.373688876646
           },
           "axial": {
-            "utus": 2442.0,
-            "unit_modulus": 170940.0,
-            "allowable_unit_load": 305.25,
+            "utus": 372.0,
+            "unit_modulus": 26040.0,
+            "allowable_unit_load": 46.5,
             "design_strain_pct": 0.17857142857142858,
-            "tensile_modulus_n_mm2": 5915.998377720698,
-            "flexural_modulus_n_mm2": 5761.213708265047
+            "tensile_modulus_n_mm2": 5509.289256198347,
+            "flexural_modulus_n_mm2": 4692.373688876646
           }
         }
       },
-      "applied_unit_load": 1350.0,
+      "applied_unit_load": 0.002200488018470826,
       "checks": [
         {
-          "check_id": "TOP-MOMENT",
-          "title": "Required reinforcement for flat cover bending",
-          "clause": "10.9.6.1 / Eq 92, 96",
+          "check_id": "CONE-AXL",
+          "title": "Axial unit load in the conical cover",
+          "clause": "10.4.5.1 / Eq 35, 36",
           "passed": true,
-          "required": 11.700987364875015,
-          "actual": 12.21,
-          "unit": "kg/m2",
-          "margin": 0.043501682315543855,
-          "details": "M_D=1350.0 N*mm/mm, p_D=0.0300 N/mm^2",
-          "section": "Top cover",
-          "equation": "MD = \u03b21 \u00b7 pD \u00b7 dp\u00b2 ; mreq = \u221a(6 \u00b7 MD / (ucomp \u00b7 tg,comp)) \u2264 msupplied",
-          "criterion": "\u2265",
+          "required": 46.5,
+          "actual": 0.0,
+          "unit": "N/mm",
+          "margin": Infinity,
+          "details": "\u03a6 = 75\u00b0 (slope 15\u00b0), \u03b1b = 0.233, \u03b2b = 0.464",
+          "section": "Cone top",
+          "equation": "qx = \u03b1b \u00b7 pD \u00b7 1/(sin\u03a6\u00b7cos\u03a6) \u00b7 (D/tk)^(1+\u03b2b) \u00b7 tk \u2264 all.Ux",
+          "criterion": "\u2264",
           "advisory": false
         },
         {
-          "check_id": "TOP-DEFL",
-          "title": "Deflection-limited minimum cover thickness",
-          "clause": "10.9.6.3 / Eq 97",
-          "passed": true,
-          "required": 16.643687379580765,
-          "actual": 28.894531249999996,
-          "unit": "mm",
-          "margin": 0.7360654878346926,
-          "details": "",
-          "section": "Top cover",
-          "equation": "tmin = (\u03b11 \u00b7 pD \u00b7 dp\u2074 / (1,5 \u00b7 Eb) + \u03b12 \u00b7 W \u00b7 dp\u00b2 / (1,5 \u00b7 Eb))^0,25 \u2264 t",
-          "criterion": "\u2265",
-          "advisory": false
-        },
-        {
-          "check_id": "TOP-TMIN",
-          "title": "Minimum top cover laminate thickness",
+          "check_id": "CONE-TMIN",
+          "title": "Minimum cone top laminate thickness",
           "clause": "8.5",
           "passed": true,
           "required": 3.0,
-          "actual": 28.894531249999996,
+          "actual": 4.7265625,
           "unit": "mm",
-          "margin": 8.631510416666666,
+          "margin": 0.5755208333333333,
           "details": "",
-          "section": "Top cover",
+          "section": "Cone top",
           "equation": "t \u2265 3 mm",
           "criterion": "\u2265",
           "advisory": false
         },
         {
-          "check_id": "SYM-TOP-COVER",
+          "check_id": "SYM-CONE-TOP",
           "title": "Laminate symmetry about the mid-plane",
           "clause": "8.4, 8.5",
           "passed": true,
@@ -1130,13 +1091,13 @@
           "unit": "pairs",
           "margin": Infinity,
           "details": "",
-          "section": "Top cover",
+          "section": "Cone top",
           "equation": "layer(i) = layer(n + 1 \u2212 i) for all i",
           "criterion": "\u2264",
           "advisory": true
         },
         {
-          "check_id": "SEQ-TOP-COVER",
+          "check_id": "SEQ-CONE-TOP",
           "title": "Lay-up sequence: CSM binding layer between dissimilar reinforcements",
           "clause": "7.3, 15.4 (lay-up practice)",
           "passed": true,
@@ -1145,7 +1106,7 @@
           "unit": "violations",
           "margin": Infinity,
           "details": "",
-          "section": "Top cover",
+          "section": "Cone top",
           "equation": "non-CSM layers may be adjacent only when both are FW",
           "criterion": "\u2264",
           "advisory": false
@@ -1160,10 +1121,10 @@
       "clause": "10.2.1 / Eq 11",
       "passed": true,
       "required": 121.28571428571428,
-      "actual": 26.240399999999998,
+      "actual": 27.468,
       "unit": "N/mm",
-      "margin": 3.622098530727972,
-      "details": "q_phi = p_D * D / 2 with p_D = 0.0437 N/mm^2",
+      "margin": 3.4155276789614923,
+      "details": "q_phi = p_D * D / 2 with p_D = 0.0275 N/mm^2",
       "section": "Shell",
       "equation": "q\u03c6 = pD \u00b7 D / 2 \u2264 all.U\u03c6",
       "criterion": "\u2264",
@@ -1175,10 +1136,10 @@
       "clause": "10.2.2 / Eq 12-14, 17",
       "passed": true,
       "required": 121.28571428571428,
-      "actual": 13.316203799999998,
+      "actual": 14.1260076,
       "unit": "N/mm",
-      "margin": 8.108129922562036,
-      "details": "q_x,p=13.120; q_x,M=0.000; q_x,w=0.196 N/mm",
+      "margin": 7.5859867642796885,
+      "details": "q_x,p=13.734; q_x,M=0.000; q_x,w=0.392 N/mm",
       "section": "Shell",
       "equation": "qx = qx,p + qx,M + qx,w \u2264 all.Ux",
       "criterion": "\u2264",
@@ -1190,43 +1151,13 @@
       "clause": "10.3.2 / Eq 18",
       "passed": true,
       "required": 5.356098165227702,
-      "actual": 584.6123647824969,
+      "actual": 244.65602079311608,
       "unit": "-",
-      "margin": 108.14892646625783,
-      "details": "u_c=202.278 N/mm, q_x,c=0.346 N/mm",
+      "margin": 44.678031515823626,
+      "details": "u_c=95.907 N/mm, q_x,c=0.392 N/mm",
       "section": "Shell",
       "equation": "uc = k \u00b7 \u221a(E\u03c6b \u00b7 Ex) \u00b7 t\u00b2 / D ; k = 0,84 / (1 + D/(200\u00b7t)) ; uc / qx,c \u2265 F",
       "criterion": "\u2265",
-      "advisory": false
-    },
-    {
-      "check_id": "SHELL-BUCK-RAD",
-      "title": "Shell circumferential buckling under external pressure",
-      "clause": "10.3.3 / Eq 21-22",
-      "passed": true,
-      "required": 5.356098165227702,
-      "actual": 111.30857882481955,
-      "unit": "-",
-      "margin": 19.781653993469615,
-      "details": "p_c=0.0557 N/mm^2, p_ext=0.0005 N/mm^2; short cylinder (L_S <= 6D), Eq 21",
-      "section": "Shell",
-      "equation": "pc = 2,40 \u00b7 \u2074\u221a(E\u03c6b\u00b3 \u00b7 Ex) \u00b7 (D/LS) \u00b7 (t/D)^2,5 ; pc / pD \u2265 F",
-      "criterion": "\u2265",
-      "advisory": false
-    },
-    {
-      "check_id": "SHELL-BUCK-COMB",
-      "title": "Combined axial and radial buckling interaction",
-      "clause": "10.3.4 / Eq 23",
-      "passed": true,
-      "required": 1.0,
-      "actual": 0.02537168982285829,
-      "unit": "-",
-      "margin": 38.41400856552578,
-      "details": "(q_xc*F/u_c)^1,25 + (p_D*F/p_c)^1,25 <= 1",
-      "section": "Shell",
-      "equation": "(qx,c \u00b7 F / uc)^1,25 + (pD \u00b7 F / pc)^1,25 \u2264 1",
-      "criterion": "\u2264",
       "advisory": false
     },
     {
@@ -1280,10 +1211,10 @@
       "clause": "8.2.5",
       "passed": true,
       "required": 0.3,
-      "actual": 0.0518851590106007,
+      "actual": 0.04044169611307421,
       "unit": "%",
-      "margin": 4.782000204310962,
-      "details": "test pressure 0.0587 N/mm^2 (gauge + head)",
+      "margin": 6.418086500655307,
+      "details": "test pressure 0.0275 N/mm^2 (gauge + head)",
       "section": "Shell",
       "equation": "\u03b5test = 100 \u00b7 qtest / Xlam \u2264 \u03b5allow",
       "criterion": "\u2264",
@@ -1340,9 +1271,9 @@
       "clause": "10.6.1.2 / Eq 11",
       "passed": true,
       "required": 63.92857142857142,
-      "actual": 26.240399999999998,
+      "actual": 27.468,
       "unit": "N/mm",
-      "margin": 1.4362651266204565,
+      "margin": 1.3273835528095028,
       "details": "",
       "section": "Bottom",
       "equation": "q\u03c6 = pD \u00b7 D / 2 \u2264 all.U\u03c6",
@@ -1400,62 +1331,47 @@
       "clause": "10.6.1.2-10.6.1.3 / Eq 43-52",
       "passed": true,
       "required": 57.75,
-      "actual": 37.98217979999999,
+      "actual": 39.9459276,
       "unit": "N/mm",
-      "margin": 0.5204498610687955,
-      "details": "q_xk=37.786 N/mm plus global axial loads",
+      "margin": 0.44570431755351203,
+      "details": "q_xk=39.554 N/mm plus global axial loads",
       "section": "Knuckle",
       "equation": "qxk,max = WD/(\u03c0\u00b7D) \u00b1 4\u00b7MD/(\u03c0\u00b7D\u00b2) \u00b1 qxk \u2264 all.Ux,knuckle",
       "criterion": "\u2264",
       "advisory": false
     },
     {
-      "check_id": "TOP-MOMENT",
-      "title": "Required reinforcement for flat cover bending",
-      "clause": "10.9.6.1 / Eq 92, 96",
+      "check_id": "CONE-AXL",
+      "title": "Axial unit load in the conical cover",
+      "clause": "10.4.5.1 / Eq 35, 36",
       "passed": true,
-      "required": 11.700987364875015,
-      "actual": 12.21,
-      "unit": "kg/m2",
-      "margin": 0.043501682315543855,
-      "details": "M_D=1350.0 N*mm/mm, p_D=0.0300 N/mm^2",
-      "section": "Top cover",
-      "equation": "MD = \u03b21 \u00b7 pD \u00b7 dp\u00b2 ; mreq = \u221a(6 \u00b7 MD / (ucomp \u00b7 tg,comp)) \u2264 msupplied",
-      "criterion": "\u2265",
+      "required": 46.5,
+      "actual": 0.0,
+      "unit": "N/mm",
+      "margin": Infinity,
+      "details": "\u03a6 = 75\u00b0 (slope 15\u00b0), \u03b1b = 0.233, \u03b2b = 0.464",
+      "section": "Cone top",
+      "equation": "qx = \u03b1b \u00b7 pD \u00b7 1/(sin\u03a6\u00b7cos\u03a6) \u00b7 (D/tk)^(1+\u03b2b) \u00b7 tk \u2264 all.Ux",
+      "criterion": "\u2264",
       "advisory": false
     },
     {
-      "check_id": "TOP-DEFL",
-      "title": "Deflection-limited minimum cover thickness",
-      "clause": "10.9.6.3 / Eq 97",
-      "passed": true,
-      "required": 16.643687379580765,
-      "actual": 28.894531249999996,
-      "unit": "mm",
-      "margin": 0.7360654878346926,
-      "details": "",
-      "section": "Top cover",
-      "equation": "tmin = (\u03b11 \u00b7 pD \u00b7 dp\u2074 / (1,5 \u00b7 Eb) + \u03b12 \u00b7 W \u00b7 dp\u00b2 / (1,5 \u00b7 Eb))^0,25 \u2264 t",
-      "criterion": "\u2265",
-      "advisory": false
-    },
-    {
-      "check_id": "TOP-TMIN",
-      "title": "Minimum top cover laminate thickness",
+      "check_id": "CONE-TMIN",
+      "title": "Minimum cone top laminate thickness",
       "clause": "8.5",
       "passed": true,
       "required": 3.0,
-      "actual": 28.894531249999996,
+      "actual": 4.7265625,
       "unit": "mm",
-      "margin": 8.631510416666666,
+      "margin": 0.5755208333333333,
       "details": "",
-      "section": "Top cover",
+      "section": "Cone top",
       "equation": "t \u2265 3 mm",
       "criterion": "\u2265",
       "advisory": false
     },
     {
-      "check_id": "SYM-TOP-COVER",
+      "check_id": "SYM-CONE-TOP",
       "title": "Laminate symmetry about the mid-plane",
       "clause": "8.4, 8.5",
       "passed": true,
@@ -1464,13 +1380,13 @@
       "unit": "pairs",
       "margin": Infinity,
       "details": "",
-      "section": "Top cover",
+      "section": "Cone top",
       "equation": "layer(i) = layer(n + 1 \u2212 i) for all i",
       "criterion": "\u2264",
       "advisory": true
     },
     {
-      "check_id": "SEQ-TOP-COVER",
+      "check_id": "SEQ-CONE-TOP",
       "title": "Lay-up sequence: CSM binding layer between dissimilar reinforcements",
       "clause": "7.3, 15.4 (lay-up practice)",
       "passed": true,
@@ -1479,7 +1395,7 @@
       "unit": "violations",
       "margin": Infinity,
       "details": "",
-      "section": "Top cover",
+      "section": "Cone top",
       "equation": "non-CSM layers may be adjacent only when both are FW",
       "criterion": "\u2264",
       "advisory": false
@@ -1537,7 +1453,7 @@
     "Contents are carried by the tank base and are therefore excluded from the shell axial compressive load; they are included in the bottom/knuckle pressure loading.",
     "Access, snow and wind loads are treated as short-term loads.",
     "The buckling factor F is taken as 2*A1*A2*A3*A4*sqrt(A5) per Eq 5.",
-    "Test pressure not supplied: 1,5 x maximum allowable pressure plus hydrostatic head was used for the test strain check (8.2.5). Confirm against Annex C before testing."
+    "Open tank: the test condition is assumed to be water fill at the design liquid level for the test strain check (8.2.5)."
   ],
   "pricing": {
     "currency": "INR",
@@ -1548,53 +1464,53 @@
           {
             "category": "Glass reinforcement",
             "item": "Glass \u2013 SM 30",
-            "quantity": 0.35625660691708255,
+            "quantity": 1.1875220230569419,
             "unit": "kg",
             "unit_price": 250.0,
-            "amount": 89.06415172927063
+            "amount": 296.88050576423547
           },
           {
             "category": "Glass reinforcement",
             "item": "Glass \u2013 CSM 450",
-            "quantity": 16.031547311268717,
+            "quantity": 53.438491037562386,
             "unit": "kg",
             "unit_price": 180.0,
-            "amount": 2885.678516028369
+            "amount": 9618.92838676123
           },
           {
             "category": "Glass reinforcement",
             "item": "Glass \u2013 WR 610",
-            "quantity": 10.865826510971019,
+            "quantity": 36.219421703236726,
             "unit": "kg",
             "unit_price": 210.0,
-            "amount": 2281.823567303914
+            "amount": 7606.0785576797125
           },
           {
             "category": "Resin",
             "item": "Resin \u2013 Isophthalic polyester",
-            "quantity": 51.835336306435515,
+            "quantity": 172.78445435478505,
             "unit": "kg",
             "unit_price": 250.0,
-            "amount": 12958.834076608879
+            "amount": 43196.113588696266
           },
           {
             "category": "Consumables",
             "item": "Consumables",
             "quantity": 1.0,
             "unit": "lot",
-            "unit_price": 546.462009350113,
-            "amount": 546.462009350113
+            "unit_price": 1821.5400311670433,
+            "amount": 1821.5400311670433
           },
           {
             "category": "Labour",
             "item": "Hand moulding",
-            "quantity": 62.2035345410779,
+            "quantity": 207.34511513692635,
             "unit": "m2",
             "unit_price": 150.0,
-            "amount": 9330.530181161685
+            "amount": 31101.767270538952
           }
         ],
-        "subtotal": 28092.39250218223
+        "subtotal": 93641.30834060744
       },
       {
         "section": "Bottom",
@@ -1602,53 +1518,53 @@
           {
             "category": "Glass reinforcement",
             "item": "Glass \u2013 SM 30",
-            "quantity": 0.07125132138341651,
+            "quantity": 0.19792033717615695,
             "unit": "kg",
             "unit_price": 250.0,
-            "amount": 17.812830345854128
+            "amount": 49.48008429403924
           },
           {
             "category": "Glass reinforcement",
             "item": "Glass \u2013 CSM 450",
-            "quantity": 2.1375396415024954,
+            "quantity": 5.937610115284709,
             "unit": "kg",
             "unit_price": 180.0,
-            "amount": 384.75713547044916
+            "amount": 1068.7698207512476
           },
           {
             "category": "Glass reinforcement",
             "item": "Glass \u2013 WR 610",
-            "quantity": 0.7243884340647345,
+            "quantity": 2.0121900946242626,
             "unit": "kg",
             "unit_price": 210.0,
-            "amount": 152.12157115359426
+            "amount": 422.55991987109513
           },
           {
             "category": "Resin",
             "item": "Resin \u2013 Isophthalic polyester",
-            "quantity": 6.424494144738055,
+            "quantity": 17.84581706871682,
             "unit": "kg",
             "unit_price": 250.0,
-            "amount": 1606.1235361845136
+            "amount": 4461.454267179205
           },
           {
             "category": "Consumables",
             "item": "Consumables",
             "quantity": 1.0,
             "unit": "lot",
-            "unit_price": 64.82445219463233,
-            "amount": 64.82445219463233
+            "unit_price": 180.0679227628676,
+            "amount": 180.0679227628676
           },
           {
             "category": "Labour",
             "item": "Hand moulding",
-            "quantity": 7.916813487046279,
+            "quantity": 21.991148575128552,
             "unit": "m2",
             "unit_price": 150.0,
-            "amount": 1187.5220230569419
+            "amount": 3298.6722862692827
           }
         ],
-        "subtotal": 3413.1615484059853
+        "subtotal": 9481.004301127738
       },
       {
         "section": "Knuckle",
@@ -1656,91 +1572,91 @@
           {
             "category": "Glass reinforcement",
             "item": "Glass \u2013 SM 30",
-            "quantity": 0.009326776159029444,
+            "quantity": 0.01554462693171574,
             "unit": "kg",
             "unit_price": 250.0,
-            "amount": 2.331694039757361
+            "amount": 3.886156732928935
           },
           {
             "category": "Glass reinforcement",
             "item": "Glass \u2013 CSM 450",
-            "quantity": 0.3497541059636042,
+            "quantity": 0.5829235099393403,
             "unit": "kg",
             "unit_price": 180.0,
-            "amount": 62.955739073448754
+            "amount": 104.92623178908126
           },
           {
             "category": "Resin",
             "item": "Resin \u2013 Isophthalic polyester",
-            "quantity": 0.9093606755053707,
+            "quantity": 1.5156011258422846,
             "unit": "kg",
             "unit_price": 250.0,
-            "amount": 227.3401688763427
+            "amount": 378.90028146057114
           },
           {
             "category": "Consumables",
             "item": "Consumables",
             "quantity": 1.0,
             "unit": "lot",
-            "unit_price": 8.778828059686465,
-            "amount": 8.778828059686465
+            "unit_price": 14.63138009947744,
+            "amount": 14.63138009947744
           },
           {
             "category": "Labour",
             "item": "Hand moulding",
-            "quantity": 1.0363084621143825,
+            "quantity": 1.7271807701906376,
             "unit": "m2",
             "unit_price": 150.0,
-            "amount": 155.44626931715737
+            "amount": 259.07711552859564
           }
         ],
-        "subtotal": 456.85269936639264
+        "subtotal": 761.4211656106544
       },
       {
-        "section": "Top cover",
+        "section": "Cone top",
         "lines": [
           {
             "category": "Glass reinforcement",
             "item": "Glass \u2013 SM 30",
-            "quantity": 0.07125132138341651,
+            "quantity": 0.20490221069720754,
             "unit": "kg",
             "unit_price": 250.0,
-            "amount": 17.812830345854128
+            "amount": 51.22555267430189
           },
           {
             "category": "Glass reinforcement",
             "item": "Glass \u2013 CSM 450",
-            "quantity": 14.428392580141844,
+            "quantity": 6.1470663209162275,
             "unit": "kg",
             "unit_price": 180.0,
-            "amount": 2597.110664425532
+            "amount": 1106.471937764921
           },
           {
             "category": "Resin",
             "item": "Resin \u2013 Isophthalic polyester",
-            "quantity": 34.37876256749848,
+            "quantity": 16.392176855776604,
             "unit": "kg",
             "unit_price": 250.0,
-            "amount": 8594.690641874618
+            "amount": 4098.044213944151
           },
           {
             "category": "Consumables",
             "item": "Consumables",
             "quantity": 1.0,
             "unit": "lot",
-            "unit_price": 336.2884240993801,
-            "amount": 336.2884240993801
+            "unit_price": 157.6722511315012,
+            "amount": 157.6722511315012
           },
           {
             "category": "Labour",
             "item": "Hand moulding",
-            "quantity": 32.79822730347744,
+            "quantity": 19.51449625687691,
             "unit": "m2",
             "unit_price": 150.0,
-            "amount": 4919.734095521616
+            "amount": 2927.1744385315365
           }
         ],
-        "subtotal": 16465.636656267
+        "subtotal": 8340.588394046412
       }
     ],
     "accessory_lines": [
@@ -1761,16 +1677,16 @@
         "amount": 8000.0
       }
     ],
-    "material_total": 31878.457123460397,
-    "labour_total": 15593.2325690574,
-    "consumables": 956.3537137038119,
-    "overhead": 4842.804340622161,
-    "margin": 10654.169549368755,
-    "packing": 639.2501729621254,
+    "material_total": 72463.71950536298,
+    "labour_total": 37586.69111086837,
+    "consumables": 2173.9115851608894,
+    "overhead": 11222.432220139224,
+    "margin": 24689.350884306295,
+    "packing": 1481.3610530583776,
     "freight": 0.0,
     "accessories_total": 33000.0,
-    "subtotal_before_tax": 97564.26746917467,
-    "tax": 17561.56814445144,
-    "grand_total": 115125.83561362611
+    "subtotal_before_tax": 182617.46635889614,
+    "tax": 32871.1439446013,
+    "grand_total": 215488.61030349744
   }
 }

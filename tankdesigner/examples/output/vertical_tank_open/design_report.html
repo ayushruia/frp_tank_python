@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Design &amp; Validation Report – Vertical GRP Pressure Tank – 1,7 m³</title>
+<title>Design &amp; Validation Report – Vertical GRP Storage Tank – 20 m³</title>
 <style>
 /* Shared document styling. */
 :root {
@@ -76,7 +76,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
 <header>
   <div>
     <h1>GRP Tank Design &amp; Validation Report</h1>
-    <p class="sub">EN 13121-3:2008+A1:2010 &nbsp;·&nbsp; Vertical GRP Pressure Tank – 1,7 m³</p>
+    <p class="sub">EN 13121-3:2008+A1:2010 &nbsp;·&nbsp; Vertical GRP Storage Tank – 20 m³</p>
   </div>
   <div class="badge pass">
     ELIGIBLE
@@ -84,9 +84,9 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
 </header>
 
 <table class="meta">
-  <tr><td>Project</td><td>Vertical GRP Pressure Tank – 1,7 m³</td><td>Customer</td><td>Example Customer Ltd.</td></tr>
+  <tr><td>Project</td><td>Vertical GRP Storage Tank – 20 m³</td><td>Customer</td><td>Example Customer Ltd.</td></tr>
   <tr><td>Vendor</td><td>Example GRP Fabrication Works</td><td>Location</td><td>Workshop, Unit 4</td></tr>
-  <tr><td>Document no.</td><td>FRP-TD-2026-002</td><td>Revision</td><td>0</td></tr>
+  <tr><td>Document no.</td><td>FRP-TD-2026-001</td><td>Revision</td><td>0</td></tr>
   <tr><td>Prepared by</td><td>Design Engineering</td><td>Checked by</td><td>Quality</td></tr>
   <tr><td>Date</td><td>–</td><td>Standard</td><td>EN 13121-3:2008+A1:2010</td></tr>
 </table>
@@ -94,10 +94,10 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
 <h2>1. Summary</h2>
 <p>The design satisfies all calculated checks of EN 13121-3:2008+A1:2010 for the configuration covered by this report.</p>
 <table>
-  <tr><th>Checks evaluated</th><td class="num">25</td><th>Checks passed</th><td class="num">25</td></tr>
-  <tr><th>Tank diameter D</th><td class="num">1,200 mm</td><th>Shell height H</th><td class="num">1,500 mm</td></tr>
-  <tr><th>Liquid capacity (contributing sections)</th><td class="num">1,583 L (1.58 m³)</td><th>Liquid level</th><td class="num">1,400 mm</td></tr>
-  <tr><th>Design pressure (internal)</th><td class="num">0.0437 N/mm²</td><th>External pressure</th><td class="num">0.0005 N/mm²</td></tr>
+  <tr><th>Checks evaluated</th><td class="num">18</td><th>Checks passed</th><td class="num">18</td></tr>
+  <tr><th>Tank diameter D</th><td class="num">2,000 mm</td><th>Shell height H</th><td class="num">3,000 mm</td></tr>
+  <tr><th>Liquid capacity (contributing sections)</th><td class="num">8,796 L (8.80 m³)</td><th>Liquid level</th><td class="num">2,800 mm</td></tr>
+  <tr><th>Design pressure (internal)</th><td class="num">0.0275 N/mm²</td><th>External pressure</th><td class="num">0.0000 N/mm²</td></tr>
   <tr><th>Design temperature</th><td class="num">40 °C</td><th>Resin HDT</th><td class="num">70 °C</td></tr>
 </table>
 
@@ -106,47 +106,40 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
   <tr><th>Section</th><th class="num">Surface area m²</th><th class="num">Volume L</th><th>Holds liquid</th><th class="num">Capacity contribution L</th></tr>
   <tr>
     <td>Shell</td>
-    <td class="num">5.65</td>
-    <td class="num">1,696.5</td>
+    <td class="num">18.85</td>
+    <td class="num">9,424.8</td>
     <td>yes</td>
-    <td class="num">1,583.4</td>
+    <td class="num">8,796.5</td>
   </tr>
   <tr>
     <td>Bottom</td>
-    <td class="num">1.13</td>
-    <td class="num">6.2</td>
+    <td class="num">3.14</td>
+    <td class="num">17.2</td>
     <td>no</td>
     <td class="num">0.0</td>
   </tr>
   <tr>
     <td>Knuckle</td>
-    <td class="num">0.15</td>
-    <td class="num">0.9</td>
+    <td class="num">0.25</td>
+    <td class="num">1.4</td>
     <td>no</td>
     <td class="num">0.0</td>
   </tr>
-  <tr>
-    <td>Top cover</td>
-    <td class="num">1.13</td>
-    <td class="num">32.7</td>
-    <td>no</td>
-    <td class="num">0.0</td>
-  </tr>
-  <tr class="total"><td colspan="4">Total liquid capacity</td><td class="num">1,583.4</td></tr>
+  <tr class="total"><td colspan="4">Total liquid capacity</td><td class="num">8,796.5</td></tr>
 </table>
 
 <h2>2. Design basis</h2>
 <h3>2.1 Geometry, pressures and loads</h3>
 <table>
   <tr><th>Item</th><th class="num">Value</th><th>Unit</th><th>Remarks</th></tr>
-  <tr><td>Hydrostatic pressure at design level</td><td class="num">0.01373</td><td>N/mm²</td><td>ρ = 1,000 kg/m³</td></tr>
-  <tr><td>Internal design pressure p<sub>D</sub></td><td class="num">0.04373</td><td>N/mm²</td><td>PS + hydrostatic, 9.4.2</td></tr>
-  <tr><td>External pressure</td><td class="num">0.00050</td><td>N/mm²</td><td>vacuum + wind</td></tr>
-  <tr><td>Test pressure</td><td class="num">0.05873</td><td>N/mm²</td><td>strain check only, 8.2.5</td></tr>
-  <tr><td>Circumferential unit load q<sub>φ</sub></td><td class="num">26.240</td><td>N/mm</td><td>Eq 11</td></tr>
-  <tr><td>Axial unit load from pressure</td><td class="num">13.120</td><td>N/mm</td><td>Eq 12</td></tr>
+  <tr><td>Hydrostatic pressure at design level</td><td class="num">0.02747</td><td>N/mm²</td><td>ρ = 1,000 kg/m³</td></tr>
+  <tr><td>Internal design pressure p<sub>D</sub></td><td class="num">0.02747</td><td>N/mm²</td><td>PS + hydrostatic, 9.4.2</td></tr>
+  <tr><td>External pressure</td><td class="num">0.00000</td><td>N/mm²</td><td>vacuum + wind</td></tr>
+  <tr><td>Test pressure</td><td class="num">0.02747</td><td>N/mm²</td><td>strain check only, 8.2.5</td></tr>
+  <tr><td>Circumferential unit load q<sub>φ</sub></td><td class="num">27.468</td><td>N/mm</td><td>Eq 11</td></tr>
+  <tr><td>Axial unit load from pressure</td><td class="num">13.734</td><td>N/mm</td><td>Eq 12</td></tr>
   <tr><td>Axial unit load from wind moment</td><td class="num">0.000</td><td>N/mm</td><td>Eq 13</td></tr>
-  <tr><td>Axial unit load from weight</td><td class="num">0.196</td><td>N/mm</td><td>Eq 14</td></tr>
+  <tr><td>Axial unit load from weight</td><td class="num">0.392</td><td>N/mm</td><td>Eq 14</td></tr>
 </table>
 
 <h3>2.2 Partial design factors (7.8.4)</h3>
@@ -163,9 +156,9 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
 </table>
 
 <h2>3. Sections and laminates</h2>
-<h3>3.1 Shell <span class="small">(shell · 5.65 m² · 1,696.5 L · contributes to capacity)</span></h3>
+<h3>3.1 Shell <span class="small">(shell · 18.85 m² · 9,424.8 L · contributes to capacity)</span></h3>
 <div class="params-line">
-<span class="chip"><b>diameter_mm</b> 1200.0</span><span class="chip"><b>height_mm</b> 1500.0</span><span class="chip"><b>z_bottom_mm</b> 0.0</span><span class="chip"><b>liquid_level_mm</b> 1400.0</span></div>
+<span class="chip"><b>shape</b> cylinder</span><span class="chip"><b>diameter_mm</b> 2000.0</span><span class="chip"><b>height_mm</b> 3000.0</span><span class="chip"><b>z_bottom_mm</b> 0.0</span><span class="chip"><b>liquid_level_mm</b> 2800.0</span></div>
 <table>
   <tr><th>Laminate</th><th class="num">Thickness<br>mm</th><th class="num">Glass<br>kg/m²</th><th class="num">Resin<br>kg/m²</th><th class="num">U<sub>lam</sub><br>N/mm</th><th class="num">X<sub>lam</sub><br>N/mm</th><th class="num">E tension<br>N/mm²</th><th class="num">E flexural<br>N/mm²</th><th class="num">ε<sub>d</sub><br>%</th><th class="num">All. load<br>N/mm</th></tr>
   <tr>
@@ -330,57 +323,35 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
   <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th>Crit.</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
   <tr>
     <td>SHELL-HOOP</td>
-    <td>Shell circumferential membrane strength<div class="small">q_phi = p_D * D / 2 with p_D = 0.0437 N/mm^2</div></td>
+    <td>Shell circumferential membrane strength<div class="small">q_phi = p_D * D / 2 with p_D = 0.0275 N/mm^2</div></td>
     <td>10.2.1 / Eq 11<div class="eq mono">qφ = pD · D / 2 ≤ all.Uφ</div></td>
-    <td class="num">26.2404</td>
+    <td class="num">27.4680</td>
     <td style="text-align:center">≤</td>
     <td class="num">121.2857</td>
     <td>N/mm</td>
-    <td class="num">362.2 %</td>
+    <td class="num">341.6 %</td>
     <td><span class="tag pass">PASS</span></td>
   </tr>
   <tr>
     <td>SHELL-AXL</td>
-    <td>Shell axial membrane strength (worst of tension/compression)<div class="small">q_x,p=13.120; q_x,M=0.000; q_x,w=0.196 N/mm</div></td>
+    <td>Shell axial membrane strength (worst of tension/compression)<div class="small">q_x,p=13.734; q_x,M=0.000; q_x,w=0.392 N/mm</div></td>
     <td>10.2.2 / Eq 12-14, 17<div class="eq mono">qx = qx,p + qx,M + qx,w ≤ all.Ux</div></td>
-    <td class="num">13.3162</td>
+    <td class="num">14.1260</td>
     <td style="text-align:center">≤</td>
     <td class="num">121.2857</td>
     <td>N/mm</td>
-    <td class="num">810.8 %</td>
+    <td class="num">758.6 %</td>
     <td><span class="tag pass">PASS</span></td>
   </tr>
   <tr>
     <td>SHELL-BUCK-AX</td>
-    <td>Shell axial (compressive) buckling<div class="small">u_c=202.278 N/mm, q_x,c=0.346 N/mm</div></td>
+    <td>Shell axial (compressive) buckling<div class="small">u_c=95.907 N/mm, q_x,c=0.392 N/mm</div></td>
     <td>10.3.2 / Eq 18<div class="eq mono">uc = k · √(Eφb · Ex) · t² / D ; k = 0,84 / (1 + D/(200·t)) ; uc / qx,c ≥ F</div></td>
-    <td class="num">584.6124</td>
+    <td class="num">244.6560</td>
     <td style="text-align:center">≥</td>
     <td class="num">5.3561</td>
     <td>-</td>
-    <td class="num">10,814.9 %</td>
-    <td><span class="tag pass">PASS</span></td>
-  </tr>
-  <tr>
-    <td>SHELL-BUCK-RAD</td>
-    <td>Shell circumferential buckling under external pressure<div class="small">p_c=0.0557 N/mm^2, p_ext=0.0005 N/mm^2; short cylinder (L_S &lt;= 6D), Eq 21</div></td>
-    <td>10.3.3 / Eq 21-22<div class="eq mono">pc = 2,40 · ⁴√(Eφb³ · Ex) · (D/LS) · (t/D)^2,5 ; pc / pD ≥ F</div></td>
-    <td class="num">111.3086</td>
-    <td style="text-align:center">≥</td>
-    <td class="num">5.3561</td>
-    <td>-</td>
-    <td class="num">1,978.2 %</td>
-    <td><span class="tag pass">PASS</span></td>
-  </tr>
-  <tr>
-    <td>SHELL-BUCK-COMB</td>
-    <td>Combined axial and radial buckling interaction<div class="small">(q_xc*F/u_c)^1,25 + (p_D*F/p_c)^1,25 &lt;= 1</div></td>
-    <td>10.3.4 / Eq 23<div class="eq mono">(qx,c · F / uc)^1,25 + (pD · F / pc)^1,25 ≤ 1</div></td>
-    <td class="num">0.0254</td>
-    <td style="text-align:center">≤</td>
-    <td class="num">1.0000</td>
-    <td>-</td>
-    <td class="num">3,841.4 %</td>
+    <td class="num">4,467.8 %</td>
     <td><span class="tag pass">PASS</span></td>
   </tr>
   <tr>
@@ -418,19 +389,19 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
   </tr>
   <tr>
     <td>SHELL-TEST</td>
-    <td>Strain during pressure test<div class="small">test pressure 0.0587 N/mm^2 (gauge + head)</div></td>
+    <td>Strain during pressure test<div class="small">test pressure 0.0275 N/mm^2 (gauge + head)</div></td>
     <td>8.2.5<div class="eq mono">εtest = 100 · qtest / Xlam ≤ εallow</div></td>
-    <td class="num">0.0519</td>
+    <td class="num">0.0404</td>
     <td style="text-align:center">≤</td>
     <td class="num">0.3000</td>
     <td>%</td>
-    <td class="num">478.2 %</td>
+    <td class="num">641.8 %</td>
     <td><span class="tag pass">PASS</span></td>
   </tr>
 </table>
-<h3>3.2 Bottom <span class="small">(bottom · 1.13 m² · 6.2 L)</span></h3>
+<h3>3.2 Bottom <span class="small">(bottom · 3.14 m² · 17.2 L)</span></h3>
 <div class="params-line">
-<span class="chip"><b>diameter_mm</b> 1200.0</span></div>
+<span class="chip"><b>shape</b> flat (fully supported)</span><span class="chip"><b>diameter_mm</b> 2000.0</span></div>
 <table>
   <tr><th>Laminate</th><th class="num">Thickness<br>mm</th><th class="num">Glass<br>kg/m²</th><th class="num">Resin<br>kg/m²</th><th class="num">U<sub>lam</sub><br>N/mm</th><th class="num">X<sub>lam</sub><br>N/mm</th><th class="num">E tension<br>N/mm²</th><th class="num">E flexural<br>N/mm²</th><th class="num">ε<sub>d</sub><br>%</th><th class="num">All. load<br>N/mm</th></tr>
   <tr>
@@ -578,17 +549,17 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>BOTTOM-HOOP</td>
     <td>Circumferential unit load at bottom</td>
     <td>10.6.1.2 / Eq 11<div class="eq mono">qφ = pD · D / 2 ≤ all.Uφ</div></td>
-    <td class="num">26.2404</td>
+    <td class="num">27.4680</td>
     <td style="text-align:center">≤</td>
     <td class="num">63.9286</td>
     <td>N/mm</td>
-    <td class="num">143.6 %</td>
+    <td class="num">132.7 %</td>
     <td><span class="tag pass">PASS</span></td>
   </tr>
 </table>
-<h3>3.3 Knuckle <span class="small">(knuckle · 0.15 m² · 0.9 L)</span></h3>
+<h3>3.3 Knuckle <span class="small">(knuckle · 0.25 m² · 1.4 L)</span></h3>
 <div class="params-line">
-<span class="chip"><b>diameter_mm</b> 1200.0</span><span class="chip"><b>knuckle_radius_mm</b> 25.0</span></div>
+<span class="chip"><b>shape</b> fillet (torus)</span><span class="chip"><b>diameter_mm</b> 2000.0</span><span class="chip"><b>knuckle_radius_mm</b> 25.0</span></div>
 <table>
   <tr><th>Laminate</th><th class="num">Thickness<br>mm</th><th class="num">Glass<br>kg/m²</th><th class="num">Resin<br>kg/m²</th><th class="num">U<sub>lam</sub><br>N/mm</th><th class="num">X<sub>lam</sub><br>N/mm</th><th class="num">E tension<br>N/mm²</th><th class="num">E flexural<br>N/mm²</th><th class="num">ε<sub>d</sub><br>%</th><th class="num">All. load<br>N/mm</th></tr>
   <tr>
@@ -708,156 +679,13 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
   </tr>
   <tr>
     <td>KNUCKLE-AXL</td>
-    <td>Axial unit load at shell/bottom knuckle<div class="small">q_xk=37.786 N/mm plus global axial loads</div></td>
+    <td>Axial unit load at shell/bottom knuckle<div class="small">q_xk=39.554 N/mm plus global axial loads</div></td>
     <td>10.6.1.2-10.6.1.3 / Eq 43-52<div class="eq mono">qxk,max = WD/(π·D) ± 4·MD/(π·D²) ± qxk ≤ all.Ux,knuckle</div></td>
-    <td class="num">37.9822</td>
+    <td class="num">39.9459</td>
     <td style="text-align:center">≤</td>
     <td class="num">57.7500</td>
     <td>N/mm</td>
-    <td class="num">52.0 %</td>
-    <td><span class="tag pass">PASS</span></td>
-  </tr>
-</table>
-<h3>3.4 Top cover <span class="small">(top · 1.13 m² · 32.7 L)</span></h3>
-<div class="params-line">
-<span class="chip"><b>diameter_mm</b> 1200.0</span><span class="chip"><b>edge_type</b> type1</span></div>
-<table>
-  <tr><th>Laminate</th><th class="num">Thickness<br>mm</th><th class="num">Glass<br>kg/m²</th><th class="num">Resin<br>kg/m²</th><th class="num">U<sub>lam</sub><br>N/mm</th><th class="num">X<sub>lam</sub><br>N/mm</th><th class="num">E tension<br>N/mm²</th><th class="num">E flexural<br>N/mm²</th><th class="num">ε<sub>d</sub><br>%</th><th class="num">All. load<br>N/mm</th></tr>
-  <tr>
-    <td>Top cover</td>
-    <td class="num">28.89</td>
-    <td class="num">12.210</td>
-    <td class="num">28.950</td>
-    <td class="num">2,442.0</td>
-    <td class="num">170,940</td>
-    <td class="num">5,916</td>
-    <td class="num">5,761</td>
-    <td class="num">0.179</td>
-    <td class="num">305.25</td>
-  </tr>
-</table>
-<table>
-  <tr><th>Direction</th><th class="num">U<sub>lam</sub> N/mm</th><th class="num">X<sub>lam</sub> N/mm</th><th class="num">ε<sub>d</sub> %</th><th class="num">Allowable load N/mm</th><th class="num">E tension N/mm²</th><th class="num">E flexural N/mm²</th></tr>
-  <tr>
-    <td>hoop</td>
-    <td class="num">2,442.0</td>
-    <td class="num">170,940</td>
-    <td class="num">0.179</td>
-    <td class="num">305.25</td>
-    <td class="num">5,916</td>
-    <td class="num">5,761</td>
-  </tr>
-  <tr>
-    <td>axial</td>
-    <td class="num">2,442.0</td>
-    <td class="num">170,940</td>
-    <td class="num">0.179</td>
-    <td class="num">305.25</td>
-    <td class="num">5,916</td>
-    <td class="num">5,761</td>
-  </tr>
-</table>
-
-<h3>Layer sequence</h3>
-<table>
-  <tr><th>#</th><th>Reinforcement</th><th>Resin</th><th>Orientation</th><th class="num">g/m² / layer</th><th class="num">Layers</th><th class="num">Glass content %</th><th class="num">Thickness mm</th><th class="num">U<sub>i</sub></th><th class="num">X<sub>i</sub></th><th class="num">All. u<sub>i</sub> N/mm per kg/m²</th></tr>
-  <tr>
-    <td>1</td>
-    <td>SM</td>
-    <td>Isophthalic polyester</td>
-    <td>isotropic</td>
-    <td class="num">30</td>
-    <td class="num">1</td>
-    <td class="num">9</td>
-    <td class="num">0.262</td>
-    <td class="num">200.0</td>
-    <td class="num">14,000</td>
-    <td class="num">0.75</td>
-  </tr>
-  <tr>
-    <td>2</td>
-    <td>CSM</td>
-    <td>Isophthalic polyester</td>
-    <td>isotropic</td>
-    <td class="num">450</td>
-    <td class="num">27</td>
-    <td class="num">30</td>
-    <td class="num">28.371</td>
-    <td class="num">200.0</td>
-    <td class="num">14,000</td>
-    <td class="num">303.75</td>
-  </tr>
-  <tr>
-    <td>3</td>
-    <td>SM</td>
-    <td>Isophthalic polyester</td>
-    <td>isotropic</td>
-    <td class="num">30</td>
-    <td class="num">1</td>
-    <td class="num">9</td>
-    <td class="num">0.262</td>
-    <td class="num">200.0</td>
-    <td class="num">14,000</td>
-    <td class="num">0.75</td>
-  </tr>
-</table>
-
-<h3>Validation checks – Top cover</h3>
-<table>
-  <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th>Crit.</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
-  <tr>
-    <td>TOP-MOMENT</td>
-    <td>Required reinforcement for flat cover bending<div class="small">M_D=1350.0 N*mm/mm, p_D=0.0300 N/mm^2</div></td>
-    <td>10.9.6.1 / Eq 92, 96<div class="eq mono">MD = β1 · pD · dp² ; mreq = √(6 · MD / (ucomp · tg,comp)) ≤ msupplied</div></td>
-    <td class="num">12.2100</td>
-    <td style="text-align:center">≥</td>
-    <td class="num">11.7010</td>
-    <td>kg/m2</td>
-    <td class="num">4.4 %</td>
-    <td><span class="tag pass">PASS</span></td>
-  </tr>
-  <tr>
-    <td>TOP-DEFL</td>
-    <td>Deflection-limited minimum cover thickness</td>
-    <td>10.9.6.3 / Eq 97<div class="eq mono">tmin = (α1 · pD · dp⁴ / (1,5 · Eb) + α2 · W · dp² / (1,5 · Eb))^0,25 ≤ t</div></td>
-    <td class="num">28.8945</td>
-    <td style="text-align:center">≥</td>
-    <td class="num">16.6437</td>
-    <td>mm</td>
-    <td class="num">73.6 %</td>
-    <td><span class="tag pass">PASS</span></td>
-  </tr>
-  <tr>
-    <td>TOP-TMIN</td>
-    <td>Minimum top cover laminate thickness</td>
-    <td>8.5<div class="eq mono">t ≥ 3 mm</div></td>
-    <td class="num">28.8945</td>
-    <td style="text-align:center">≥</td>
-    <td class="num">3.0000</td>
-    <td>mm</td>
-    <td class="num">863.2 %</td>
-    <td><span class="tag pass">PASS</span></td>
-  </tr>
-  <tr>
-    <td>SYM-TOP-COVER</td>
-    <td>Laminate symmetry about the mid-plane</td>
-    <td>8.4, 8.5<div class="eq mono">layer(i) = layer(n + 1 − i) for all i</div></td>
-    <td class="num">0.0000</td>
-    <td style="text-align:center">≤</td>
-    <td class="num">0.0000</td>
-    <td>pairs</td>
-    <td class="num">inf %</td>
-    <td><span class="tag pass">PASS</span></td>
-  </tr>
-  <tr>
-    <td>SEQ-TOP-COVER</td>
-    <td>Lay-up sequence: CSM binding layer between dissimilar reinforcements</td>
-    <td>7.3, 15.4 (lay-up practice)<div class="eq mono">non-CSM layers may be adjacent only when both are FW</div></td>
-    <td class="num">0.0000</td>
-    <td style="text-align:center">≤</td>
-    <td class="num">0.0000</td>
-    <td>violations</td>
-    <td class="num">inf %</td>
+    <td class="num">44.6 %</td>
     <td><span class="tag pass">PASS</span></td>
   </tr>
 </table>
@@ -907,7 +735,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
   <li>Contents are carried by the tank base and are therefore excluded from the shell axial compressive load; they are included in the bottom/knuckle pressure loading.</li>
   <li>Access, snow and wind loads are treated as short-term loads.</li>
   <li>The buckling factor F is taken as 2*A1*A2*A3*A4*sqrt(A5) per Eq 5.</li>
-  <li>Test pressure not supplied: 1,5 x maximum allowable pressure plus hydrostatic head was used for the test strain check (8.2.5). Confirm against Annex C before testing.</li>
+  <li>Open tank: the test condition is assumed to be water fill at the design liquid level for the test strain check (8.2.5).</li>
 </ul>
 
 <div class="note">

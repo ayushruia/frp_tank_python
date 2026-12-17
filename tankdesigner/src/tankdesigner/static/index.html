@@ -51,6 +51,17 @@
           <label>Shell height H (mm) <input id="height" type="number" step="any"></label>
           <label>Liquid level (mm) <input id="liquid-level" type="number" step="any"></label>
           <label>Knuckle radius r (mm) <input id="knuckle" type="number" step="any"></label>
+          <label>Bottom
+            <select id="bottom-type">
+              <option value="flat_supported">Flat, fully supported</option>
+              <option value="flat_self_supporting">Flat, self-supporting</option>
+              <option value="dished">Dished (torispherical)</option>
+              <option value="conical">Conical</option>
+            </select>
+          </label>
+          <label id="bottom-slope-label" class="hidden">Bottom cone slope (°)
+            <input id="bottom-cone-slope" type="number" step="1" min="1" max="45">
+          </label>
           <label>Top
             <select id="top-type">
               <option value="open">Open top</option>

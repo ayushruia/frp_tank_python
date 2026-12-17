@@ -16,6 +16,7 @@
   "top_type": "open",
   "top_edge_type": "type1",
   "cone_slope_deg": 15.0,
+  "bottom_cone_slope_deg": 15.0,
   "knuckle_radius_mm": 25.0,
   "design_pressure_bar": 0.0,
   "vacuum_pressure_bar": 0.01,
@@ -291,6 +292,7 @@
       "ring_width_mm": 150.0,
       "ring_tip_width_mm": 60.0,
       "ring_depth_mm": 40.0,
+      "ring_position": "intermediate",
       "area_m2": null,
       "volume_l": null,
       "holds_liquid": false
@@ -304,12 +306,12 @@
   "accessories": [
     {
       "name": "Ladder with safety cage",
-      "quantity": 1,
+      "quantity": 1.0,
       "unit_price": 25000.0
     },
     {
       "name": "Manhole cover DN 500",
-      "quantity": 1,
+      "quantity": 1.0,
       "unit_price": 8000.0
     }
   ],

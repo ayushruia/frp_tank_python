@@ -80,6 +80,14 @@ function toggleConeSlope() {
   refreshSectionParams();
 }
 
+function toggleBottomSlope() {
+  $("bottom-slope-label").classList.toggle(
+    "hidden",
+    $("bottom-type").value !== "conical"
+  );
+  refreshSectionParams();
+}
+
 function esc(value) {
   return String(value).replace(
     /[&<>"']/g,
@@ -253,6 +261,8 @@ function collectSpec() {
     shell_height_mm: num("height"),
     liquid_level_mm: num("liquid-level") || null,
     knuckle_radius_mm: num("knuckle"),
+    bottom_type: text("bottom-type"),
+    bottom_cone_slope_deg: num("bottom-cone-slope", 15),
     top_type: text("top-type"),
     top_edge_type: text("top-edge"),
     cone_slope_deg: num("cone-slope", 15),
@@ -279,6 +289,7 @@ function collectSpec() {
       ring_width_mm: s.ringWidth,
       ring_tip_width_mm: s.ringTipWidth,
       ring_depth_mm: s.ringDepth,
+      ring_position: s.ringPosition,
       area_m2: s.kind === "custom" ? s.area : null,
       volume_l: s.kind === "custom" ? s.volume : null,
       holds_liquid: !!s.holdsLiquid,
@@ -322,6 +333,9 @@ function fillForm(spec) {
   $("height").value = spec.shell_height_mm;
   $("liquid-level").value = spec.liquid_level_mm ?? spec.shell_height_mm;
   $("knuckle").value = spec.knuckle_radius_mm;
+  $("bottom-type").value = spec.bottom_type ?? "flat_supported";
+  $("bottom-cone-slope").value = spec.bottom_cone_slope_deg ?? 15;
+  toggleBottomSlope();
   $("top-type").value = spec.top_type;
   $("cone-slope").value = spec.cone_slope_deg ?? 15;
   toggleConeSlope();
@@ -365,6 +379,7 @@ function fillForm(spec) {
       ringWidth: extra.ring_width_mm ?? 100,
       ringTipWidth: extra.ring_tip_width_mm ?? 60,
       ringDepth: extra.ring_depth_mm ?? 20,
+      ringPosition: extra.ring_position ?? "intermediate",
       area: extra.area_m2 ?? 0,
       volume: extra.volume_l ?? 0,
       holdsLiquid: !!extra.holds_liquid,
@@ -487,6 +502,7 @@ function sectionParamPairs(section) {
   const D = num("diameter");
   const pairs = [];
   if (section === "shell" || section.startsWith("course-")) {
+    pairs.push(["shape", "cylinder"]);
     const extraHeight = shellCourses.reduce((sum, c) => sum + c.height, 0);
     const height =
       section === "shell"
@@ -495,8 +511,16 @@ function sectionParamPairs(section) {
     pairs.push(["Ø", `${fmt(D, 0)} mm`], ["h", `${fmt(height, 0)} mm`]);
     if (section === "shell") pairs.push(["LL", `${fmt(num("liquid-level"), 0)} mm`]);
   } else if (section === "bottom") {
+    const shapes = {
+      flat_supported: "flat (supported)",
+      flat_self_supporting: "flat (self-supporting)",
+      dished: "dished",
+      conical: "cone",
+    };
+    pairs.push(["shape", shapes[text("bottom-type")] || text("bottom-type")]);
     pairs.push(["Ø", `${fmt(D, 0)} mm`]);
   } else if (section === "top") {
+    pairs.push(["shape", text("top-type") === "cone" ? "cone" : "flat circular"]);
     pairs.push(["Ø", `${fmt(D, 0)} mm`]);
     if (text("top-type") === "cone") {
       const slope = num("cone-slope", 15);
@@ -505,11 +529,11 @@ function sectionParamPairs(section) {
       pairs.push(["edge", text("top-edge")]);
     }
   } else if (section === "knuckle") {
-    pairs.push(["Ø", `${fmt(D, 0)} mm`], ["r", `${fmt(num("knuckle"), 0)} mm`]);
+    pairs.push(["shape", "fillet"], ["Ø", `${fmt(D, 0)} mm`], ["r", `${fmt(num("knuckle"), 0)} mm`]);
   } else {
     const extra = extraSections.find((s) => s.key === section);
     if (extra) {
-      pairs.push(["Ø", `${fmt(D, 0)} mm`], ["count", extra.count]);
+      pairs.push(["shape", extra.kind === "stiffener_ring" ? "trapezoid ring" : "custom"], ["Ø", `${fmt(D, 0)} mm`], ["count", extra.count]);
       if (extra.kind === "stiffener_ring") {
         const area = ((extra.ringWidth + extra.ringTipWidth) / 2) * extra.ringDepth;
         const secondMoment =
@@ -562,10 +586,55 @@ function sectionBlockHtml(section, labelHtml, rows) {
     </div>`;
 }
 
+function ringDiagramSvg(extra) {
+  const b1 = extra.ringWidth || 1;
+  const b2 = extra.ringTipWidth || 1;
+  const h = extra.ringDepth || 1;
+  const scale = 74 / Math.max(b1, b2, h);
+  const shellX = 64;
+  const cy = 76;
+  const hb1 = (b1 * scale) / 2;
+  const hb2 = (b2 * scale) / 2;
+  const depth = h * scale;
+  const x2 = shellX + depth;
+  const arrow = `rarrow-${extra.key}`;
+  const hatch = `rhatch-${extra.key}`;
+  return `<svg class="ring-diagram" viewBox="0 0 310 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trapezoid stiffener parameters">
+    <defs>
+      <marker id="${arrow}" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+        <path d="M0,1 L6,3.5 L0,6 z" fill="#333"/>
+      </marker>
+      <pattern id="${hatch}" width="5" height="5" patternUnits="userSpaceOnUse">
+        <path d="M0,5 L5,0" stroke="#8aa0b8" stroke-width="0.8"/>
+      </pattern>
+    </defs>
+    <rect x="${shellX - 14}" y="14" width="14" height="132" fill="url(#${hatch})" stroke="#1f3b5c"/>
+    <text x="${shellX - 7}" y="10" font-size="9" text-anchor="middle" fill="#5b6b7c">shell</text>
+    <polygon points="${shellX},${cy - hb1} ${x2},${cy - hb2} ${x2},${cy + hb2} ${shellX},${cy + hb1}"
+             fill="#eaf2fb" stroke="#1f3b5c" stroke-width="1.4"/>
+    <line x1="${shellX - 26}" y1="${cy - hb1}" x2="${shellX - 26}" y2="${cy + hb1}"
+          stroke="#333" marker-start="url(#${arrow})" marker-end="url(#${arrow})"/>
+    <text x="${shellX - 32}" y="${cy + 3}" font-size="9" text-anchor="end" fill="#1f2a37">b₁ = ${fmt(b1, 0)}</text>
+    <line x1="${x2 + 22}" y1="${cy - hb2}" x2="${x2 + 22}" y2="${cy + hb2}"
+          stroke="#333" marker-start="url(#${arrow})" marker-end="url(#${arrow})"/>
+    <text x="${x2 + 28}" y="${cy + 3}" font-size="9" fill="#1f2a37">b₂ = ${fmt(b2, 0)}</text>
+    <line x1="${shellX}" y1="${cy + Math.max(hb1, hb2) + 20}" x2="${x2}" y2="${cy + Math.max(hb1, hb2) + 20}"
+          stroke="#333" marker-start="url(#${arrow})" marker-end="url(#${arrow})"/>
+    <text x="${(shellX + x2) / 2}" y="${cy + Math.max(hb1, hb2) + 33}" font-size="9" text-anchor="middle" fill="#1f2a37">h = ${fmt(h, 0)} mm</text>
+    <text x="${shellX - 14}" y="156" font-size="9" fill="#5b6b7c">b₁ base width · b₂ tip width · h radial depth · ${esc(extra.ringPosition === "top_edge" ? "top edge" : "intermediate")}</text>
+  </svg>`;
+}
+
 function extraLabelHtml(extra) {
   const isRing = extra.kind === "stiffener_ring";
   const geometry = isRing
     ? `<label class="mini">count <input type="number" min="1" step="1" data-extra="${extra.key}" data-efield="count" value="${extra.count}"></label>
+       <label class="mini">position
+         <select data-extra="${extra.key}" data-efield="ringPosition">
+           <option value="intermediate"${extra.ringPosition === "intermediate" ? " selected" : ""}>intermediate</option>
+           <option value="top_edge"${extra.ringPosition === "top_edge" ? " selected" : ""}>top edge</option>
+         </select>
+       </label>
        <label class="mini">base width mm <input type="number" min="10" step="10" data-extra="${extra.key}" data-efield="ringWidth" value="${extra.ringWidth}"></label>
        <label class="mini">tip width mm <input type="number" min="10" step="10" data-extra="${extra.key}" data-efield="ringTipWidth" value="${extra.ringTipWidth}"></label>
        <label class="mini">depth mm <input type="number" min="5" step="5" data-extra="${extra.key}" data-efield="ringDepth" value="${extra.ringDepth}"></label>`
@@ -578,7 +647,8 @@ function extraLabelHtml(extra) {
       <option value="stiffener_ring"${isRing ? " selected" : ""}>Stiffener ring</option>
     </select>
     ${geometry}
-    <button class="btn small danger" type="button" data-action="remove-extra" data-extra-key="${extra.key}">Remove section</button>`;
+    <button class="btn small danger" type="button" data-action="remove-extra" data-extra-key="${extra.key}">Remove section</button>
+    ${isRing ? `<div class="ring-diagram-wrap" data-ring-diagram="${extra.key}">${ringDiagramSvg(extra)}</div>` : ""}`;
 }
 
 function courseLabelHtml(course, number) {
@@ -822,6 +892,10 @@ function bindSectionEditors() {
           : target.type === "checkbox"
             ? target.checked
             : target.value;
+      if (["ringWidth", "ringTipWidth", "ringDepth"].includes(field)) {
+        const holder = document.querySelector(`[data-ring-diagram="${extra.key}"]`);
+        if (holder) holder.innerHTML = ringDiagramSvg(extra);
+      }
       refreshSectionParams();
       return;
     }
@@ -1182,7 +1256,8 @@ $("btn-run").addEventListener("click", runDesign);
 $("btn-suggest").addEventListener("click", suggestDesign);
 $("btn-load-default").addEventListener("click", loadDefault);
 $("top-type").addEventListener("change", toggleConeSlope);
-for (const id of ["diameter", "height", "liquid-level", "knuckle", "cone-slope", "top-edge"]) {
+$("bottom-type").addEventListener("change", toggleBottomSlope);
+for (const id of ["diameter", "height", "liquid-level", "knuckle", "cone-slope", "top-edge", "bottom-cone-slope"]) {
   $(id).addEventListener("input", refreshSectionParams);
   $(id).addEventListener("change", refreshSectionParams);
 }

@@ -176,6 +176,91 @@ def _mass_per_m2(lam: LaminateResult) -> float:
     return lam.glass_mass_kg_m2 + lam.resin_mass_kg_m2
 
 
+_TABLE9_KD = {
+    0.20: {
+        "R_eq": [(0.005, 2.95), (0.010, 2.85), (0.020, 2.65), (0.040, 2.35), (0.050, 2.25)],
+        "R_lt": None,
+    },
+    0.25: {
+        "R_eq": [(0.005, 2.35), (0.010, 2.25), (0.020, 2.10), (0.040, 1.85), (0.050, 1.75)],
+        "R_lt": [(0.005, 1.90), (0.010, 1.80), (0.020, 1.75), (0.040, 1.70), (0.050, 1.70)],
+    },
+    0.32: {
+        "R_eq": [(0.005, 1.95), (0.010, 1.85), (0.020, 1.60), (0.040, 1.40), (0.050, 1.30)],
+        "R_lt": [(0.005, 1.45), (0.010, 1.45), (0.020, 1.40), (0.040, 1.35), (0.050, 1.30)],
+    },
+}
+
+_TABLE7_KC1 = {
+    0.06: {10: 1.57, 20: 2.18, 30: 2.55, 45: 3.22, 60: 4.10, 75: 6.28},
+    0.08: {10: 1.52, 20: 2.02, 30: 2.34, 45: 2.74, 60: 3.51, 75: 5.53},
+    0.10: {10: 1.46, 20: 1.86, 30: 2.13, 45: 2.26, 60: 2.93, 75: 4.79},
+    0.15: {10: 1.33, 20: 1.46, 30: 1.46, 45: 1.53, 60: 1.93, 75: 3.59},
+    0.20: {10: 1.06, 20: 1.20, 30: 1.20, 45: 1.26, 60: 1.53, 75: 2.79},
+    0.30: {10: 1.00, 20: 1.06, 30: 1.13, 45: 1.20, 60: 1.33, 75: 1.86},
+}
+
+
+def _interp(values: list[tuple[float, float]], x: float) -> float:
+    if x <= values[0][0]:
+        return values[0][1]
+    if x >= values[-1][0]:
+        return values[-1][1]
+    for (x1, y1), (x2, y2) in zip(values, values[1:]):
+        if x1 <= x <= x2:
+            return y1 + (y2 - y1) * (x - x1) / (x2 - x1)
+    return values[-1][1]
+
+
+def _kd_torispherical(hi_over_d: float, t_over_d: float, crown_equals_d: bool) -> float:
+    """Table 9 Kd, interpolated and taken conservatively between rows."""
+    rows = sorted(_TABLE9_KD)
+    lo = max([row for row in rows if row <= hi_over_d], default=rows[0])
+    hi = min([row for row in rows if row >= hi_over_d], default=rows[-1])
+    candidates = []
+    for row in {lo, hi}:
+        column = _TABLE9_KD[row]["R_eq" if crown_equals_d else "R_lt"]
+        if column:
+            candidates.append(_interp(column, t_over_d))
+    if not candidates:
+        raise ValueError("dished end geometry not covered by Table 9")
+    return max(candidates)
+
+
+def _kc1(rd: float, phi_deg: float) -> float:
+    """Table 7 concentration factor Kc1, bilinear interpolation."""
+    rows = sorted(_TABLE7_KC1)
+    lo = max([row for row in rows if row <= rd], default=rows[0])
+    hi = min([row for row in rows if row >= rd], default=rows[-1])
+    values = []
+    for row in {lo, hi}:
+        table = _TABLE7_KC1[row]
+        angles = sorted(table)
+        a_lo = max([a for a in angles if a <= phi_deg], default=angles[0])
+        a_hi = min([a for a in angles if a >= phi_deg], default=angles[-1])
+        if a_lo == a_hi:
+            values.append(table[a_lo])
+        else:
+            values.append(
+                table[a_lo]
+                + (table[a_hi] - table[a_lo]) * (phi_deg - a_lo) / (a_hi - a_lo)
+            )
+    return max(values)
+
+
+def _area_torispherical(
+    diameter_mm: float, crown_radius_mm: float, knuckle_radius_mm: float
+) -> float:
+    """Developed area of a torispherical head (crown cap + knuckle torus)."""
+    rho = diameter_mm / 2.0 - knuckle_radius_mm
+    h_crown = crown_radius_mm - math.sqrt(max(crown_radius_mm**2 - rho**2, 0.0))
+    crown = 2.0 * math.pi * crown_radius_mm * h_crown
+    knuckle = 2.0 * math.pi * (crown_radius_mm - knuckle_radius_mm) * (
+        math.pi * knuckle_radius_mm / 2.0
+    )
+    return (crown + knuckle) / 1e6
+
+
 # --------------------------------------------------------------------------
 # Main design routine
 # --------------------------------------------------------------------------
@@ -258,7 +343,17 @@ def design_tank(spec: TankSpec) -> DesignOutput:
 
     ring_sections = [x for x in spec.extra_sections if x.kind == "stiffener_ring"]
     ring_count = sum(x.count for x in ring_sections)
-    ls = H / (ring_count + 1) if ring_count else H
+    # A ring at the top edge does not subdivide the shell; only intermediate
+    # rings shorten the buckling length between stiffeners (10.3.5).
+    intermediate_ring_count = sum(
+        x.count for x in ring_sections if x.ring_position == "intermediate"
+    )
+    ls = H / (intermediate_ring_count + 1)
+    if ring_count and not intermediate_ring_count:
+        assumptions.append(
+            "Stiffener rings are at the top edge only: they are checked for ring "
+            "stiffness but do not reduce the shell buckling length L_S."
+        )
 
     course_lams = [
         build_laminate(name, layers, resins, factors.k_tension, resin_cap, liner_cap)
@@ -461,6 +556,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                 capacity_volume_l=math.pi * (D / 2.0) ** 2 * liquid_in_course / 1e6,
                 holds_liquid=True,
                 parameters={
+                    "shape": "cylinder",
                     "diameter_mm": D,
                     "height_mm": height,
                     "z_bottom_mm": z_bottom,
@@ -498,113 +594,316 @@ def design_tank(spec: TankSpec) -> DesignOutput:
         _symmetry_check("Bottom", bottom_layers),
         _sequence_check("Bottom", bottom_layers),
     ]
-    knuckle_checks = [
-        check(
-            "KNUCKLE-TMIN",
-            "Minimum knuckle laminate thickness",
-            "8.5",
-            tk,
-            standards.MIN_LAMINATE_THICKNESS_MM,
-            "mm",
-            section="Knuckle",
-        equation="t ≥ 3 mm",
-        ),
-        _symmetry_check("Knuckle", knuckle_layers),
-        _sequence_check("Knuckle", knuckle_layers),
-    ]
 
-    if r > 30.0 or r / D > 0.05:
-        kp = (
-            0.22
-            + (0.6 + 0.0566 * D / tk) * ((2.0 * r) / D) ** 1.15
-            - 4.44 * (tk / D)
-            - 0.04
-        )
-        kp = max(kp, 0.22)  # Eq 44
-        qxk1 = 3.0 * kp * p_bottom * D  # Eq 43
-        kn = 1.38 + 0.41 * (r / tk) ** 1.15  # Eq 46 (conservative first term)
-        qxk2 = 6.0 * kn * (qx_w + qx_m_strength)  # Eq 45
-        assumptions.append(
-            "Knuckle Eq 46 uses k_n = 1,38 + 0,41*(r/t_k)^1,15; the second "
-            "(subtracted) term of the equation could not be reliably "
-            "reconstructed from the source document, so it was omitted, "
-            "which raises k_n and is therefore conservative."
-        )
-        qxk = max(qxk1 + 0.3 * qxk2, qxk2 + 0.3 * qxk1)  # Eq 47/48
-    else:
-        if bottom_lam.thickness_mm <= tk:
-            qxk1 = 0.72 * p_bottom * D  # Eq 50
+    if spec.bottom_type == "flat_supported":
+        knuckle_checks = [
+            check(
+                "KNUCKLE-TMIN",
+                "Minimum knuckle laminate thickness",
+                "8.5",
+                tk,
+                standards.MIN_LAMINATE_THICKNESS_MM,
+                "mm",
+                section="Knuckle",
+            equation="t ≥ 3 mm",
+            ),
+            _symmetry_check("Knuckle", knuckle_layers),
+            _sequence_check("Knuckle", knuckle_layers),
+        ]
+
+        if r > 30.0 or r / D > 0.05:
+            kp = (
+                0.22
+                + (0.6 + 0.0566 * D / tk) * ((2.0 * r) / D) ** 1.15
+                - 4.44 * (tk / D)
+                - 0.04
+            )
+            kp = max(kp, 0.22)  # Eq 44
+            qxk1 = 3.0 * kp * p_bottom * D  # Eq 43
+            kn = 1.38 + 0.41 * (r / tk) ** 1.15  # Eq 46 (conservative first term)
+            qxk2 = 6.0 * kn * (qx_w + qx_m_strength)  # Eq 45
+            assumptions.append(
+                "Knuckle Eq 46 uses k_n = 1,38 + 0,41*(r/t_k)^1,15; the second "
+                "(subtracted) term of the equation could not be reliably "
+                "reconstructed from the source document, so it was omitted, "
+                "which raises k_n and is therefore conservative."
+            )
+            qxk = max(qxk1 + 0.3 * qxk2, qxk2 + 0.3 * qxk1)  # Eq 47/48
         else:
-            qxk1 = 0.90 * p_bottom * D  # Eq 51
-        qxk = qxk1
+            if bottom_lam.thickness_mm <= tk:
+                qxk1 = 0.72 * p_bottom * D  # Eq 50
+            else:
+                qxk1 = 0.90 * p_bottom * D  # Eq 51
+            qxk = qxk1
 
-    m_d = wind_moment / factors.a5_tension
-    qxk_max = (
-        w_shell / (math.pi * D) + 4.0 * m_d / (math.pi * D**2) + qxk  # Eq 49 / 52
-    )
-    knuckle_capacity = knuckle_lam.directions["axial"]["allowable_unit_load"]
-    knuckle_checks.append(
-        check(
-            "KNUCKLE-AXL",
-            "Axial unit load at shell/bottom knuckle",
-            "10.6.1.2-10.6.1.3 / Eq 43-52",
-            qxk_max,
-            knuckle_capacity,
-            "N/mm",
-            section="Knuckle",
-            details=f"q_xk={qxk:.3f} N/mm plus global axial loads",
-            greater_or_equal=False,
-        equation="qxk,max = WD/(π·D) ± 4·MD/(π·D²) ± qxk ≤ all.Ux,knuckle",
+        m_d = wind_moment / factors.a5_tension
+        qxk_max = (
+            w_shell / (math.pi * D) + 4.0 * m_d / (math.pi * D**2) + qxk  # Eq 49 / 52
         )
-    )
-    bottom_checks.append(
-        check(
-            "BOTTOM-HOOP",
-            "Circumferential unit load at bottom",
-            "10.6.1.2 / Eq 11",
-            q_hoop,
-            bottom_lam.directions["hoop"]["allowable_unit_load"],
-            "N/mm",
-            section="Bottom",
-            greater_or_equal=False,
-        equation="qφ = pD · D / 2 ≤ all.Uφ",
+        knuckle_capacity = knuckle_lam.directions["axial"]["allowable_unit_load"]
+        knuckle_checks.append(
+            check(
+                "KNUCKLE-AXL",
+                "Axial unit load at shell/bottom knuckle",
+                "10.6.1.2-10.6.1.3 / Eq 43-52",
+                qxk_max,
+                knuckle_capacity,
+                "N/mm",
+                section="Knuckle",
+                details=f"q_xk={qxk:.3f} N/mm plus global axial loads",
+                greater_or_equal=False,
+            equation="qxk,max = WD/(π·D) ± 4·MD/(π·D²) ± qxk ≤ all.Ux,knuckle",
+            )
         )
-    )
+        bottom_checks.append(
+            check(
+                "BOTTOM-HOOP",
+                "Circumferential unit load at bottom",
+                "10.6.1.2 / Eq 11",
+                q_hoop,
+                bottom_lam.directions["hoop"]["allowable_unit_load"],
+                "N/mm",
+                section="Bottom",
+                greater_or_equal=False,
+            equation="qφ = pD · D / 2 ≤ all.Uφ",
+            )
+        )
 
-    sections.append(
-        SectionResult(
-            name="Bottom",
-            kind="bottom",
-            area_m2=_area_disc(D),
-            laminate=bottom_lam,
-            applied_unit_load=q_hoop,
-            checks=bottom_checks,
-            volume_l=_area_disc(D) * bottom_lam.thickness_mm,
-            parameters={"diameter_mm": D},
-        )
-    )
-    checks.extend(bottom_checks)
-
-    knuckle_area = _area_knuckle(D, r)
-    if knuckle_area > 0:
         sections.append(
             SectionResult(
-                name="Knuckle",
-                kind="knuckle",
-                area_m2=knuckle_area,
-                laminate=knuckle_lam,
-                applied_unit_load=qxk_max,
-                checks=knuckle_checks,
-                volume_l=knuckle_area * knuckle_lam.thickness_mm,
+                name="Bottom",
+                kind="bottom",
+                area_m2=_area_disc(D),
+                laminate=bottom_lam,
+                applied_unit_load=q_hoop,
+                checks=bottom_checks,
+                volume_l=_area_disc(D) * bottom_lam.thickness_mm,
+                parameters={"shape": "flat (fully supported)", "diameter_mm": D},
+            )
+        )
+        checks.extend(bottom_checks)
+
+        knuckle_area = _area_knuckle(D, r)
+        if knuckle_area > 0:
+            sections.append(
+                SectionResult(
+                    name="Knuckle",
+                    kind="knuckle",
+                    area_m2=knuckle_area,
+                    laminate=knuckle_lam,
+                    applied_unit_load=qxk_max,
+                    checks=knuckle_checks,
+                    volume_l=knuckle_area * knuckle_lam.thickness_mm,
+                    parameters={
+                        "shape": "fillet (torus)",
+                        "diameter_mm": D,
+                        "knuckle_radius_mm": r,
+                    },
+                )
+            )
+        else:
+            bottom_checks.extend(knuckle_checks)
+        checks.extend(knuckle_checks)
+
+    elif spec.bottom_type == "flat_self_supporting":
+        # 10.6.4: a self-supporting flat base is designed as a flat plate (10.9.6)
+        p_plate = max(p_bottom, p_ext)
+        md = 0.03125 * p_plate * D**2  # Eq 92, type 1 edge (attached to shell)
+        u_comp = (
+            bottom_lam.allowable_unit_load / bottom_lam.glass_mass_kg_m2
+            if bottom_lam.glass_mass_kg_m2
+            else 0.0
+        )
+        tg_comp = (
+            bottom_lam.thickness_mm / bottom_lam.glass_mass_kg_m2
+            if bottom_lam.glass_mass_kg_m2
+            else 0.0
+        )
+        m_required = (
+            math.sqrt(6.0 * md / (u_comp * tg_comp)) if u_comp * tg_comp > 0 else math.inf
+        )
+        e_b_bottom = bottom_lam.directions["hoop"]["flexural_modulus_n_mm2"]
+        t_min_plate = (0.01066 * p_plate * D**4 / (1.5 * e_b_bottom)) ** 0.25  # Eq 97
+        bottom_checks.extend(
+            [
+                check(
+                    "FBASE-MOMENT",
+                    "Required reinforcement for self-supporting base bending",
+                    "10.6.4 / 10.9.6.1 / Eq 92, 96",
+                    bottom_lam.glass_mass_kg_m2,
+                    m_required,
+                    "kg/m2",
+                    section="Bottom",
+                    details=f"M_D = {md:.1f} N*mm/mm, p_D = {p_plate:.4f} N/mm^2",
+                    equation="MD = β1 · pD · dp² ; mreq = √(6 · MD / (ucomp · tg,comp)) ≤ msupplied",
+                ),
+                check(
+                    "FBASE-DEFL",
+                    "Deflection-limited minimum base thickness",
+                    "10.6.4 / 10.9.6.3 / Eq 97",
+                    bottom_lam.thickness_mm,
+                    t_min_plate,
+                    "mm",
+                    section="Bottom",
+                    equation="tmin = (α1 · pD · dp⁴ / (1,5 · Eb))^0,25 ≤ t",
+                ),
+            ]
+        )
+        sections.append(
+            SectionResult(
+                name="Bottom",
+                kind="bottom",
+                area_m2=_area_disc(D),
+                laminate=bottom_lam,
+                applied_unit_load=md,
+                checks=bottom_checks,
+                volume_l=_area_disc(D) * bottom_lam.thickness_mm,
+                parameters={"shape": "flat (self-supporting)", "diameter_mm": D},
+            )
+        )
+        checks.extend(bottom_checks)
+
+    elif spec.bottom_type == "dished":
+        # 10.5: torispherical bottom, crown radius R = D
+        crown_radius = D
+        if r < D / 2.0:
+            hi = crown_radius - math.sqrt(
+                (crown_radius - r) ** 2 - (D / 2.0 - r) ** 2
+            )
+        else:
+            hi = 0.2 * D
+        kd = _kd_torispherical(hi / D, bottom_lam.thickness_mm / D, crown_equals_d=True)
+        cap_axial_bottom = bottom_lam.directions["axial"]["allowable_unit_load"]
+        qk = p_bottom * D * kd / 2.0  # Eq 38
+        qp = 0.6 * p_bottom * crown_radius  # Eq 39
+        bottom_checks.append(
+            check(
+                "DISH-UNITLOAD",
+                "Unit load in the dished bottom (knuckle and crown)",
+                "10.5.2 / Eq 38-39",
+                max(qk, qp),
+                cap_axial_bottom,
+                "N/mm",
+                section="Bottom",
+                details=f"Kd = {kd:.2f} (Table 9), h_i/D = {hi / D:.3f}",
+                greater_or_equal=False,
+                equation="qk,p = pD · D · Kd / 2 ; qp = 0,6 · pD · R",
+            )
+        )
+        if p_ext > 0:
+            e_b_bottom = bottom_lam.directions["hoop"]["flexural_modulus_n_mm2"]
+            pc_dish = (
+                0.242 * e_b_bottom * (bottom_lam.thickness_mm / crown_radius) ** 2
+            )  # Eq 41
+            bottom_checks.append(
+                check(
+                    "DISH-BUCK",
+                    "Buckling of the dished bottom under external pressure",
+                    "10.5.3 / Eq 41",
+                    pc_dish / p_ext,
+                    factors.f_buckling,
+                    "-",
+                    section="Bottom",
+                    details=f"p_c = {pc_dish:.4f} N/mm^2, p_ext = {p_ext:.4f} N/mm^2",
+                    equation="pc = 0,242 · Eb · (t/R)² ; pc / pD ≥ F",
+                )
+            )
+        sections.append(
+            SectionResult(
+                name="Bottom",
+                kind="bottom",
+                area_m2=_area_torispherical(D, crown_radius, r),
+                laminate=bottom_lam,
+                applied_unit_load=max(qk, qp),
+                checks=bottom_checks,
+                volume_l=_area_disc(D) * bottom_lam.thickness_mm,
                 parameters={
+                    "shape": "dished (torispherical)",
                     "diameter_mm": D,
+                    "crown_radius_mm": crown_radius,
                     "knuckle_radius_mm": r,
+                    "height_mm": hi,
                 },
             )
         )
-    else:
-        bottom_checks.extend(knuckle_checks)
-    checks.extend(knuckle_checks)
+        checks.extend(bottom_checks)
+
+    elif spec.bottom_type == "conical":
+        # 10.4.3 internal pressure; 10.4.4.2 external pressure
+        phi_deg = 90.0 - spec.bottom_cone_slope_deg
+        phi = math.radians(phi_deg)
+        q_phi_cone = p_bottom * D / (2.0 * math.cos(phi))  # Eq 25
+        kc1 = _kc1(r / D, phi_deg)
+        qx_cone = p_bottom * D * kc1 / 2.0  # Eq 26
+        bottom_checks.extend(
+            [
+                check(
+                    "BOTCONE-HOOP",
+                    "Circumferential unit load in the conical bottom",
+                    "10.4.3.1 / Eq 25",
+                    q_phi_cone,
+                    bottom_lam.directions["hoop"]["allowable_unit_load"],
+                    "N/mm",
+                    section="Bottom",
+                    details=f"Φ = {phi_deg:g}° (slope {spec.bottom_cone_slope_deg:g}°)",
+                    greater_or_equal=False,
+                    equation="qφ = pD · Dk / (2 · cosΦ) ≤ all.Uφ",
+                ),
+                check(
+                    "BOTCONE-AXL",
+                    "Axial unit load at the conical bottom knuckle",
+                    "10.4.3.2 / Eq 26",
+                    qx_cone,
+                    bottom_lam.directions["axial"]["allowable_unit_load"],
+                    "N/mm",
+                    section="Bottom",
+                    details=f"Kc1 = {kc1:.2f} (Table 7)",
+                    greater_or_equal=False,
+                    equation="qx = pD · Dk · Kc1 / 2 ≤ all.Ux",
+                ),
+            ]
+        )
+        if p_ext > 0:
+            e_hoop_b = bottom_lam.directions["hoop"]["flexural_modulus_n_mm2"]
+            e_ax = bottom_lam.directions["axial"]["flexural_modulus_n_mm2"]
+            pc_cone = (
+                2.40
+                * (e_hoop_b**3 * e_ax) ** 0.25
+                * (D / (math.cos(phi) * ls))
+                * (math.cos(phi) * bottom_lam.thickness_mm / D) ** 2.5
+            )  # Eq 29
+            bottom_checks.append(
+                check(
+                    "BOTCONE-BUCK",
+                    "Buckling of the conical bottom under external pressure",
+                    "10.4.4.2.2 / Eq 29",
+                    pc_cone / p_ext,
+                    factors.f_buckling,
+                    "-",
+                    section="Bottom",
+                    details=f"p_c = {pc_cone:.4f} N/mm^2, p_ext = {p_ext:.4f} N/mm^2",
+                    equation="pc = 2,40 · ⁴√(Eφb³ · Ex) · Dm/(cosΦ · Ls) · (cosΦ · t/Dm)^2,5 ; pc/pD ≥ F",
+                )
+            )
+        sections.append(
+            SectionResult(
+                name="Bottom",
+                kind="bottom",
+                area_m2=_area_cone(D, spec.bottom_cone_slope_deg),
+                laminate=bottom_lam,
+                applied_unit_load=max(q_phi_cone, qx_cone),
+                checks=bottom_checks,
+                volume_l=_area_cone(D, spec.bottom_cone_slope_deg)
+                * bottom_lam.thickness_mm,
+                parameters={
+                    "shape": "cone",
+                    "diameter_mm": D,
+                    "slope_deg": spec.bottom_cone_slope_deg,
+                    "half_apex_deg": phi_deg,
+                },
+            )
+        )
+        checks.extend(bottom_checks)
 
     # =====================================================================
     # Top: conical cover (10.4.5) or flat cover (10.9.6)
@@ -712,6 +1011,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                     / 1e6
                 ),
                 parameters={
+                    "shape": "cone",
                     "diameter_mm": D,
                     "slope_deg": spec.cone_slope_deg,
                     "half_apex_deg": phi_deg,
@@ -804,6 +1104,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                 checks=top_checks,
                 volume_l=_area_disc(D) * top_lam.thickness_mm,
                 parameters={
+                    "shape": "flat circular",
                     "diameter_mm": D,
                     "edge_type": spec.top_edge_type,
                 },
@@ -854,7 +1155,8 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                     "N·mm²",
                     section=extra.name,
                     details=(
-                        f"L_S = {ls:.0f} mm, {ring_count} ring(s), "
+                        f"L_S = {ls:.0f} mm, {ring_count} ring(s) "
+                        f"({extra.ring_position}), "
                         f"p_D = {p_ring:.5f} N/mm², F = {factors.f_buckling:.3f}, "
                         f"trapezoid I = {second_moment:,.0f} mm⁴, D_s ≈ D"
                     ),
@@ -863,6 +1165,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             )
             applied = stiffness_required
             parameters = {
+                "shape": "trapezoid ring",
                 "diameter_mm": D,
                 "count": extra.count,
                 "base_width_mm": extra.ring_width_mm,
@@ -876,6 +1179,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             volume_l = extra.volume_l or 0.0
             applied = 0.0
             parameters = {
+                "shape": "custom",
                 "area_m2": area,
                 "volume_l": volume_l,
                 "holds_liquid": extra.holds_liquid,

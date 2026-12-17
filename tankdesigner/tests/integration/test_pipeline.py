@@ -420,3 +420,63 @@ def test_section_results_expose_geometry_parameters():
     ring_result = run_design(ring_spec, include_pricing=False)
     ring = next(s for s in ring_result.sections if s.name == "Ring")
     assert ring.parameters["second_moment_mm4"] > 0
+
+
+def test_alternative_bottom_types_use_their_own_checks():
+    for bottom_type, expected in (
+        ("flat_self_supporting", "FBASE-MOMENT"),
+        ("dished", "DISH-UNITLOAD"),
+        ("conical", "BOTCONE-HOOP"),
+    ):
+        spec = default_spec()
+        spec.bottom_type = bottom_type
+        result = run_design(spec, include_pricing=False)
+        ids = [c.check_id for c in result.checks]
+        assert expected in ids, bottom_type
+        assert "KNUCKLE-AXL" not in ids, bottom_type
+
+
+def test_dished_bottom_parameters():
+    spec = default_spec()
+    spec.bottom_type = "dished"
+    result = run_design(spec, include_pricing=False)
+    bottom = next(s for s in result.sections if s.name == "Bottom")
+    assert bottom.parameters["shape"] == "dished (torispherical)"
+    assert bottom.parameters["crown_radius_mm"] == 2000.0
+
+
+def test_top_edge_ring_does_not_shorten_effective_length():
+    from tankdesigner.models import ExtraSection
+
+    spec = default_spec()
+    spec.vacuum_pressure_bar = 0.01
+    spec.extra_sections.append(
+        ExtraSection(
+            name="Ring",
+            kind="stiffener_ring",
+            layers=[Layer("CSM", 0.45, count=8)],
+            ring_width_mm=150.0,
+            ring_tip_width_mm=60.0,
+            ring_depth_mm=40.0,
+            ring_position="top_edge",
+        )
+    )
+    result = run_design(spec, include_pricing=False)
+    ring = next(c for c in result.checks if c.check_id == "EXTRA1-RING")
+    assert "L_S = 3000" in ring.details
+
+    spec.extra_sections[0].ring_position = "intermediate"
+    result = run_design(spec, include_pricing=False)
+    ring = next(c for c in result.checks if c.check_id == "EXTRA1-RING")
+    assert "L_S = 1500" in ring.details
+
+
+def test_section_parameters_include_shape():
+    result = run_design(default_spec(), include_pricing=False)
+    shell = next(s for s in result.sections if s.name == "Shell")
+    assert shell.parameters["shape"] == "cylinder"
+    spec = default_spec()
+    spec.top_type = "cone"
+    result = run_design(spec, include_pricing=False)
+    cone = next(s for s in result.sections if s.name == "Cone top")
+    assert cone.parameters["shape"] == "cone"

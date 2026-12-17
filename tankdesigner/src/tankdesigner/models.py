@@ -189,6 +189,7 @@ class ExtraSection:
     ring_width_mm: float = 100.0
     ring_tip_width_mm: float = 60.0
     ring_depth_mm: float = 20.0
+    ring_position: str = "intermediate"  # intermediate | top_edge
     area_m2: float | None = None
     volume_l: float | None = None
     holds_liquid: bool = False
@@ -203,6 +204,7 @@ class ExtraSection:
             ring_width_mm=float(_get(d, "ring_width_mm", 100.0)),
             ring_tip_width_mm=float(_get(d, "ring_tip_width_mm", 60.0)),
             ring_depth_mm=float(_get(d, "ring_depth_mm", 20.0)),
+            ring_position=str(_get(d, "ring_position", "intermediate")),
             area_m2=None if d.get("area_m2") is None else float(d["area_m2"]),
             volume_l=None if d.get("volume_l") is None else float(d["volume_l"]),
             holds_liquid=bool(_get(d, "holds_liquid", False)),
@@ -217,6 +219,7 @@ class ExtraSection:
             "ring_width_mm": self.ring_width_mm,
             "ring_tip_width_mm": self.ring_tip_width_mm,
             "ring_depth_mm": self.ring_depth_mm,
+            "ring_position": self.ring_position,
             "area_m2": self.area_m2,
             "volume_l": self.volume_l,
             "holds_liquid": self.holds_liquid,
@@ -249,10 +252,11 @@ class TankSpec:
     project: ProjectInfo = field(default_factory=ProjectInfo)
     diameter_mm: float = 2000.0
     shell_height_mm: float = 3000.0
-    bottom_type: str = "flat_supported"
+    bottom_type: str = "flat_supported"  # flat_supported | flat_self_supporting | dished | conical
     top_type: str = "flat_cover"  # flat_cover | open | cone
     top_edge_type: str = "type1"  # type1 (built-in) | type2 (simply supported)
     cone_slope_deg: float = 15.0  # cone top slope from horizontal
+    bottom_cone_slope_deg: float = 15.0  # conical bottom slope from horizontal
     knuckle_radius_mm: float = 25.0
     design_pressure_bar: float = 0.0
     vacuum_pressure_bar: float = 0.0
@@ -369,6 +373,18 @@ class TankSpec:
             errors.append("sections.top is required for a flat cover top")
         if self.top_type not in {"open", "flat_cover", "cone"}:
             errors.append("top_type must be 'open', 'flat_cover' or 'cone'")
+        if self.bottom_type not in {
+            "flat_supported",
+            "flat_self_supporting",
+            "dished",
+            "conical",
+        }:
+            errors.append(
+                "bottom_type must be 'flat_supported', 'flat_self_supporting', "
+                "'dished' or 'conical'"
+            )
+        if self.bottom_type == "conical" and not (0.0 < self.bottom_cone_slope_deg < 60.0):
+            errors.append("bottom_cone_slope_deg must be between 0 and 60 degrees")
         if self.top_type == "cone":
             if not self.section_layers("top"):
                 errors.append("sections.top is required for a cone top")
@@ -454,6 +470,7 @@ class TankSpec:
             top_type=str(_get(d, "top_type", "flat_cover")),
             top_edge_type=str(_get(d, "top_edge_type", "type1")),
             cone_slope_deg=float(_get(d, "cone_slope_deg", 15.0)),
+            bottom_cone_slope_deg=float(_get(d, "bottom_cone_slope_deg", 15.0)),
             knuckle_radius_mm=float(_get(d, "knuckle_radius_mm", 25.0)),
             design_pressure_bar=float(_get(d, "design_pressure_bar", 0.0)),
             vacuum_pressure_bar=float(_get(d, "vacuum_pressure_bar", 0.0)),
@@ -499,6 +516,7 @@ class TankSpec:
             "top_type": self.top_type,
             "top_edge_type": self.top_edge_type,
             "cone_slope_deg": self.cone_slope_deg,
+            "bottom_cone_slope_deg": self.bottom_cone_slope_deg,
             "knuckle_radius_mm": self.knuckle_radius_mm,
             "design_pressure_bar": self.design_pressure_bar,
             "vacuum_pressure_bar": self.vacuum_pressure_bar,
