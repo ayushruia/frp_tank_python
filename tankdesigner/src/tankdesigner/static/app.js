@@ -63,7 +63,6 @@ let extraSeq = 0;
 /* Additional shell courses above the first: {key, height} */
 let shellCourses = [];
 let courseSeq = 0;
-let activeTab = "core";
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -549,12 +548,8 @@ function renderSectionEditors() {
      </div>`;
   $("section-editors").innerHTML =
     `<datalist id="mass-options">${MASS_OPTIONS.map((v) => `<option value="${v}">`).join("")}</datalist>` +
-    `<div class="tabbar">
-       <button type="button" class="tab${activeTab === "core" ? " active" : ""}" data-tab="core">Core sections</button>
-       <button type="button" class="tab${activeTab === "extra" ? " active" : ""}" data-tab="extra">Rings &amp; extra sections</button>
-     </div>` +
-    `<div class="tabpanel${activeTab === "core" ? "" : " hidden"}">${core}</div>` +
-    `<div class="tabpanel${activeTab === "extra" ? "" : " hidden"}">${extraPanel}</div>`;
+    core +
+    extraPanel;
 }
 
 function refreshBadges(section) {
@@ -780,12 +775,6 @@ function bindSectionEditors() {
   });
 
   container.addEventListener("click", (event) => {
-    const tab = event.target.closest("button[data-tab]");
-    if (tab) {
-      activeTab = tab.dataset.tab;
-      renderSectionEditors();
-      return;
-    }
     const button = event.target.closest("button[data-action]");
     if (!button) return;
     const action = button.dataset.action;
