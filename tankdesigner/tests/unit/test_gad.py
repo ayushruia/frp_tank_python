@@ -54,3 +54,23 @@ def test_gad_cone_top_callout():
     spec.cone_slope_deg = 15.0
     _, svg = _gad(spec)
     assert "CONE TOP 15°" in svg
+
+
+def test_gad_distinguishes_ring_positions():
+    from tankdesigner.models import ExtraSection, Layer
+
+    spec = default_spec()
+    spec.extra_sections.append(
+        ExtraSection(
+            name="Top ring",
+            kind="stiffener_ring",
+            layers=[Layer("CSM", 0.45, count=4)],
+            ring_position="top_edge",
+        )
+    )
+    _, svg = _gad(spec)
+    assert "RINGS: 1 top edge" in svg
+
+    spec.extra_sections[0].ring_position = "intermediate"
+    _, svg = _gad(spec)
+    assert "RINGS: 1 intermediate" in svg

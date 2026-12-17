@@ -128,18 +128,29 @@ def render_gad(spec: TankSpec, sections: list[SectionResult]) -> str:
         )
 
     # Stiffener rings (extra sections of kind stiffener_ring).
-    ring_count = sum(
-        x.count for x in spec.extra_sections if x.kind == "stiffener_ring"
-    )
-    if ring_count:
-        for i in range(ring_count):
-            y = bottom - h * (i + 1) / (ring_count + 1)
-            parts.append(
-                f'<line x1="{left:.1f}" y1="{y:.1f}" x2="{right:.1f}" y2="{y:.1f}" '
-                f'stroke="#1f3b5c" stroke-width="3"/>'
-            )
-        parts.append(_text(right + 8, bottom - h / (ring_count + 1) + 4,
-                           f"RING STIFFENERS ({ring_count})", 9))
+    rings = [x for x in spec.extra_sections if x.kind == "stiffener_ring"]
+    intermediate_rings = sum(x.count for x in rings if x.ring_position == "intermediate")
+    top_edge_rings = sum(x.count for x in rings if x.ring_position == "top_edge")
+    for i in range(intermediate_rings):
+        y = bottom - h * (i + 1) / (intermediate_rings + 1)
+        parts.append(
+            f'<line x1="{left:.1f}" y1="{y:.1f}" x2="{right:.1f}" y2="{y:.1f}" '
+            f'stroke="#1f3b5c" stroke-width="3"/>'
+        )
+    if top_edge_rings:
+        parts.append(
+            f'<line x1="{left:.1f}" y1="{top:.1f}" x2="{right:.1f}" y2="{top:.1f}" '
+            f'stroke="#1f3b5c" stroke-width="4"/>'
+        )
+    ring_parts = []
+    if intermediate_rings:
+        ring_parts.append(f"{intermediate_rings} intermediate")
+    if top_edge_rings:
+        ring_parts.append(f"{top_edge_rings} top edge")
+    if ring_parts:
+        parts.append(
+            _text(right + 8, bottom - h / 2, "RINGS: " + ", ".join(ring_parts), 9)
+        )
 
     # Liquid level.
     liquid_y = bottom - (spec.liquid_level / H) * h if H else bottom

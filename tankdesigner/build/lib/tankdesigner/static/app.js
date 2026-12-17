@@ -561,7 +561,12 @@ function sectionParamPairs(section) {
 }
 
 function sectionParamsHtml(section) {
-  return `<div class="params" data-params="${section}">${paramsInner(sectionParamPairs(section))}</div>`;
+  const extra = extraSections.find((s) => s.key === section);
+  const diagram =
+    extra && extra.kind === "stiffener_ring"
+      ? `<div class="ring-diagram-wrap" data-ring-diagram="${extra.key}">${ringDiagramSvg(extra)}</div>`
+      : "";
+  return `<div class="params" data-params="${section}">${paramsInner(sectionParamPairs(section))}</div>${diagram}`;
 }
 
 function refreshSectionParams() {
@@ -647,8 +652,7 @@ function extraLabelHtml(extra) {
       <option value="stiffener_ring"${isRing ? " selected" : ""}>Stiffener ring</option>
     </select>
     ${geometry}
-    <button class="btn small danger" type="button" data-action="remove-extra" data-extra-key="${extra.key}">Remove section</button>
-    ${isRing ? `<div class="ring-diagram-wrap" data-ring-diagram="${extra.key}">${ringDiagramSvg(extra)}</div>` : ""}`;
+    <button class="btn small danger" type="button" data-action="remove-extra" data-extra-key="${extra.key}">Remove section</button>`;
 }
 
 function courseLabelHtml(course, number) {

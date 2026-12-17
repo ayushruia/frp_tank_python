@@ -480,3 +480,42 @@ def test_section_parameters_include_shape():
     result = run_design(spec, include_pricing=False)
     cone = next(s for s in result.sections if s.name == "Cone top")
     assert cone.parameters["shape"] == "cone"
+
+
+def test_top_edge_ring_is_priced():
+    from tankdesigner.models import ExtraSection
+
+    base = run_design(default_spec(), include_gad=False)
+    spec = default_spec()
+    spec.extra_sections.append(
+        ExtraSection(
+            name="Top ring",
+            kind="stiffener_ring",
+            layers=[Layer("CSM", 0.45, count=4)],
+            ring_position="top_edge",
+        )
+    )
+    result = run_design(spec, include_gad=False)
+    assert any(c.section == "Top ring" for c in result.pricing.section_costs)
+    assert result.pricing.grand_total > base.pricing.grand_total
+
+
+def test_ring_count_includes_all_rings_for_pricing():
+    from tankdesigner.models import ExtraSection
+
+    spec = default_spec()
+    spec.vacuum_pressure_bar = 0.01
+    spec.extra_sections.extend(
+        [
+            ExtraSection(name="Ring top", kind="stiffener_ring",
+                         layers=[Layer("CSM", 0.45, count=4)], ring_position="top_edge"),
+            ExtraSection(name="Ring mid", kind="stiffener_ring",
+                         layers=[Layer("CSM", 0.45, count=4)], ring_position="intermediate"),
+        ]
+    )
+    result = run_design(spec, include_gad=False)
+    names = {c.section for c in result.pricing.section_costs}
+    assert {"Ring top", "Ring mid"} <= names
+    # only the intermediate ring shortens the buckling span
+    ring = next(c for c in result.checks if c.check_id == "EXTRA2-RING")
+    assert "L_S = 1500" in ring.details
