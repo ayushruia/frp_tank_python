@@ -1408,7 +1408,7 @@ function pricingLineHtml(line, sectionIndex, lineIndex) {
     <td>${esc(line.unit)}</td>
     <td class="num"><input type="number" step="any" data-line="${ref}" data-lfield="unit_price" value="${line.unit_price}"></td>
     <td class="num" data-amount="${ref}">${fmt(line.amount)}</td>
-    <td class="center"><input type="checkbox" data-line="${ref}" data-lfield="hidden"${line.hidden ? " checked" : ""} title="show in document"></td>
+    <td class="center"><input type="checkbox" data-line="${ref}" data-lfield="hidden"${line.hidden ? "" : " checked"} title="show in document"></td>
     <td><button class="btn small danger" type="button" data-action="remove-line" data-line="${ref}">✕</button></td>
   </tr>`;
 }
@@ -1420,7 +1420,7 @@ function accessoryLineHtml(line, index) {
     <td>${esc(line.unit)}</td>
     <td class="num"><input type="number" step="any" data-aline="${index}" data-alfield="unit_price" value="${line.unit_price}"></td>
     <td class="num" data-aamount="${index}">${fmt(line.amount)}</td>
-    <td class="center"><input type="checkbox" data-aline="${index}" data-alfield="hidden"${line.hidden ? " checked" : ""}></td>
+    <td class="center"><input type="checkbox" data-aline="${index}" data-alfield="hidden"${line.hidden ? "" : " checked"}></td>
     <td><button class="btn small danger" type="button" data-action="remove-aline" data-aline="${index}">✕</button></td>
   </tr>`;
 }
@@ -1654,7 +1654,7 @@ $("pricing-editor").addEventListener("input", (event) => {
     const [si, li] = input.dataset.line.split(":").map(Number);
     const line = pricingState.sections[si].lines[li];
     const field = input.dataset.lfield;
-    if (field === "hidden") line.hidden = input.checked;
+    if (field === "hidden") line.hidden = !input.checked;
     else line[field] = parseFloat(input.value) || 0;
     recalcPricing();
     const amount = document.querySelector(`[data-amount="${si}:${li}"]`);
@@ -1667,7 +1667,7 @@ $("pricing-editor").addEventListener("input", (event) => {
     const index = Number(input.dataset.aline);
     const line = pricingState.accessories[index];
     const field = input.dataset.alfield;
-    if (field === "hidden") line.hidden = input.checked;
+    if (field === "hidden") line.hidden = !input.checked;
     else line[field] = parseFloat(input.value) || 0;
     recalcPricing();
     const amount = document.querySelector(`[data-aamount="${index}"]`);
