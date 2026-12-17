@@ -185,20 +185,18 @@
   "saddle_distance_mm": null,
   "horizontal_support": "saddles",
   "underground": true,
-  "burial_depth_mm": 600.0,
-  "soil_density_kg_m3": 1800.0,
+  "burial_depth_mm": 2130.0,
   "groundwater_depth_mm": 500.0,
-  "wheel_load_kn": 71.2,
   "anchor_capacity_kn": 100.0,
   "accessories": [
     {
       "name": "Ladder with safety cage",
-      "quantity": 1,
+      "quantity": 1.0,
       "unit_price": 25000.0
     },
     {
       "name": "Manhole cover DN 500",
-      "quantity": 1,
+      "quantity": 1.0,
       "unit_price": 8000.0
     }
   ],

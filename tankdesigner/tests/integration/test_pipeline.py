@@ -617,6 +617,7 @@ def test_underground_horizontal_tank():
     assert "UG-UPLIFT" in ids
     assert "HZ-BUCK-RAD" in ids
     assert any("Underground installation" in a for a in result.assumptions)
+    assert any("2,13 m" in a for a in result.assumptions)  # UL minimum burial depth
     shell = next(s for s in result.sections if s.name == "Shell")
     assert shell.parameters["underground"] is True
     assert shell.parameters["net_external_pressure_n_mm2"] > 0

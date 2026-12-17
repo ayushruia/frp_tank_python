@@ -297,11 +297,9 @@ function collectSpec() {
       $("saddle-distance").value === "" ? null : num("saddle-distance"),
     horizontal_support: text("horizontal-support"),
     underground: $("underground").checked,
-    burial_depth_mm: num("burial-depth", 1000),
-    soil_density_kg_m3: num("soil-density", 1800),
+    burial_depth_mm: num("burial-depth", 2130),
     groundwater_depth_mm:
       $("groundwater-depth").value === "" ? null : num("groundwater-depth"),
-    wheel_load_kn: num("wheel-load", 71.2),
     anchor_capacity_kn: num("anchor-capacity", 0),
     desired_capacity_l:
       $("desired-capacity").value === "" ? null : num("desired-capacity"),
@@ -383,10 +381,8 @@ function fillForm(spec) {
   $("saddle-distance").value = spec.saddle_distance_mm ?? "";
   $("horizontal-support").value = spec.horizontal_support ?? "saddles";
   $("underground").checked = !!spec.underground;
-  $("burial-depth").value = spec.burial_depth_mm ?? 1000;
-  $("soil-density").value = spec.soil_density_kg_m3 ?? 1800;
+  $("burial-depth").value = spec.burial_depth_mm ?? 2130;
   $("groundwater-depth").value = spec.groundwater_depth_mm ?? "";
-  $("wheel-load").value = spec.wheel_load_kn ?? 71.2;
   $("anchor-capacity").value = spec.anchor_capacity_kn ?? 0;
   toggleTankTypeFields();
   $("desired-capacity").value = spec.desired_capacity_l ?? "";

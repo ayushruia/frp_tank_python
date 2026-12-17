@@ -135,28 +135,30 @@ def design_horizontal(spec: TankSpec) -> DesignOutput:
     uplift_n = 0.0
     p_net_underground = 0.0
     if underground:
-        p_soil = spec.soil_density_kg_m3 * G * spec.burial_depth_mm / 1000.0 / 1e6
-        spread_a = 250.0 + 1.15 * spec.burial_depth_mm
-        spread_b = 500.0 + 1.15 * spec.burial_depth_mm
-        p_traffic = spec.wheel_load_kn * 1000.0 * 1.3 / (spread_a * spread_b)
-        if spec.groundwater_depth_mm is None:
-            water_above_bottom = 0.0
-        else:
-            water_above_bottom = min(
-                max(spec.burial_depth_mm + D - spec.groundwater_depth_mm, 0.0), D
+        # UL 1316 Section 18 (Buried Tank Load Tests): burial depth at least
+        # 2,13 m, pit flooded to grade, plus 17,9 kPa vacuum on an empty tank.
+        cover = max(spec.burial_depth_mm, 2130.0)
+        if spec.burial_depth_mm < 2130.0:
+            assumptions.append(
+                "UL 1316 requires a rated burial depth of at least 2,13 m; "
+                "2,13 m was used for the buried load case."
             )
-        p_water = 9.81e-6 * water_above_bottom
-        p_underground = p_soil + p_traffic + p_water
+        groundwater_depth = (
+            spec.groundwater_depth_mm if spec.groundwater_depth_mm is not None else 0.0
+        )
+        water_height = max(cover + D - groundwater_depth, 0.0)
+        p_flood = 9.81e-6 * water_height
+        p_vacuum_ul = 0.0179  # 17,9 kPa vacuum (Section 18)
+        p_underground = p_flood + p_vacuum_ul
         p_net_underground = max(p_underground - spec.design_pressure_mpa, 0.0)
         p_ext = max(p_ext, p_net_underground)
-        uplift_n = 9810.0 * (_segment_area(R, water_above_bottom) * L / 1e9)  # N
+        uplift_n = 9810.0 * (_segment_area(R, min(water_height, D)) * L / 1e9)  # N
         assumptions.append(
-            "Underground installation: the UL 1316 load cases are applied - earth "
-            f"cover ({p_soil:.5f} N/mm²), highway wheel load {spec.wheel_load_kn:g} kN "
-            f"spread at 1,15x depth with 30 % impact ({p_traffic:.5f} N/mm²) and "
-            f"groundwater ({p_water:.5f} N/mm²). UL 1316 is not part of the project "
-            "source; resistance is checked with EN 13121-3 equations and the "
-            "overburden is applied without soil-arching relief (conservative)."
+            "Underground installation follows UL 1316 Section 18 (Buried Tank "
+            f"Load Tests): flooding to grade over a burial depth of {cover:.0f} mm "
+            f"({p_flood:.5f} N/mm² at the invert) plus a {p_vacuum_ul:.4f} N/mm² "
+            "vacuum. UL 1316 specifies qualification tests; the resulting loads "
+            "are checked here with the EN 13121-3 resistance equations."
         )
     q_hoop = p_bottom * D / 2.0
 

@@ -286,10 +286,8 @@
     "saddle_distance_mm": null,
     "horizontal_support": "saddles",
     "underground": false,
-    "burial_depth_mm": 1000.0,
-    "soil_density_kg_m3": 1800.0,
+    "burial_depth_mm": 2130.0,
     "groundwater_depth_mm": null,
-    "wheel_load_kn": 71.2,
     "anchor_capacity_kn": 0.0,
     "accessories": [
       {

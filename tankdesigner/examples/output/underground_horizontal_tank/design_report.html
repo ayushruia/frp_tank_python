@@ -97,7 +97,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
   <tr><th>Checks evaluated</th><td class="num">20</td><th>Checks passed</th><td class="num">20</td></tr>
   <tr><th>Diameter D</th><td class="num">1,200 mm</td><th>Cylinder length L</th><td class="num">1,500 mm</td></tr>
   <tr><th>Liquid capacity (contributing sections)</th><td class="num">1,000 L (1.00 m³)</td><th>Desired capacity</th><td class="num">1,000 L (level 685 mm)</td></tr>
-  <tr><th>Design pressure (internal)</th><td class="num">0.0067 N/mm²</td><th>External pressure</th><td class="num">0.1051 N/mm²</td></tr>
+  <tr><th>Design pressure (internal)</th><td class="num">0.0067 N/mm²</td><th>External pressure</th><td class="num">0.0457 N/mm²</td></tr>
   <tr><th>Design temperature</th><td class="num">40 °C</td><th>Resin HDT</th><td class="num">70 °C</td></tr>
 </table>
 
@@ -127,7 +127,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
   <tr><th>Item</th><th class="num">Value</th><th>Unit</th><th>Remarks</th></tr>
   <tr><td>Hydrostatic pressure at design level</td><td class="num">0.00672</td><td>N/mm²</td><td>ρ = 1,000 kg/m³</td></tr>
   <tr><td>Internal design pressure p<sub>D</sub></td><td class="num">0.00672</td><td>N/mm²</td><td>PS + hydrostatic, 9.4.2</td></tr>
-  <tr><td>External pressure</td><td class="num">0.10511</td><td>N/mm²</td><td>vacuum + wind</td></tr>
+  <tr><td>External pressure</td><td class="num">0.04566</td><td>N/mm²</td><td>vacuum + wind</td></tr>
   <tr><td>Test pressure</td><td class="num">–</td><td>N/mm²</td><td>strain check only, 8.2.5</td></tr>
   <tr><td>Circumferential unit load q<sub>φ</sub></td><td class="num">4.030</td><td>N/mm</td><td>Eq 11</td></tr>
   <tr><td>Axial unit load from pressure</td><td class="num">2.015</td><td>N/mm</td><td>Eq 12</td></tr>
@@ -151,7 +151,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
 <h2>3. Sections and laminates</h2>
 <h3>3.1 Shell <span class="small">(shell · 5.65 m² · 1,696.5 L · contributes to capacity)</span></h3>
 <div class="params-line">
-<span class="chip"><b>shape</b> horizontal cylinder</span><span class="chip"><b>support</b> two saddles</span><span class="chip"><b>diameter_mm</b> 1200.0</span><span class="chip"><b>length_mm</b> 1500.0</span><span class="chip"><b>saddle_distance_mm</b> 375.0</span><span class="chip"><b>fill_height_mm</b> 684.5977995908938</span><span class="chip"><b>underground</b> True</span><span class="chip"><b>burial_depth_mm</b> 600.0</span><span class="chip"><b>net_external_pressure_n_mm2</b> 0.10511309000536385</span></div>
+<span class="chip"><b>shape</b> horizontal cylinder</span><span class="chip"><b>support</b> two saddles</span><span class="chip"><b>diameter_mm</b> 1200.0</span><span class="chip"><b>length_mm</b> 1500.0</span><span class="chip"><b>saddle_distance_mm</b> 375.0</span><span class="chip"><b>fill_height_mm</b> 684.5977995908938</span><span class="chip"><b>underground</b> True</span><span class="chip"><b>burial_depth_mm</b> 2130.0</span><span class="chip"><b>net_external_pressure_n_mm2</b> 0.045662299999999996</span></div>
 <table>
   <tr><th>Laminate</th><th class="num">Thickness<br>mm</th><th class="num">Glass<br>kg/m²</th><th class="num">Resin<br>kg/m²</th><th class="num">U<sub>lam</sub><br>N/mm</th><th class="num">X<sub>lam</sub><br>N/mm</th><th class="num">E tension<br>N/mm²</th><th class="num">E flexural<br>N/mm²</th><th class="num">ε<sub>d</sub><br>%</th><th class="num">All. load<br>N/mm</th></tr>
   <tr>
@@ -282,35 +282,35 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
   </tr>
   <tr>
     <td>HZ-BUCK-AX</td>
-    <td>Shell axial buckling at the supports<div class="small">u_c=1781.747, qx=31.534 N/mm</div></td>
+    <td>Shell axial buckling at the supports<div class="small">u_c=1781.747, qx=13.699 N/mm</div></td>
     <td>10.11.2.5 / Eq 18, 115<div class="eq mono">uc = k·√(Eφb·Ex)·t²/D ; uc/qx ≥ F</div></td>
-    <td class="num">56.5026</td>
+    <td class="num">130.0670</td>
     <td style="text-align:center">≥</td>
     <td class="num">5.3561</td>
     <td>-</td>
-    <td class="num">954.9 %</td>
+    <td class="num">2,328.4 %</td>
     <td><span class="tag pass">PASS</span></td>
   </tr>
   <tr>
     <td>HZ-BUCK-RAD</td>
-    <td>Circumferential buckling under external pressure<div class="small">p_c=0.5972, p_ext=0.1051 N/mm²</div></td>
+    <td>Circumferential buckling under external pressure<div class="small">p_c=0.5972, p_ext=0.0457 N/mm²</div></td>
     <td>10.3.3 / Eq 21-22<div class="eq mono">pc = 2,40·⁴√(Eφb³·Ex)·(D/LS)·(t/D)^2,5 ; pc/pD ≥ F</div></td>
-    <td class="num">5.6819</td>
+    <td class="num">13.0797</td>
     <td style="text-align:center">≥</td>
     <td class="num">5.3561</td>
     <td>-</td>
-    <td class="num">6.1 %</td>
+    <td class="num">144.2 %</td>
     <td><span class="tag pass">PASS</span></td>
   </tr>
   <tr>
     <td>HZ-BUCK-COMB</td>
     <td>Combined axial and radial buckling</td>
     <td>10.3.4 / Eq 23<div class="eq mono">(qx·F/uc)^1,25 + (pD·F/pc)^1,25 ≤ 1</div></td>
-    <td class="num">0.9814</td>
+    <td class="num">0.3461</td>
     <td style="text-align:center">≤</td>
     <td class="num">1.0000</td>
     <td>-</td>
-    <td class="num">1.9 %</td>
+    <td class="num">188.9 %</td>
     <td><span class="tag pass">PASS</span></td>
   </tr>
   <tr>
@@ -447,9 +447,9 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>10.9.6.1 / Eq 92, 96<div class="eq mono">MD = β1·pD·dp² ; mreq = √(6·MD/(ucomp·tg,comp)) ≤ msupplied</div></td>
     <td class="num">24.7500</td>
     <td style="text-align:center">≥</td>
-    <td class="num">22.0491</td>
+    <td class="num">14.5325</td>
     <td>kg/m2</td>
-    <td class="num">12.2 %</td>
+    <td class="num">70.3 %</td>
     <td><span class="tag pass">PASS</span></td>
   </tr>
   <tr>
@@ -458,9 +458,9 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>10.9.6.3 / Eq 97<div class="eq mono">tmin = (α1·pD·dp⁴/(1,5·Eb))^0,25 ≤ t</div></td>
     <td class="num">57.7930</td>
     <td style="text-align:center">≥</td>
-    <td class="num">22.5452</td>
+    <td class="num">18.3033</td>
     <td>mm</td>
-    <td class="num">156.3 %</td>
+    <td class="num">215.8 %</td>
     <td><span class="tag pass">PASS</span></td>
   </tr>
   <tr>
@@ -531,7 +531,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
   <li>The saddle-to-tangent distance A defaults to L/4 when not supplied.</li>
   <li>Flexible saddle/sling supports (10.11.3) are not covered by this version.</li>
   <li>Extra sections (rings, custom) beyond the shell are not analysed for horizontal vessels.</li>
-  <li>Underground installation: the UL 1316 load cases are applied - earth cover (0.01059 N/mm²), highway wheel load 71.2 kN spread at 1,15x depth with 30 % impact (0.08275 N/mm²) and groundwater (0.01177 N/mm²). UL 1316 is not part of the project source; resistance is checked with EN 13121-3 equations and the overburden is applied without soil-arching relief (conservative).</li>
+  <li>Underground installation follows UL 1316 Section 18 (Buried Tank Load Tests): flooding to grade over a burial depth of 2130 mm (0.02776 N/mm² at the invert) plus a 0.0179 N/mm² vacuum. UL 1316 specifies qualification tests; the resulting loads are checked here with the EN 13121-3 resistance equations.</li>
 </ul>
 
 <div class="note">
