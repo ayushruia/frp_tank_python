@@ -37,7 +37,6 @@ def run_design(
     if errors:
         raise SpecError(errors)
 
-    output = design_tank(spec)
     if spec.tank_type == "horizontal":
         from .horizontal import design_horizontal
 
@@ -46,6 +45,8 @@ def run_design(
         from .rectangular import design_rectangular
 
         output = design_rectangular(spec)
+    else:
+        output = design_tank(spec)
     pricing = price_design(spec, output.sections) if include_pricing else None
     gad = render_gad(spec, output.sections) if include_gad else None
     overall_pass = all(check.passed for check in output.checks if not check.advisory)
@@ -65,10 +66,21 @@ def run_design(
 
 _AUTO_SECTION_KEYS = {
     "Shell": "shell",
+    "Side walls": "shell",
     "Bottom": "bottom",
     "Knuckle": "knuckle",
     "Top cover": "top",
+    "End 1": "end1",
+    "End 2": "end2",
 }
+
+
+def _auto_key(section_name: str) -> str | None:
+    """Map a check's section label to the spec section to thicken."""
+    for label, key in _AUTO_SECTION_KEYS.items():
+        if section_name.startswith(label):
+            return key
+    return None
 
 
 def _can_be_adjacent(outer: str, candidate: str) -> bool:
@@ -118,11 +130,9 @@ def auto_design(
             c.section for c in result.checks if not c.passed and not c.advisory
         }
         changed = False
-        for section_name, key in _AUTO_SECTION_KEYS.items():
-            if (
-                section_name in failed_sections
-                and current.sections.get(key)
-            ):
+        keys = {_auto_key(name) for name in failed_sections}
+        for key in keys:
+            if key and current.sections.get(key):
                 current.sections[key] = _grow_symmetric(current.sections[key])
                 changed = True
         if not changed:

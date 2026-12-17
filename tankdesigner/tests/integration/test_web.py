@@ -212,3 +212,21 @@ def test_health_aliases(client):
         response = client.get(path)
         assert response.status_code == 200, path
         assert response.json()["status"] == "ok"
+
+
+def test_suggest_horizontal_without_bottom_section(client, payload):
+    payload["tank_type"] = "horizontal"
+    for key in ("bottom", "knuckle", "top"):
+        payload["sections"].pop(key, None)
+    response = client.post("/api/suggest", json=payload)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["result"]["sections"]
+
+
+def test_design_horizontal_without_bottom_section(client, payload):
+    payload["tank_type"] = "horizontal"
+    for key in ("bottom", "knuckle", "top"):
+        payload["sections"].pop(key, None)
+    response = client.post("/api/design", json=payload)
+    assert response.status_code == 200, response.text
