@@ -90,6 +90,7 @@ def test_symmetry_check_flags_asymmetric_stack():
     result = run_design(spec, include_pricing=False)
     sym = next(c for c in result.checks if c.check_id == "SYM-SHELL")
     assert not sym.passed
+    assert sym.advisory is True
     assert "mid-plane" in sym.details
 
 
@@ -336,3 +337,14 @@ def test_custom_section_can_hold_liquid():
     assert result.design["capacity"]["total_l"] == pytest.approx(
         base.design["capacity"]["total_l"] + 200.0
     )
+
+
+def test_asymmetry_is_advisory_not_blocking():
+    spec = default_spec()
+    # 4 CSM followed by 1 WR: valid sequence but not symmetric
+    spec.sections["shell"] = [Layer("CSM", 0.45, count=4), Layer("WR", 0.61)]
+    result = run_design(spec)
+    sym = next(c for c in result.checks if c.check_id == "SYM-SHELL")
+    assert not sym.passed
+    assert sym.advisory is True
+    assert result.overall_pass, [c.check_id for c in result.checks if not c.passed]

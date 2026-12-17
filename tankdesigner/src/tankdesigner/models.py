@@ -548,6 +548,7 @@ class CheckResult:
     section: str = ""
     equation: str = ""
     criterion: str = "≥"  # "≥" actual must reach required, "≤" actual must not exceed required
+    advisory: bool = False  # reported but does not affect overall eligibility
 
     def to_dict(self) -> dict[str, Any]:
         return {f: getattr(self, f) for f in self.__dataclass_fields__}

@@ -531,7 +531,8 @@
           "details": "q_phi = p_D * D / 2 with p_D = 0.0275 N/mm^2",
           "section": "Shell",
           "equation": "q\u03c6 = pD \u00b7 D / 2 \u2264 all.U\u03c6",
-          "criterion": "\u2264"
+          "criterion": "\u2264",
+          "advisory": false
         },
         {
           "check_id": "SHELL-AXL",
@@ -545,7 +546,8 @@
           "details": "q_x,p=13.734; q_x,M=0.000; q_x,w=0.392 N/mm",
           "section": "Shell",
           "equation": "qx = qx,p + qx,M + qx,w \u2264 all.Ux",
-          "criterion": "\u2264"
+          "criterion": "\u2264",
+          "advisory": false
         },
         {
           "check_id": "SHELL-BUCK-AX",
@@ -559,7 +561,8 @@
           "details": "u_c=95.907 N/mm, q_x,c=0.392 N/mm",
           "section": "Shell",
           "equation": "uc = k \u00b7 \u221a(E\u03c6b \u00b7 Ex) \u00b7 t\u00b2 / D ; k = 0,84 / (1 + D/(200\u00b7t)) ; uc / qx,c \u2265 F",
-          "criterion": "\u2265"
+          "criterion": "\u2265",
+          "advisory": false
         },
         {
           "check_id": "SHELL-TMIN",
@@ -573,7 +576,8 @@
           "details": "",
           "section": "Shell",
           "equation": "t \u2265 3 mm",
-          "criterion": "\u2265"
+          "criterion": "\u2265",
+          "advisory": false
         },
         {
           "check_id": "SYM-SHELL",
@@ -587,7 +591,8 @@
           "details": "",
           "section": "Shell",
           "equation": "layer(i) = layer(n + 1 \u2212 i) for all i",
-          "criterion": "\u2264"
+          "criterion": "\u2264",
+          "advisory": true
         },
         {
           "check_id": "SEQ-SHELL",
@@ -601,7 +606,8 @@
           "details": "",
           "section": "Shell",
           "equation": "non-CSM layers may be adjacent only when both are FW",
-          "criterion": "\u2264"
+          "criterion": "\u2264",
+          "advisory": false
         },
         {
           "check_id": "SHELL-TEST",
@@ -615,7 +621,8 @@
           "details": "test pressure 0.0275 N/mm^2 (gauge + head)",
           "section": "Shell",
           "equation": "\u03b5test = 100 \u00b7 qtest / Xlam \u2264 \u03b5allow",
-          "criterion": "\u2264"
+          "criterion": "\u2264",
+          "advisory": false
         }
       ]
     },
@@ -742,7 +749,8 @@
           "details": "",
           "section": "Bottom",
           "equation": "t \u2265 3 mm",
-          "criterion": "\u2265"
+          "criterion": "\u2265",
+          "advisory": false
         },
         {
           "check_id": "SYM-BOTTOM",
@@ -756,7 +764,8 @@
           "details": "",
           "section": "Bottom",
           "equation": "layer(i) = layer(n + 1 \u2212 i) for all i",
-          "criterion": "\u2264"
+          "criterion": "\u2264",
+          "advisory": true
         },
         {
           "check_id": "SEQ-BOTTOM",
@@ -770,7 +779,8 @@
           "details": "",
           "section": "Bottom",
           "equation": "non-CSM layers may be adjacent only when both are FW",
-          "criterion": "\u2264"
+          "criterion": "\u2264",
+          "advisory": false
         },
         {
           "check_id": "BOTTOM-HOOP",
@@ -784,7 +794,8 @@
           "details": "",
           "section": "Bottom",
           "equation": "q\u03c6 = pD \u00b7 D / 2 \u2264 all.U\u03c6",
-          "criterion": "\u2264"
+          "criterion": "\u2264",
+          "advisory": false
         }
       ]
     },
@@ -883,7 +894,8 @@
           "details": "",
           "section": "Knuckle",
           "equation": "t \u2265 3 mm",
-          "criterion": "\u2265"
+          "criterion": "\u2265",
+          "advisory": false
         },
         {
           "check_id": "SYM-KNUCKLE",
@@ -897,7 +909,8 @@
           "details": "",
           "section": "Knuckle",
           "equation": "layer(i) = layer(n + 1 \u2212 i) for all i",
-          "criterion": "\u2264"
+          "criterion": "\u2264",
+          "advisory": true
         },
         {
           "check_id": "SEQ-KNUCKLE",
@@ -911,7 +924,8 @@
           "details": "",
           "section": "Knuckle",
           "equation": "non-CSM layers may be adjacent only when both are FW",
-          "criterion": "\u2264"
+          "criterion": "\u2264",
+          "advisory": false
         },
         {
           "check_id": "KNUCKLE-AXL",
@@ -925,7 +939,8 @@
           "details": "q_xk=39.554 N/mm plus global axial loads",
           "section": "Knuckle",
           "equation": "qxk,max = WD/(\u03c0\u00b7D) \u00b1 4\u00b7MD/(\u03c0\u00b7D\u00b2) \u00b1 qxk \u2264 all.Ux,knuckle",
-          "criterion": "\u2264"
+          "criterion": "\u2264",
+          "advisory": false
         }
       ]
     }
@@ -943,7 +958,8 @@
       "details": "q_phi = p_D * D / 2 with p_D = 0.0275 N/mm^2",
       "section": "Shell",
       "equation": "q\u03c6 = pD \u00b7 D / 2 \u2264 all.U\u03c6",
-      "criterion": "\u2264"
+      "criterion": "\u2264",
+      "advisory": false
     },
     {
       "check_id": "SHELL-AXL",
@@ -957,7 +973,8 @@
       "details": "q_x,p=13.734; q_x,M=0.000; q_x,w=0.392 N/mm",
       "section": "Shell",
       "equation": "qx = qx,p + qx,M + qx,w \u2264 all.Ux",
-      "criterion": "\u2264"
+      "criterion": "\u2264",
+      "advisory": false
     },
     {
       "check_id": "SHELL-BUCK-AX",
@@ -971,7 +988,8 @@
       "details": "u_c=95.907 N/mm, q_x,c=0.392 N/mm",
       "section": "Shell",
       "equation": "uc = k \u00b7 \u221a(E\u03c6b \u00b7 Ex) \u00b7 t\u00b2 / D ; k = 0,84 / (1 + D/(200\u00b7t)) ; uc / qx,c \u2265 F",
-      "criterion": "\u2265"
+      "criterion": "\u2265",
+      "advisory": false
     },
     {
       "check_id": "SHELL-TMIN",
@@ -985,7 +1003,8 @@
       "details": "",
       "section": "Shell",
       "equation": "t \u2265 3 mm",
-      "criterion": "\u2265"
+      "criterion": "\u2265",
+      "advisory": false
     },
     {
       "check_id": "SYM-SHELL",
@@ -999,7 +1018,8 @@
       "details": "",
       "section": "Shell",
       "equation": "layer(i) = layer(n + 1 \u2212 i) for all i",
-      "criterion": "\u2264"
+      "criterion": "\u2264",
+      "advisory": true
     },
     {
       "check_id": "SEQ-SHELL",
@@ -1013,7 +1033,8 @@
       "details": "",
       "section": "Shell",
       "equation": "non-CSM layers may be adjacent only when both are FW",
-      "criterion": "\u2264"
+      "criterion": "\u2264",
+      "advisory": false
     },
     {
       "check_id": "SHELL-TEST",
@@ -1027,7 +1048,8 @@
       "details": "test pressure 0.0275 N/mm^2 (gauge + head)",
       "section": "Shell",
       "equation": "\u03b5test = 100 \u00b7 qtest / Xlam \u2264 \u03b5allow",
-      "criterion": "\u2264"
+      "criterion": "\u2264",
+      "advisory": false
     },
     {
       "check_id": "BOTTOM-TMIN",
@@ -1041,7 +1063,8 @@
       "details": "",
       "section": "Bottom",
       "equation": "t \u2265 3 mm",
-      "criterion": "\u2265"
+      "criterion": "\u2265",
+      "advisory": false
     },
     {
       "check_id": "SYM-BOTTOM",
@@ -1055,7 +1078,8 @@
       "details": "",
       "section": "Bottom",
       "equation": "layer(i) = layer(n + 1 \u2212 i) for all i",
-      "criterion": "\u2264"
+      "criterion": "\u2264",
+      "advisory": true
     },
     {
       "check_id": "SEQ-BOTTOM",
@@ -1069,7 +1093,8 @@
       "details": "",
       "section": "Bottom",
       "equation": "non-CSM layers may be adjacent only when both are FW",
-      "criterion": "\u2264"
+      "criterion": "\u2264",
+      "advisory": false
     },
     {
       "check_id": "BOTTOM-HOOP",
@@ -1083,7 +1108,8 @@
       "details": "",
       "section": "Bottom",
       "equation": "q\u03c6 = pD \u00b7 D / 2 \u2264 all.U\u03c6",
-      "criterion": "\u2264"
+      "criterion": "\u2264",
+      "advisory": false
     },
     {
       "check_id": "KNUCKLE-TMIN",
@@ -1097,7 +1123,8 @@
       "details": "",
       "section": "Knuckle",
       "equation": "t \u2265 3 mm",
-      "criterion": "\u2265"
+      "criterion": "\u2265",
+      "advisory": false
     },
     {
       "check_id": "SYM-KNUCKLE",
@@ -1111,7 +1138,8 @@
       "details": "",
       "section": "Knuckle",
       "equation": "layer(i) = layer(n + 1 \u2212 i) for all i",
-      "criterion": "\u2264"
+      "criterion": "\u2264",
+      "advisory": true
     },
     {
       "check_id": "SEQ-KNUCKLE",
@@ -1125,7 +1153,8 @@
       "details": "",
       "section": "Knuckle",
       "equation": "non-CSM layers may be adjacent only when both are FW",
-      "criterion": "\u2264"
+      "criterion": "\u2264",
+      "advisory": false
     },
     {
       "check_id": "KNUCKLE-AXL",
@@ -1139,7 +1168,8 @@
       "details": "q_xk=39.554 N/mm plus global axial loads",
       "section": "Knuckle",
       "equation": "qxk,max = WD/(\u03c0\u00b7D) \u00b1 4\u00b7MD/(\u03c0\u00b7D\u00b2) \u00b1 qxk \u2264 all.Ux,knuckle",
-      "criterion": "\u2264"
+      "criterion": "\u2264",
+      "advisory": false
     },
     {
       "check_id": "GLOBAL-HDT",
@@ -1153,7 +1183,8 @@
       "details": "",
       "section": "Global",
       "equation": "HDT \u2265 TS + 20 \u00b0C (TS \u2264 60 \u00b0C) ; HDT \u2265 TS + 40 \u00b0C (TS > 60 \u00b0C)",
-      "criterion": "\u2265"
+      "criterion": "\u2265",
+      "advisory": false
     },
     {
       "check_id": "GLOBAL-K",
@@ -1167,7 +1198,8 @@
       "details": "A1=1.3, A2=1.15, A3=1.267, A5(tension)=2",
       "section": "Global",
       "equation": "K = 2 \u00b7 A1 \u00b7 A2 \u00b7 A3 \u00b7 A4 \u00b7 A5 \u2265 Kmin (Table 6)",
-      "criterion": "\u2265"
+      "criterion": "\u2265",
+      "advisory": false
     },
     {
       "check_id": "GLOBAL-F",
@@ -1181,7 +1213,8 @@
       "details": "",
       "section": "Global",
       "equation": "F = 2 \u00b7 A1 \u00b7 A2 \u00b7 A3 \u00b7 A4 \u00b7 \u221aA5 \u2265 Fmin (Table 6)",
-      "criterion": "\u2265"
+      "criterion": "\u2265",
+      "advisory": false
     }
   ],
   "overall_pass": true,

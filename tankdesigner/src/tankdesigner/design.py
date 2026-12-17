@@ -83,6 +83,7 @@ def _symmetry_check(section: str, layers: list[Layer]) -> CheckResult:
         ),
         greater_or_equal=False,
         equation="layer(i) = layer(n + 1 − i) for all i",
+        advisory=True,
     )
 
 

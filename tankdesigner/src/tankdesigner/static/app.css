@@ -130,3 +130,5 @@ label.mini input { width: 70px; min-width: 0; }
 .inline-name { font-weight: bold; padding: 3px 6px; width: 180px; }
 .btn.danger { color: var(--fail); border-color: #e3b4b4; }
 .btn.danger:hover { border-color: var(--fail); }
+
+.tag.warn { background: #fdf1e3; color: #9a5b12; }

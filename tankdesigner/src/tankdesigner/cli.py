@@ -54,10 +54,16 @@ def _write_reports(result, out_dir: Path, templates_dir: str | None = None) -> l
 
 def _print_summary(result) -> None:
     status = "ELIGIBLE" if result.overall_pass else "NOT ELIGIBLE"
-    failed = [c for c in result.checks if not c.passed]
-    print(f"Design status: {status}  ({len(result.checks) - len(failed)}/{len(result.checks)} checks passed)")
+    failed = [c for c in result.checks if not c.passed and not c.advisory]
+    advisory = [c for c in result.checks if not c.passed and c.advisory]
+    passed = len(result.checks) - len(failed) - len(advisory)
+    print(f"Design status: {status}  ({passed}/{len(result.checks)} checks passed, "
+          f"{len(advisory)} advisory)")
     for check in failed:
         print(f"  FAIL {check.check_id} [{check.section}] {check.title}: "
+              f"actual {check.actual:.4g} {check.unit} vs required {check.required:.4g} {check.unit}")
+    for check in advisory:
+        print(f"  ADVISORY {check.check_id} [{check.section}] {check.title}: "
               f"actual {check.actual:.4g} {check.unit} vs required {check.required:.4g} {check.unit}")
     if result.pricing is not None:
         print(
@@ -96,7 +102,7 @@ def _cmd_validate(args: argparse.Namespace) -> int:
             print(f"error: {error}", file=sys.stderr)
         return 2
     for check in result.checks:
-        flag = "PASS" if check.passed else "FAIL"
+        flag = "PASS" if check.passed else ("WARN" if check.advisory else "FAIL")
         actual = "-" if check.actual is None else f"{check.actual:.4g}"
         required = "-" if check.required is None else f"{check.required:.4g}"
         print(f"[{flag}] {check.check_id:<16} {check.clause:<24} "

@@ -275,6 +275,10 @@ trace it back to the standard.
 - Liquid capacity is the sum of the volumes of sections flagged as holding
   liquid; the shell contributes at the liquid level, a cone top or ring
   contributes nothing. Material volumes (plates, rings) are area × thickness.
+- Laminate symmetry (8.4/8.5) is reported as an advisory only, not a blocking
+  check: symmetry is good practice but many GRP tanks are not symmetric, and
+  unsymmetrical laminates would require measured elastic properties (Annex B.1)
+  for a rigorous analysis.
 - This is a design aid, not a substitute for independent review and the
   manufacturer's quality system.
 

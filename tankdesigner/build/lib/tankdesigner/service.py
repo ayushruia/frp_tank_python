@@ -40,7 +40,7 @@ def run_design(
     output = design_tank(spec)
     pricing = price_design(spec, output.sections) if include_pricing else None
     gad = render_gad(spec, output.sections) if include_gad else None
-    overall_pass = all(check.passed for check in output.checks)
+    overall_pass = all(check.passed for check in output.checks if not check.advisory)
 
     return DesignResult(
         spec=spec,
@@ -106,7 +106,9 @@ def auto_design(
     result = run_design(current)
     rounds = 0
     while not result.overall_pass and rounds < max_rounds:
-        failed_sections = {c.section for c in result.checks if not c.passed}
+        failed_sections = {
+            c.section for c in result.checks if not c.passed and not c.advisory
+        }
         changed = False
         for section_name, key in _AUTO_SECTION_KEYS.items():
             if (

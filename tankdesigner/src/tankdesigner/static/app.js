@@ -822,8 +822,10 @@ function fmt(value, digits = 2) {
   });
 }
 
-function badge(passed) {
-  return `<span class="tag ${passed ? "pass" : "fail"}">${passed ? "PASS" : "FAIL"}</span>`;
+function badge(c) {
+  if (c.passed) return `<span class="tag pass">PASS</span>`;
+  if (c.advisory) return `<span class="tag warn">ADVISORY</span>`;
+  return `<span class="tag fail">FAIL</span>`;
 }
 
 /* --------------------------------------------------------------- results */
@@ -840,7 +842,7 @@ function checksTable(checks) {
         <td class="num">${fmt(c.required, 4)}</td>
         <td>${c.unit}</td>
         <td class="num">${c.margin === null ? "–" : fmt(c.margin * 100, 1) + " %"}</td>
-        <td>${badge(c.passed)}</td>
+        <td>${badge(c)}</td>
       </tr>`
     )
     .join("");

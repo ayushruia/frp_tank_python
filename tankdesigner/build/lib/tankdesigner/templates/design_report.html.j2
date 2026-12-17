@@ -149,7 +149,7 @@
     <td class="num">{{ c.required|val(4) }}</td>
     <td>{{ c.unit }}</td>
     <td class="num">{{ (c.margin * 100)|val(1) }} %</td>
-    <td><span class="tag {{ 'pass' if c.passed else 'fail' }}">{{ "PASS" if c.passed else "FAIL" }}</span></td>
+    <td>{% if c.passed %}<span class="tag pass">PASS</span>{% elif c.advisory %}<span class="tag warn">ADVISORY</span>{% else %}<span class="tag fail">FAIL</span>{% endif %}</td>
   </tr>
   {% endfor %}
 </table>
@@ -168,7 +168,7 @@
     <td class="num">{{ c.required|val(4) }}</td>
     <td>{{ c.unit }}</td>
     <td class="num">{{ (c.margin * 100)|val(1) }} %</td>
-    <td><span class="tag {{ 'pass' if c.passed else 'fail' }}">{{ "PASS" if c.passed else "FAIL" }}</span></td>
+    <td>{% if c.passed %}<span class="tag pass">PASS</span>{% elif c.advisory %}<span class="tag warn">ADVISORY</span>{% else %}<span class="tag fail">FAIL</span>{% endif %}</td>
   </tr>
   {% endfor %}
 </table>
