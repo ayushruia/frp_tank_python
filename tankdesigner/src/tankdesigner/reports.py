@@ -56,9 +56,9 @@ def _category_totals(pricing) -> dict[str, float]:
 
 def _context(result: DesignResult) -> dict:
     spec = result.spec
-    volume_m3 = 3.141592653589793 * (spec.diameter_mm / 1000.0) ** 2 / 4.0 * (
-        spec.liquid_level / 1000.0
-    )
+    capacity = result.design.get("capacity", {})
+    volume_l = float(capacity.get("total_l", 0.0))
+    volume_m3 = float(capacity.get("total_m3", 0.0))
     section_checks = [c for c in result.checks if c.section != "Global"]
     global_checks = [c for c in result.checks if c.section == "Global"]
     passed = sum(1 for c in result.checks if c.passed)
@@ -80,6 +80,7 @@ def _context(result: DesignResult) -> dict:
         "check_count": len(result.checks),
         "check_passed": passed,
         "volume_m3": volume_m3,
+        "volume_l": volume_l,
         "currency": spec.pricing.currency,
     }
 

@@ -174,6 +174,50 @@ class PricingInput:
 
 
 @dataclass
+class ExtraSection:
+    """An additional (or optional) section of the design.
+
+    ``kind`` is ``custom`` (free-form geometry) or ``stiffener_ring``
+    (a ring stiffener on the shell, which also reduces the buckling
+    length between stiffeners).
+    """
+
+    name: str = "Extra section"
+    kind: str = "custom"  # custom | stiffener_ring
+    layers: list[Layer] = field(default_factory=list)
+    count: int = 1
+    ring_width_mm: float = 100.0
+    area_m2: float | None = None
+    volume_l: float | None = None
+    holds_liquid: bool = False
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> "ExtraSection":
+        return cls(
+            name=str(_get(d, "name", "Extra section")),
+            kind=str(_get(d, "kind", "custom")),
+            layers=[Layer.from_dict(x) for x in (d.get("layers") or [])],
+            count=int(_get(d, "count", 1)),
+            ring_width_mm=float(_get(d, "ring_width_mm", 100.0)),
+            area_m2=None if d.get("area_m2") is None else float(d["area_m2"]),
+            volume_l=None if d.get("volume_l") is None else float(d["volume_l"]),
+            holds_liquid=bool(_get(d, "holds_liquid", False)),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "kind": self.kind,
+            "layers": [x.to_dict() for x in self.layers],
+            "count": self.count,
+            "ring_width_mm": self.ring_width_mm,
+            "area_m2": self.area_m2,
+            "volume_l": self.volume_l,
+            "holds_liquid": self.holds_liquid,
+        }
+
+
+@dataclass
 class TankSpec:
     project: ProjectInfo = field(default_factory=ProjectInfo)
     diameter_mm: float = 2000.0
@@ -198,6 +242,7 @@ class TankSpec:
     design_life_years: float = 10.0
     resins: list[ResinSystem] = field(default_factory=lambda: [ResinSystem()])
     sections: dict[str, list[Layer]] = field(default_factory=dict)
+    extra_sections: list[ExtraSection] = field(default_factory=list)
     thermoplastic_liner: str | None = None  # e.g. "PVC-U"
     wind_pressure_kn_m2: float = 0.0
     snow_load_kn_m2: float = 0.0
@@ -219,7 +264,10 @@ class TankSpec:
         if not self.resins:
             self.resins = [ResinSystem()]
         names = {r.name for r in self.resins}
-        for layers in self.sections.values():
+        all_layer_lists = list(self.sections.values()) + [
+            extra.layers for extra in self.extra_sections
+        ]
+        for layers in all_layer_lists:
             for layer in layers:
                 if not layer.resin or layer.resin not in names:
                     layer.resin = self.resins[0].name
@@ -238,7 +286,10 @@ class TankSpec:
     def used_resins(self) -> list[ResinSystem]:
         """Resin systems referenced by at least one layer, in order."""
         used: list[ResinSystem] = []
-        for layers in self.sections.values():
+        layer_lists = list(self.sections.values()) + [
+            extra.layers for extra in self.extra_sections
+        ]
+        for layers in layer_lists:
             for layer in layers:
                 resin = self.resin_by_name(layer.resin)
                 if resin not in used:
@@ -315,6 +366,23 @@ class TankSpec:
                     errors.append(
                         f"sections.{name}: unknown resin system '{layer.resin}'"
                     )
+        for index, extra in enumerate(self.extra_sections, start=1):
+            label = f"extra_sections[{index}]"
+            if extra.kind not in {"custom", "stiffener_ring"}:
+                errors.append(f"{label}: unknown kind '{extra.kind}'")
+            if extra.count < 1:
+                errors.append(f"{label}: count must be at least 1")
+            if not extra.layers:
+                errors.append(f"{label}: at least one layer is required")
+            if extra.kind == "stiffener_ring" and extra.ring_width_mm <= 0:
+                errors.append(f"{label}: ring_width_mm must be positive")
+            for layer in extra.layers:
+                if layer.mass_kg_m2 <= 0:
+                    errors.append(f"{label}: layer mass must be positive")
+                if not (0 < layer.glass_content_pct < 100):
+                    errors.append(f"{label}: glass content must be between 0 and 100 %")
+                if layer.resin not in resin_names:
+                    errors.append(f"{label}: unknown resin system '{layer.resin}'")
         return errors
 
     @classmethod
@@ -356,6 +424,9 @@ class TankSpec:
             design_life_years=float(_get(d, "design_life_years", 10.0)),
             resins=resins,
             sections=sections,
+            extra_sections=[
+                ExtraSection.from_dict(x) for x in (d.get("extra_sections") or [])
+            ],
             thermoplastic_liner=d.get("thermoplastic_liner"),
             wind_pressure_kn_m2=float(_get(d, "wind_pressure_kn_m2", 0.0)),
             snow_load_kn_m2=float(_get(d, "snow_load_kn_m2", 0.0)),
@@ -368,6 +439,7 @@ class TankSpec:
         )
 
     def to_dict(self) -> dict[str, Any]:
+        self.normalize()  # emit a canonical spec (resin references resolved)
         return {
             "project": {f: getattr(self.project, f) for f in self.project.__dataclass_fields__},
             "diameter_mm": self.diameter_mm,
@@ -395,6 +467,7 @@ class TankSpec:
                 for resin in self.resins
             ],
             "sections": {k: [x.to_dict() for x in v] for k, v in self.sections.items()},
+            "extra_sections": [x.to_dict() for x in self.extra_sections],
             "thermoplastic_liner": self.thermoplastic_liner,
             "wind_pressure_kn_m2": self.wind_pressure_kn_m2,
             "snow_load_kn_m2": self.snow_load_kn_m2,
@@ -488,12 +561,18 @@ class SectionResult:
     laminate: LaminateResult
     applied_unit_load: float
     checks: list[CheckResult] = field(default_factory=list)
+    volume_l: float = 0.0
+    capacity_volume_l: float = 0.0
+    holds_liquid: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "name": self.name,
             "kind": self.kind,
             "area_m2": self.area_m2,
+            "volume_l": self.volume_l,
+            "capacity_volume_l": self.capacity_volume_l,
+            "holds_liquid": self.holds_liquid,
             "laminate": self.laminate.to_dict(),
             "applied_unit_load": self.applied_unit_load,
             "checks": [c.to_dict() for c in self.checks],

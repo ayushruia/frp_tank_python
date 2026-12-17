@@ -125,3 +125,8 @@ label.mini input { width: 70px; min-width: 0; }
 .layer-table input:disabled { background: #eef2f7; color: var(--muted); cursor: not-allowed; }
 
 .crit { text-align: center; font-weight: bold; color: var(--muted); }
+
+.add-section { display: flex; gap: 8px; margin: 4px 0 8px; }
+.inline-name { font-weight: bold; padding: 3px 6px; width: 180px; }
+.btn.danger { color: var(--fail); border-color: #e3b4b4; }
+.btn.danger:hover { border-color: var(--fail); }

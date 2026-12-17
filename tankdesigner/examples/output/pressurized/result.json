@@ -263,6 +263,7 @@
         }
       ]
     },
+    "extra_sections": [],
     "thermoplastic_liner": null,
     "wind_pressure_kn_m2": 0.0,
     "snow_load_kn_m2": 0.0,
@@ -306,6 +307,10 @@
       "shell_height_mm": 1500.0,
       "knuckle_radius_mm": 25.0,
       "liquid_level_mm": 1400.0
+    },
+    "capacity": {
+      "total_l": 1583.3626974092558,
+      "total_m3": 1.5833626974092558
     },
     "pressures_n_mm2": {
       "hydrostatic": 0.013734,
@@ -351,6 +356,9 @@
       "name": "Shell",
       "kind": "shell",
       "area_m2": 5.654866776461628,
+      "volume_l": 1696.4600329384884,
+      "capacity_volume_l": 1583.3626974092558,
+      "holds_liquid": true,
       "laminate": {
         "name": "Shell",
         "layers": [
@@ -643,6 +651,9 @@
       "name": "Bottom",
       "kind": "bottom",
       "area_m2": 1.1309733552923256,
+      "volume_l": 6.190017450046565,
+      "capacity_volume_l": 0.0,
+      "holds_liquid": false,
       "laminate": {
         "name": "Bottom",
         "layers": [
@@ -809,6 +820,9 @@
       "name": "Knuckle",
       "kind": "knuckle",
       "area_m2": 0.14804406601634038,
+      "volume_l": 0.8553014595240913,
+      "capacity_volume_l": 0.0,
+      "holds_liquid": false,
       "laminate": {
         "name": "Knuckle",
         "layers": [
@@ -947,6 +961,9 @@
       "name": "Top cover",
       "kind": "top",
       "area_m2": 1.1309733552923256,
+      "volume_l": 32.67894495741145,
+      "capacity_volume_l": 0.0,
+      "holds_liquid": false,
       "laminate": {
         "name": "Top cover",
         "layers": [

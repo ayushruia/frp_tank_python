@@ -194,7 +194,7 @@
         "orientation": "isotropic",
         "winding_angle_deg": 90.0,
         "warp_fraction": 0.5,
-        "resin": ""
+        "resin": "Isophthalic polyester"
       },
       {
         "reinforcement": "CSM",
@@ -204,7 +204,7 @@
         "orientation": "isotropic",
         "winding_angle_deg": 90.0,
         "warp_fraction": 0.5,
-        "resin": ""
+        "resin": "Isophthalic polyester"
       },
       {
         "reinforcement": "SM",
@@ -214,7 +214,7 @@
         "orientation": "isotropic",
         "winding_angle_deg": 90.0,
         "warp_fraction": 0.5,
-        "resin": ""
+        "resin": "Isophthalic polyester"
       }
     ],
     "knuckle": [
@@ -250,6 +250,7 @@
       }
     ]
   },
+  "extra_sections": [],
   "thermoplastic_liner": null,
   "wind_pressure_kn_m2": 0.0,
   "snow_load_kn_m2": 0.0,

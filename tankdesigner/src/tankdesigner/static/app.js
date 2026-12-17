@@ -57,6 +57,9 @@ let layerState = { shell: [], bottom: [], top: [], knuckle: [] };
 let resinState = [];
 /* Accessories: {name, quantity, unitPrice} */
 let accessoryState = [];
+/* Additional sections: {key, name, kind, count, ringWidth, area, volume, holdsLiquid} */
+let extraSections = [];
+let extraSeq = 0;
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -265,6 +268,16 @@ function collectSpec() {
     test_pressure_bar: $("test-pressure").value === "" ? null : num("test-pressure"),
     resins: resinState.map(resinFromRow),
     sections,
+    extra_sections: extraSections.map((s) => ({
+      name: s.name,
+      kind: s.kind,
+      count: s.count,
+      ring_width_mm: s.ringWidth,
+      area_m2: s.kind === "custom" ? s.area : null,
+      volume_l: s.kind === "custom" ? s.volume : null,
+      holds_liquid: !!s.holdsLiquid,
+      layers: (layerState[s.key] || []).map(layerFromRow),
+    })),
     accessories: accessoryState.map(accessoryFromRow),
     pricing: { currency: text("currency") },
   };
@@ -314,8 +327,26 @@ function fillForm(spec) {
   }
   renderResinEditors();
 
+  layerState = { shell: [], bottom: [], top: [], knuckle: [] };
   for (const def of SECTION_DEFS) {
     layerState[def.key] = (spec.sections[def.key] ?? []).map(rowFromLayer);
+  }
+  extraSections = [];
+  extraSeq = 0;
+  for (const extra of spec.extra_sections ?? []) {
+    extraSeq += 1;
+    const key = `extra-${extraSeq}`;
+    extraSections.push({
+      key,
+      name: extra.name,
+      kind: extra.kind,
+      count: extra.count ?? 1,
+      ringWidth: extra.ring_width_mm ?? 100,
+      area: extra.area_m2 ?? 0,
+      volume: extra.volume_l ?? 0,
+      holdsLiquid: !!extra.holds_liquid,
+    });
+    layerState[key] = (extra.layers ?? []).map(rowFromLayer);
   }
   reconcileLayerResins();
   renderSectionEditors();
@@ -405,32 +436,64 @@ function sequenceBadgeHtml(rows) {
   return `<span class="sym warn" data-badge="sequence">CSM required: ${kinds}</span>`;
 }
 
-function renderSectionEditors() {
-  const blocks = SECTION_DEFS.map((def) => {
-    const rows = layerState[def.key];
-    const table = rows.length
-      ? `<table class="layer-table">
-          <thead><tr><th>#</th><th>Reinforcement</th><th>Resin</th><th>Mass g/m²</th><th>Layers</th>
-          <th>Glass %</th><th>Extra</th><th class="num">t mm</th><th></th></tr></thead>
-          <tbody>${rows.map((row, i) => layerRowHtml(def.key, row, i)).join("")}</tbody>
-        </table>`
-      : `<p class="hint">No layers in this section.</p>`;
-    return `<div class="laminate-block" data-block="${def.key}">
+function layerTableHtml(section, rows) {
+  if (!rows.length) return `<p class="hint">No layers in this section.</p>`;
+  return `<table class="layer-table">
+      <thead><tr><th>#</th><th>Reinforcement</th><th>Resin</th><th>Mass g/m²</th><th>Layers</th>
+      <th>Glass %</th><th>Extra</th><th class="num">t mm</th><th></th></tr></thead>
+      <tbody>${rows.map((row, i) => layerRowHtml(section, row, i)).join("")}</tbody>
+    </table>`;
+}
+
+function sectionBlockHtml(section, labelHtml, rows) {
+  return `<div class="laminate-block" data-block="${section}">
       <div class="laminate-head">
-        <h4>${def.label}</h4>
+        ${labelHtml}
         ${symmetryBadgeHtml(rows)}
         ${sequenceBadgeHtml(rows)}
-        <span class="thick" data-total-thickness="${def.key}">t = ${sectionThicknessMm(rows).toFixed(2)} mm</span>
+        <span class="thick" data-total-thickness="${section}">t = ${sectionThicknessMm(rows).toFixed(2)} mm</span>
         <span class="spacer"></span>
-        <button class="btn small" type="button" data-action="mirror" data-section="${def.key}">Make symmetric</button>
-        <button class="btn small" type="button" data-action="add" data-section="${def.key}">+ Add layer</button>
+        <button class="btn small" type="button" data-action="mirror" data-section="${section}">Make symmetric</button>
+        <button class="btn small" type="button" data-action="add" data-section="${section}">+ Add layer</button>
       </div>
-      ${table}
+      ${layerTableHtml(section, rows)}
     </div>`;
-  }).join("");
+}
+
+function extraLabelHtml(extra) {
+  const isRing = extra.kind === "stiffener_ring";
+  const geometry = isRing
+    ? `<label class="mini">count <input type="number" min="1" step="1" data-extra="${extra.key}" data-efield="count" value="${extra.count}"></label>
+       <label class="mini">ring width mm <input type="number" min="10" step="10" data-extra="${extra.key}" data-efield="ringWidth" value="${extra.ringWidth}"></label>`
+    : `<label class="mini">area m² <input type="number" min="0" step="0.1" data-extra="${extra.key}" data-efield="area" value="${extra.area ?? 0}"></label>
+       <label class="mini">volume L <input type="number" min="0" step="1" data-extra="${extra.key}" data-efield="volume" value="${extra.volume ?? 0}"></label>
+       <label class="inline"><input type="checkbox" data-extra="${extra.key}" data-efield="holdsLiquid"${extra.holdsLiquid ? " checked" : ""}> holds liquid</label>`;
+  return `<h4><input type="text" class="inline-name" data-extra="${extra.key}" data-efield="name" value="${esc(extra.name)}"></h4>
+    <select data-extra="${extra.key}" data-efield="kind">
+      <option value="custom"${isRing ? "" : " selected"}>Custom section</option>
+      <option value="stiffener_ring"${isRing ? " selected" : ""}>Stiffener ring</option>
+    </select>
+    ${geometry}
+    <button class="btn small danger" type="button" data-action="remove-extra" data-extra-key="${extra.key}">Remove section</button>`;
+}
+
+function renderSectionEditors() {
+  const core = SECTION_DEFS.map((def) =>
+    sectionBlockHtml(def.key, `<h4>${def.label}</h4>`, layerState[def.key])
+  ).join("");
+  const extras = extraSections
+    .map((extra) =>
+      sectionBlockHtml(extra.key, extraLabelHtml(extra), layerState[extra.key] || [])
+    )
+    .join("");
   $("section-editors").innerHTML =
     `<datalist id="mass-options">${MASS_OPTIONS.map((v) => `<option value="${v}">`).join("")}</datalist>` +
-    blocks;
+    core +
+    extras +
+    `<div class="add-section">
+       <button class="btn small" type="button" data-action="add-extra" data-kind="stiffener_ring">+ Stiffener ring</button>
+       <button class="btn small" type="button" data-action="add-extra" data-kind="custom">+ Custom section</button>
+     </div>`;
 }
 
 function refreshBadges(section) {
@@ -621,16 +684,78 @@ function bindSectionEditors() {
   };
 
   container.addEventListener("input", (event) => {
-    if (event.target.matches("input, select")) updateFromInput(event.target);
+    const target = event.target;
+    if (target.dataset.efield !== undefined) {
+      const extra = extraSections.find((s) => s.key === target.dataset.extra);
+      if (!extra) return;
+      const field = target.dataset.efield;
+      extra[field] =
+        target.type === "number"
+          ? parseFloat(target.value) || 0
+          : target.type === "checkbox"
+            ? target.checked
+            : target.value;
+      return;
+    }
+    if (target.matches("input, select")) updateFromInput(target);
   });
   container.addEventListener("change", (event) => {
-    if (event.target.matches("select")) updateFromInput(event.target);
+    const target = event.target;
+    if (target.dataset.efield === "kind") {
+      const extra = extraSections.find((s) => s.key === target.dataset.extra);
+      if (extra) {
+        extra.kind = target.value;
+        renderSectionEditors();
+      }
+      return;
+    }
+    if (target.matches("select")) updateFromInput(target);
   });
 
   container.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-action]");
     if (!button) return;
     const action = button.dataset.action;
+
+    if (action === "add-extra") {
+      extraSeq += 1;
+      const key = `extra-${extraSeq}`;
+      const kind = button.dataset.kind;
+      extraSections.push({
+        key,
+        name:
+          kind === "stiffener_ring"
+            ? `Stiffener ring ${extraSections.length + 1}`
+            : `Extra section ${extraSections.length + 1}`,
+        kind,
+        count: 1,
+        ringWidth: 100,
+        area: 0,
+        volume: 0,
+        holdsLiquid: false,
+      });
+      layerState[key] = [
+        {
+          reinforcement: "SM",
+          mass_g: 30,
+          count: 1,
+          glass: 100 / 11,
+          warp: 0.5,
+          angle: 90,
+          resin: resinState[0]?.name ?? "",
+        },
+      ];
+      renderSectionEditors();
+      return;
+    }
+    if (action === "remove-extra") {
+      const key = button.dataset.extraKey;
+      extraSections = extraSections.filter((s) => s.key !== key);
+      delete layerState[key];
+      renderSectionEditors();
+      return;
+    }
+
     const section = button.dataset.section;
     const rows = layerState[section];
     const index = Number(button.dataset.index);
@@ -743,7 +868,7 @@ function renderResult(data, note = "") {
 
   const sectionBlocks = data.sections
     .map(
-      (s) => `<h3>${s.name} <span class="hint">${fmt(s.area_m2)} m² · t = ${fmt(s.laminate.thickness_mm)} mm · glass ${fmt(s.laminate.glass_mass_kg_m2)} kg/m²</span></h3>
+      (s) => `<h3>${s.name} <span class="hint">${fmt(s.area_m2)} m² · t = ${fmt(s.laminate.thickness_mm)} mm · glass ${fmt(s.laminate.glass_mass_kg_m2)} kg/m² · ${fmt(s.volume_l, 1)} L${s.holds_liquid ? " · holds liquid" : ""}</span></h3>
       <details class="layers">
         <summary>Layer sequence (${s.laminate.layers.length} entries, inner → outer)</summary>
         <table class="checks">
@@ -767,7 +892,7 @@ function renderResult(data, note = "") {
   $("results").innerHTML = `
     <div class="result-head">
       <span class="badge ${data.overall_pass ? "pass" : "fail"}">${data.overall_pass ? "ELIGIBLE" : "NOT ELIGIBLE"}</span>
-      <span class="hint">${passed}/${total} checks passed · ${data.standard_edition}</span>
+      <span class="hint">${passed}/${total} checks passed · ${data.standard_edition} · capacity ${fmt(data.design.capacity.total_l, 0)} L</span>
     </div>
     ${note ? `<p class="note">${note}</p>` : ""}
     ${delta}

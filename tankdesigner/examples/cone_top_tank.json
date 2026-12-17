@@ -250,6 +250,7 @@
       }
     ]
   },
+  "extra_sections": [],
   "thermoplastic_liner": null,
   "wind_pressure_kn_m2": 0.0,
   "snow_load_kn_m2": 0.0,

@@ -103,3 +103,24 @@ def test_validate_flags_unknown_resin_reference():
     spec.sections["shell"][0].resin = "does-not-exist"
     errors = spec.validate()
     assert any("unknown resin" in e for e in errors)
+
+
+def test_extra_sections_round_trip():
+    from tankdesigner.models import ExtraSection, Layer
+
+    spec = default_spec()
+    spec.extra_sections.append(
+        ExtraSection(
+            name="Ring A",
+            kind="stiffener_ring",
+            layers=[Layer("CSM", 0.45, count=2)],
+            count=2,
+            ring_width_mm=120.0,
+        )
+    )
+    data = spec.to_dict()
+    restored = TankSpec.from_dict(data)
+    assert restored.extra_sections[0].name == "Ring A"
+    assert restored.extra_sections[0].kind == "stiffener_ring"
+    assert restored.extra_sections[0].count == 2
+    assert restored.to_dict() == data

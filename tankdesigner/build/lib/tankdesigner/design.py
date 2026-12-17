@@ -317,7 +317,9 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             )
         )
 
-    ls = H
+    ring_sections = [x for x in spec.extra_sections if x.kind == "stiffener_ring"]
+    ring_count = sum(x.count for x in ring_sections)
+    ls = H / (ring_count + 1) if ring_count else H
     if ls <= 6.0 * D:
         pc = (
             2.40
@@ -402,6 +404,8 @@ def design_tank(spec: TankSpec) -> DesignOutput:
         )
     )
 
+    shell_volume_l = math.pi * (D / 2.0) ** 2 * H / 1e6
+    shell_capacity_l = math.pi * (D / 2.0) ** 2 * h_liquid / 1e6
     sections.append(
         SectionResult(
             name="Shell",
@@ -410,6 +414,9 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             laminate=shell_lam,
             applied_unit_load=max(q_hoop, qx_strength_c),
             checks=shell_checks,
+            volume_l=shell_volume_l,
+            capacity_volume_l=shell_capacity_l,
+            holds_liquid=True,
         )
     )
     checks.extend(shell_checks)
@@ -523,6 +530,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             laminate=bottom_lam,
             applied_unit_load=q_hoop,
             checks=bottom_checks,
+            volume_l=_area_disc(D) * bottom_lam.thickness_mm,
         )
     )
     checks.extend(bottom_checks)
@@ -537,6 +545,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                 laminate=knuckle_lam,
                 applied_unit_load=qxk_max,
                 checks=knuckle_checks,
+                volume_l=knuckle_area * knuckle_lam.thickness_mm,
             )
         )
     else:
@@ -641,6 +650,13 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                 laminate=top_lam,
                 applied_unit_load=max(qx_cone, pc_cone),
                 checks=top_checks,
+                volume_l=(
+                    math.pi
+                    * (D / 2.0) ** 2
+                    * ((D / 2.0) * math.tan(math.radians(spec.cone_slope_deg)))
+                    / 3.0
+                    / 1e6
+                ),
             )
         )
         checks.extend(top_checks)
@@ -727,9 +743,73 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                 laminate=top_lam,
                 applied_unit_load=md,
                 checks=top_checks,
+                volume_l=_area_disc(D) * top_lam.thickness_mm,
             )
         )
         checks.extend(top_checks)
+
+    # =====================================================================
+    # Additional / optional sections (stiffener rings, custom sections)
+    # =====================================================================
+    for index, extra in enumerate(spec.extra_sections, start=1):
+        extra_lam = build_laminate(
+            extra.name, extra.layers, resins, factors.k_tension, resin_cap, liner_cap
+        )
+        extra_checks = [
+            check(
+                f"EXTRA{index}-TMIN",
+                "Minimum laminate thickness",
+                "8.5",
+                extra_lam.thickness_mm,
+                standards.MIN_LAMINATE_THICKNESS_MM,
+                "mm",
+                section=extra.name,
+                equation="t ≥ 3 mm",
+            ),
+            _symmetry_check(extra.name, extra.layers),
+            _sequence_check(extra.name, extra.layers),
+        ]
+        if extra.kind == "stiffener_ring":
+            area = math.pi * D * extra.ring_width_mm * extra.count / 1e6
+            volume_l = (
+                extra.ring_width_mm * extra_lam.thickness_mm * math.pi * D * extra.count / 1e6
+            )
+            second_moment = extra.ring_width_mm * extra_lam.thickness_mm**3 / 12.0
+            e_ring = extra_lam.directions["hoop"]["flexural_modulus_n_mm2"]
+            p_ring = max(p_ext, p_int)
+            stiffness_required = p_ring * ls * D**3 * factors.f_buckling / 24.0
+            extra_checks.append(
+                check(
+                    f"EXTRA{index}-RING",
+                    "Ring stiffener stiffness",
+                    "10.3.5 / Eq 24a",
+                    e_ring * second_moment,
+                    stiffness_required,
+                    "N·mm²",
+                    section=extra.name,
+                    details=f"L_S = {ls:.0f} mm, {ring_count} ring(s), I = b·t³/12, D_s ≈ D",
+                    equation="Es · Is ≥ pD · Ls · Ds³ · F / 24",
+                )
+            )
+            applied = stiffness_required
+        else:
+            area = extra.area_m2 or 0.0
+            volume_l = extra.volume_l or 0.0
+            applied = 0.0
+        sections.append(
+            SectionResult(
+                name=extra.name,
+                kind=extra.kind,
+                area_m2=area,
+                laminate=extra_lam,
+                applied_unit_load=applied,
+                checks=extra_checks,
+                volume_l=volume_l,
+                capacity_volume_l=volume_l if extra.holds_liquid else 0.0,
+                holds_liquid=extra.holds_liquid,
+            )
+        )
+        checks.extend(extra_checks)
 
     # =====================================================================
     # Global checks
@@ -770,12 +850,17 @@ def design_tank(spec: TankSpec) -> DesignOutput:
     ]
     checks.extend(global_checks)
 
+    capacity_l = sum(s.capacity_volume_l for s in sections)
     design = {
         "geometry": {
             "diameter_mm": D,
             "shell_height_mm": H,
             "knuckle_radius_mm": r,
             "liquid_level_mm": h_liquid,
+        },
+        "capacity": {
+            "total_l": capacity_l,
+            "total_m3": capacity_l / 1000.0,
         },
         "pressures_n_mm2": {
             "hydrostatic": p_hydro,

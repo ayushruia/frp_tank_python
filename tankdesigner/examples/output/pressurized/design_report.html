@@ -92,9 +92,43 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
 <table>
   <tr><th>Checks evaluated</th><td class="num">25</td><th>Checks passed</th><td class="num">25</td></tr>
   <tr><th>Tank diameter D</th><td class="num">1,200 mm</td><th>Shell height H</th><td class="num">1,500 mm</td></tr>
-  <tr><th>Design liquid volume</th><td class="num">1.58 m³</td><th>Liquid level</th><td class="num">1,400 mm</td></tr>
+  <tr><th>Liquid capacity (contributing sections)</th><td class="num">1,583 L (1.58 m³)</td><th>Liquid level</th><td class="num">1,400 mm</td></tr>
   <tr><th>Design pressure (internal)</th><td class="num">0.0437 N/mm²</td><th>External pressure</th><td class="num">0.0005 N/mm²</td></tr>
   <tr><th>Design temperature</th><td class="num">40 °C</td><th>Resin HDT</th><td class="num">70 °C</td></tr>
+</table>
+
+<h3>Section area, volume and capacity</h3>
+<table>
+  <tr><th>Section</th><th class="num">Surface area m²</th><th class="num">Volume L</th><th>Holds liquid</th><th class="num">Capacity contribution L</th></tr>
+  <tr>
+    <td>Shell</td>
+    <td class="num">5.65</td>
+    <td class="num">1,696.5</td>
+    <td>yes</td>
+    <td class="num">1,583.4</td>
+  </tr>
+  <tr>
+    <td>Bottom</td>
+    <td class="num">1.13</td>
+    <td class="num">6.2</td>
+    <td>no</td>
+    <td class="num">0.0</td>
+  </tr>
+  <tr>
+    <td>Knuckle</td>
+    <td class="num">0.15</td>
+    <td class="num">0.9</td>
+    <td>no</td>
+    <td class="num">0.0</td>
+  </tr>
+  <tr>
+    <td>Top cover</td>
+    <td class="num">1.13</td>
+    <td class="num">32.7</td>
+    <td>no</td>
+    <td class="num">0.0</td>
+  </tr>
+  <tr class="total"><td colspan="4">Total liquid capacity</td><td class="num">1,583.4</td></tr>
 </table>
 
 <h2>2. Design basis</h2>
@@ -125,7 +159,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
 </table>
 
 <h2>3. Sections and laminates</h2>
-<h3>3.1 Shell <span class="small">(shell · 5.65 m²)</span></h3>
+<h3>3.1 Shell <span class="small">(shell · 5.65 m² · 1,696.5 L · contributes to capacity)</span></h3>
 <table>
   <tr><th>Laminate</th><th class="num">Thickness<br>mm</th><th class="num">Glass<br>kg/m²</th><th class="num">Resin<br>kg/m²</th><th class="num">U<sub>lam</sub><br>N/mm</th><th class="num">X<sub>lam</sub><br>N/mm</th><th class="num">E tension<br>N/mm²</th><th class="num">E flexural<br>N/mm²</th><th class="num">ε<sub>d</sub><br>%</th><th class="num">All. load<br>N/mm</th></tr>
   <tr>
@@ -388,7 +422,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td><span class="tag pass">PASS</span></td>
   </tr>
 </table>
-<h3>3.2 Bottom <span class="small">(bottom · 1.13 m²)</span></h3>
+<h3>3.2 Bottom <span class="small">(bottom · 1.13 m² · 6.2 L)</span></h3>
 <table>
   <tr><th>Laminate</th><th class="num">Thickness<br>mm</th><th class="num">Glass<br>kg/m²</th><th class="num">Resin<br>kg/m²</th><th class="num">U<sub>lam</sub><br>N/mm</th><th class="num">X<sub>lam</sub><br>N/mm</th><th class="num">E tension<br>N/mm²</th><th class="num">E flexural<br>N/mm²</th><th class="num">ε<sub>d</sub><br>%</th><th class="num">All. load<br>N/mm</th></tr>
   <tr>
@@ -544,7 +578,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td><span class="tag pass">PASS</span></td>
   </tr>
 </table>
-<h3>3.3 Knuckle <span class="small">(knuckle · 0.15 m²)</span></h3>
+<h3>3.3 Knuckle <span class="small">(knuckle · 0.15 m² · 0.9 L)</span></h3>
 <table>
   <tr><th>Laminate</th><th class="num">Thickness<br>mm</th><th class="num">Glass<br>kg/m²</th><th class="num">Resin<br>kg/m²</th><th class="num">U<sub>lam</sub><br>N/mm</th><th class="num">X<sub>lam</sub><br>N/mm</th><th class="num">E tension<br>N/mm²</th><th class="num">E flexural<br>N/mm²</th><th class="num">ε<sub>d</sub><br>%</th><th class="num">All. load<br>N/mm</th></tr>
   <tr>
@@ -674,7 +708,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td><span class="tag pass">PASS</span></td>
   </tr>
 </table>
-<h3>3.4 Top cover <span class="small">(top · 1.13 m²)</span></h3>
+<h3>3.4 Top cover <span class="small">(top · 1.13 m² · 32.7 L)</span></h3>
 <table>
   <tr><th>Laminate</th><th class="num">Thickness<br>mm</th><th class="num">Glass<br>kg/m²</th><th class="num">Resin<br>kg/m²</th><th class="num">U<sub>lam</sub><br>N/mm</th><th class="num">X<sub>lam</sub><br>N/mm</th><th class="num">E tension<br>N/mm²</th><th class="num">E flexural<br>N/mm²</th><th class="num">ε<sub>d</sub><br>%</th><th class="num">All. load<br>N/mm</th></tr>
   <tr>

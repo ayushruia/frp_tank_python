@@ -220,6 +220,13 @@ See `examples/vertical_tank_open.json`. Key fields:
   filament winding carries no moulding charge), overhead/margin/tax percentages
   and currency. Each resin system carries its own price per kg.
 - `accessories`: `[{name, quantity, unit_price}]`.
+- `extra_sections`: additional sections of the design, e.g.
+  `{name, kind: "stiffener_ring" | "custom", layers, count, ring_width_mm,
+  area_m2, volume_l, holds_liquid}`. Stiffener rings also shorten the buckling
+  length of the shell (10.3.5). Every section in the result reports its surface
+  area, volume and whether its volume contributes to the liquid capacity –
+  e.g. a cone top has a volume but does not hold liquid, while a sump flagged
+  `holds_liquid` does.
 
 ## Calculations implemented
 
@@ -232,7 +239,8 @@ See `examples/vertical_tank_open.json`. Key fields:
 - 8.3/8.4 laminate design capacity (Eq 9, 10) and 8.4/8.5 laminate symmetry.
 - Lay-up sequence: CSM binding layer between dissimilar reinforcements; FW
   layers may be stacked (workshop lay-up practice, 7.3/15.4).
-- 10.2 shell membrane loads (Eq 11–14); 10.3 buckling (Eq 18, 21/22, 23).
+- 10.2 shell membrane loads (Eq 11–14); 10.3 buckling (Eq 18, 21/22, 23);
+  10.3.5 ring stiffener stiffness (Eq 24a).
 - 10.6.1 flat bottom knuckle (Eq 43–52).
 - 10.9.6 circular flat cover/pans (Eq 92, 96, 97).
 - 10.4.5 conical covers (Eq 35–37): a 15° cone top has a half apex angle of 75°;
@@ -262,6 +270,11 @@ trace it back to the standard.
 - The knuckle `k_n` in Eq 46 uses the first term only (conservative).
 - Test pressure defaults to 1,5 × PS + hydrostatic if not supplied; confirm with
   EN 13121-3 Annex C before testing.
+- Stiffener rings are modelled as rectangular GRP rings: I = b·t³/12 and
+  D_s ≈ D. Custom sections use the area and volume supplied by the user.
+- Liquid capacity is the sum of the volumes of sections flagged as holding
+  liquid; the shell contributes at the liquid level, a cone top or ring
+  contributes nothing. Material volumes (plates, rings) are area × thickness.
 - This is a design aid, not a substitute for independent review and the
   manufacturer's quality system.
 

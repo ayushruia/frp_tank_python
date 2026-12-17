@@ -136,3 +136,19 @@ def test_multiple_resins_payload(client, payload):
 def test_cache_headers_prevent_stale_assets(client):
     assert client.get("/").headers["cache-control"] == "no-store"
     assert "no-cache" in client.get("/static/app.js").headers["cache-control"]
+
+
+def test_extra_sections_in_payload(client, payload):
+    payload["extra_sections"] = [
+        {
+            "name": "Ring A",
+            "kind": "stiffener_ring",
+            "layers": [{"reinforcement": "CSM", "mass_kg_m2": 0.45, "count": 4}],
+            "count": 1,
+            "ring_width_mm": 120.0,
+        }
+    ]
+    response = client.post("/api/design", json=payload)
+    assert response.status_code == 200
+    body = response.json()
+    assert any(s["name"] == "Ring A" for s in body["sections"])

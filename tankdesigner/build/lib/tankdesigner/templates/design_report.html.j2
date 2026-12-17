@@ -36,9 +36,24 @@
 <table>
   <tr><th>Checks evaluated</th><td class="num">{{ check_count }}</td><th>Checks passed</th><td class="num">{{ check_passed }}</td></tr>
   <tr><th>Tank diameter D</th><td class="num">{{ design["geometry"]["diameter_mm"]|num(0) }} mm</td><th>Shell height H</th><td class="num">{{ design["geometry"]["shell_height_mm"]|num(0) }} mm</td></tr>
-  <tr><th>Design liquid volume</th><td class="num">{{ volume_m3|num(2) }} m³</td><th>Liquid level</th><td class="num">{{ design["geometry"]["liquid_level_mm"]|num(0) }} mm</td></tr>
+  <tr><th>Liquid capacity (contributing sections)</th><td class="num">{{ volume_l|num(0) }} L ({{ volume_m3|num(2) }} m³)</td><th>Liquid level</th><td class="num">{{ design["geometry"]["liquid_level_mm"]|num(0) }} mm</td></tr>
   <tr><th>Design pressure (internal)</th><td class="num">{{ design["pressures_n_mm2"]["internal_design"]|num(4) }} N/mm²</td><th>External pressure</th><td class="num">{{ design["pressures_n_mm2"]["external"]|num(4) }} N/mm²</td></tr>
   <tr><th>Design temperature</th><td class="num">{{ spec.design_temperature_c|num(0) }} °C</td><th>Resin HDT</th><td class="num">{{ spec.resin.hdt_c|num(0) }} °C</td></tr>
+</table>
+
+<h3>Section area, volume and capacity</h3>
+<table>
+  <tr><th>Section</th><th class="num">Surface area m²</th><th class="num">Volume L</th><th>Holds liquid</th><th class="num">Capacity contribution L</th></tr>
+  {% for s in sections %}
+  <tr>
+    <td>{{ s.name }}</td>
+    <td class="num">{{ s.area_m2|num(2) }}</td>
+    <td class="num">{{ s.volume_l|num(1) }}</td>
+    <td>{{ "yes" if s.holds_liquid else "no" }}</td>
+    <td class="num">{{ s.capacity_volume_l|num(1) }}</td>
+  </tr>
+  {% endfor %}
+  <tr class="total"><td colspan="4">Total liquid capacity</td><td class="num">{{ volume_l|num(1) }}</td></tr>
 </table>
 
 <h2>2. Design basis</h2>
@@ -70,7 +85,7 @@
 
 <h2>3. Sections and laminates</h2>
 {% for s in sections %}
-<h3>3.{{ loop.index }} {{ s.name }} <span class="small">({{ s.kind }} · {{ s.area_m2|num(2) }} m²)</span></h3>
+<h3>3.{{ loop.index }} {{ s.name }} <span class="small">({{ s.kind }} · {{ s.area_m2|num(2) }} m² · {{ s.volume_l|num(1) }} L{% if s.holds_liquid %} · contributes to capacity{% endif %})</span></h3>
 <table>
   <tr><th>Laminate</th><th class="num">Thickness<br>mm</th><th class="num">Glass<br>kg/m²</th><th class="num">Resin<br>kg/m²</th><th class="num">U<sub>lam</sub><br>N/mm</th><th class="num">X<sub>lam</sub><br>N/mm</th><th class="num">E tension<br>N/mm²</th><th class="num">E flexural<br>N/mm²</th><th class="num">ε<sub>d</sub><br>%</th><th class="num">All. load<br>N/mm</th></tr>
   <tr>

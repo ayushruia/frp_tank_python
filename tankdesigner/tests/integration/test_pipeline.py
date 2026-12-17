@@ -239,3 +239,100 @@ def test_design_with_surface_mat_layers():
         if l.item == "Glass – SM 30"
     )
     assert sm_line.unit_price == pytest.approx(spec.pricing.glass_price_sm_per_kg)
+
+
+def test_capacity_is_sum_of_contributing_sections():
+    result = run_design(default_spec(), include_pricing=False)
+    shell = next(s for s in result.sections if s.name == "Shell")
+    assert shell.holds_liquid is True
+    assert shell.volume_l > 0
+    assert result.design["capacity"]["total_l"] == pytest.approx(
+        shell.capacity_volume_l
+    )
+    # capacity uses the liquid level, not the full shell height
+    assert shell.capacity_volume_l < shell.volume_l
+
+
+def test_cone_top_volume_does_not_add_capacity():
+    spec = default_spec()
+    spec.top_type = "cone"
+    result = run_design(spec, include_pricing=False)
+    cone = next(s for s in result.sections if s.name == "Cone top")
+    assert cone.volume_l > 0
+    assert cone.holds_liquid is False
+    assert cone.capacity_volume_l == 0
+    shell = next(s for s in result.sections if s.name == "Shell")
+    assert result.design["capacity"]["total_l"] == pytest.approx(
+        shell.capacity_volume_l
+    )
+
+
+def test_stiffener_ring_section():
+    from tankdesigner.models import ExtraSection
+
+    spec = default_spec()
+    spec.vacuum_pressure_bar = 0.01
+    spec.extra_sections.append(
+        ExtraSection(
+            name="Stiffener ring 1",
+            kind="stiffener_ring",
+            layers=[Layer("CSM", 0.45, count=4)],
+            count=1,
+            ring_width_mm=120.0,
+        )
+    )
+    result = run_design(spec)
+    ring = next(s for s in result.sections if s.name == "Stiffener ring 1")
+    assert ring.volume_l > 0
+    assert ring.holds_liquid is False
+    ring_check = next(c for c in ring.checks if c.check_id == "EXTRA1-RING")
+    assert ring_check.required > 0
+    base = run_design(default_spec(), include_pricing=False)
+    assert result.design["capacity"]["total_l"] == pytest.approx(
+        base.design["capacity"]["total_l"]
+    )
+
+
+def test_stiffener_ring_stiffness_scales_with_layers():
+    from tankdesigner.models import ExtraSection
+
+    def build(count):
+        spec = default_spec()
+        spec.extra_sections.append(
+            ExtraSection(
+                name="Ring",
+                kind="stiffener_ring",
+                layers=[Layer("CSM", 0.45, count=count)],
+                ring_width_mm=150.0,
+            )
+        )
+        result = run_design(spec, include_pricing=False)
+        return next(
+            c.actual
+            for s in result.sections
+            for c in s.checks
+            if c.check_id == "EXTRA1-RING"
+        )
+
+    assert build(8) > build(4)
+
+
+def test_custom_section_can_hold_liquid():
+    from tankdesigner.models import ExtraSection
+
+    spec = default_spec()
+    spec.extra_sections.append(
+        ExtraSection(
+            name="Sump",
+            kind="custom",
+            layers=[Layer("CSM", 0.45, count=2)],
+            area_m2=0.5,
+            volume_l=200.0,
+            holds_liquid=True,
+        )
+    )
+    result = run_design(spec, include_pricing=False)
+    base = run_design(default_spec(), include_pricing=False)
+    assert result.design["capacity"]["total_l"] == pytest.approx(
+        base.design["capacity"]["total_l"] + 200.0
+    )
