@@ -98,6 +98,7 @@ function toggleTankTypeFields() {
     type !== "horizontal" || $("horizontal-support").value === "full"
   );
   $("bottom-type-label").classList.toggle("hidden", type !== "vertical");
+  $("knuckle-label").classList.toggle("hidden", type !== "vertical");
   $("top-type-label").classList.toggle("hidden", type === "horizontal");
   $("top-edge-label").classList.toggle("hidden", type === "horizontal");
   $("diameter-label").textContent =
