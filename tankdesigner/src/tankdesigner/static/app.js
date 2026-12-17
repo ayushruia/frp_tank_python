@@ -34,9 +34,12 @@ const REINFORCEMENT_PRODUCTS = [
 const GLASS_DENSITY_KG_M3 = 2560;
 
 const PRICING_FIELDS = {
-  glass_price_csm_per_kg: "price-glass-csm",
-  glass_price_wr_per_kg: "price-glass-wr",
-  glass_price_fw_per_kg: "price-glass-fw",
+  glass_price_csm300_per_kg: "price-glass-csm300",
+  glass_price_csm450_per_kg: "price-glass-csm450",
+  glass_price_csm600_per_kg: "price-glass-csm600",
+  glass_price_wr610_per_kg: "price-glass-wr610",
+  glass_price_wr810_per_kg: "price-glass-wr810",
+  glass_price_cr_per_kg: "price-glass-cr",
   hand_moulding_rate_per_m2: "moulding-rate",
   overhead_pct: "overhead",
   margin_pct: "margin",
@@ -705,6 +708,7 @@ function checksTable(checks) {
         <td>${c.title}${c.details ? `<div class="small">${c.details}</div>` : ""}</td>
         <td class="mono">${c.clause}${c.equation ? `<div class="eq">${c.equation}</div>` : ""}</td>
         <td class="num">${fmt(c.actual, 4)}</td>
+        <td class="crit">${c.criterion}</td>
         <td class="num">${fmt(c.required, 4)}</td>
         <td>${c.unit}</td>
         <td class="num">${c.margin === null ? "–" : fmt(c.margin * 100, 1) + " %"}</td>
@@ -714,7 +718,7 @@ function checksTable(checks) {
     .join("");
   return `<table class="checks">
     <thead><tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th>
-    <th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr></thead>
+    <th>Crit.</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr></thead>
     <tbody>${rows}</tbody></table>`;
 }
 

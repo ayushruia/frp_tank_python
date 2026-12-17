@@ -261,12 +261,13 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
 
 <h3>Validation checks – Shell</h3>
 <table>
-  <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
+  <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th>Crit.</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
   <tr>
     <td>SHELL-HOOP</td>
     <td>Shell circumferential membrane strength<div class="small">q_phi = p_D * D / 2 with p_D = 0.0275 N/mm^2</div></td>
     <td>10.2.1 / Eq 11<div class="eq mono">qφ = pD · D / 2 ≤ all.Uφ</div></td>
     <td class="num">27.4680</td>
+    <td style="text-align:center">≤</td>
     <td class="num">119.7857</td>
     <td>N/mm</td>
     <td class="num">336.1 %</td>
@@ -277,6 +278,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>Shell axial membrane strength (worst of tension/compression)<div class="small">q_x,p=13.734; q_x,M=0.000; q_x,w=0.373 N/mm</div></td>
     <td>10.2.2 / Eq 12-14, 17<div class="eq mono">qx = qx,p + qx,M + qx,w ≤ all.Ux</div></td>
     <td class="num">14.1066</td>
+    <td style="text-align:center">≤</td>
     <td class="num">119.7857</td>
     <td>N/mm</td>
     <td class="num">749.1 %</td>
@@ -287,6 +289,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>Shell axial (compressive) buckling<div class="small">u_c=94.187 N/mm, q_x,c=0.373 N/mm</div></td>
     <td>10.3.2 / Eq 18<div class="eq mono">uc = k · √(Eφb · Ex) · t² / D ; k = 0,84 / (1 + D/(200·t)) ; uc / qx,c ≥ F</div></td>
     <td class="num">252.7934</td>
+    <td style="text-align:center">≥</td>
     <td class="num">5.3561</td>
     <td>-</td>
     <td class="num">4,619.7 %</td>
@@ -297,6 +300,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>Minimum laminate thickness</td>
     <td>8.5<div class="eq mono">t ≥ 3 mm</div></td>
     <td class="num">8.5445</td>
+    <td style="text-align:center">≥</td>
     <td class="num">3.0000</td>
     <td>mm</td>
     <td class="num">184.8 %</td>
@@ -307,6 +311,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>Laminate symmetry about the mid-plane</td>
     <td>8.4, 8.5<div class="eq mono">layer(i) = layer(n + 1 − i) for all i</div></td>
     <td class="num">0.0000</td>
+    <td style="text-align:center">≤</td>
     <td class="num">0.0000</td>
     <td>pairs</td>
     <td class="num">inf %</td>
@@ -317,6 +322,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>Lay-up sequence: CSM binding layer between dissimilar reinforcements</td>
     <td>7.3, 15.4 (lay-up practice)<div class="eq mono">non-CSM layers may be adjacent only when both are FW</div></td>
     <td class="num">0.0000</td>
+    <td style="text-align:center">≤</td>
     <td class="num">0.0000</td>
     <td>violations</td>
     <td class="num">inf %</td>
@@ -327,6 +333,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>Strain during pressure test<div class="small">test pressure 0.0275 N/mm^2 (gauge + head)</div></td>
     <td>8.2.5<div class="eq mono">εtest = 100 · qtest / Xlam ≤ εallow</div></td>
     <td class="num">0.0409</td>
+    <td style="text-align:center">≤</td>
     <td class="num">0.3000</td>
     <td>%</td>
     <td class="num">632.6 %</td>
@@ -417,12 +424,13 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
 
 <h3>Validation checks – Bottom</h3>
 <table>
-  <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
+  <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th>Crit.</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
   <tr>
     <td>BOTTOM-TMIN</td>
     <td>Minimum bottom laminate thickness</td>
     <td>8.5<div class="eq mono">t ≥ 3 mm</div></td>
     <td class="num">4.9497</td>
+    <td style="text-align:center">≥</td>
     <td class="num">3.0000</td>
     <td>mm</td>
     <td class="num">65.0 %</td>
@@ -433,6 +441,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>Laminate symmetry about the mid-plane</td>
     <td>8.4, 8.5<div class="eq mono">layer(i) = layer(n + 1 − i) for all i</div></td>
     <td class="num">0.0000</td>
+    <td style="text-align:center">≤</td>
     <td class="num">0.0000</td>
     <td>pairs</td>
     <td class="num">inf %</td>
@@ -443,6 +452,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>Lay-up sequence: CSM binding layer between dissimilar reinforcements</td>
     <td>7.3, 15.4 (lay-up practice)<div class="eq mono">non-CSM layers may be adjacent only when both are FW</div></td>
     <td class="num">0.0000</td>
+    <td style="text-align:center">≤</td>
     <td class="num">0.0000</td>
     <td>violations</td>
     <td class="num">inf %</td>
@@ -453,6 +463,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>Circumferential unit load at bottom</td>
     <td>10.6.1.2 / Eq 11<div class="eq mono">qφ = pD · D / 2 ≤ all.Uφ</div></td>
     <td class="num">27.4680</td>
+    <td style="text-align:center">≤</td>
     <td class="num">62.4286</td>
     <td>N/mm</td>
     <td class="num">127.3 %</td>
@@ -517,12 +528,13 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
 
 <h3>Validation checks – Knuckle</h3>
 <table>
-  <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
+  <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th>Crit.</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
   <tr>
     <td>KNUCKLE-TMIN</td>
     <td>Minimum knuckle laminate thickness</td>
     <td>8.5<div class="eq mono">t ≥ 3 mm</div></td>
     <td class="num">5.2539</td>
+    <td style="text-align:center">≥</td>
     <td class="num">3.0000</td>
     <td>mm</td>
     <td class="num">75.1 %</td>
@@ -533,6 +545,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>Laminate symmetry about the mid-plane</td>
     <td>8.4, 8.5<div class="eq mono">layer(i) = layer(n + 1 − i) for all i</div></td>
     <td class="num">0.0000</td>
+    <td style="text-align:center">≤</td>
     <td class="num">0.0000</td>
     <td>pairs</td>
     <td class="num">inf %</td>
@@ -543,6 +556,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>Lay-up sequence: CSM binding layer between dissimilar reinforcements</td>
     <td>7.3, 15.4 (lay-up practice)<div class="eq mono">non-CSM layers may be adjacent only when both are FW</div></td>
     <td class="num">0.0000</td>
+    <td style="text-align:center">≤</td>
     <td class="num">0.0000</td>
     <td>violations</td>
     <td class="num">inf %</td>
@@ -553,6 +567,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>Axial unit load at shell/bottom knuckle<div class="small">q_xk=39.554 N/mm plus global axial loads</div></td>
     <td>10.6.1.2-10.6.1.3 / Eq 43-52<div class="eq mono">qxk,max = WD/(π·D) ± 4·MD/(π·D²) ± qxk ≤ all.Ux,knuckle</div></td>
     <td class="num">39.9265</td>
+    <td style="text-align:center">≤</td>
     <td class="num">56.2500</td>
     <td>N/mm</td>
     <td class="num">40.9 %</td>
@@ -562,12 +577,13 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
 
 <h2>4. Global validation checks</h2>
 <table>
-  <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
+  <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th>Crit.</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
   <tr>
     <td>GLOBAL-HDT</td>
     <td>Resin HDT vs design temperature</td>
     <td>7.2<div class="eq mono">HDT ≥ TS + 20 °C (TS ≤ 60 °C) ; HDT ≥ TS + 40 °C (TS &gt; 60 °C)</div></td>
     <td class="num">70.0000</td>
+    <td style="text-align:center">≥</td>
     <td class="num">60.0000</td>
     <td>C</td>
     <td class="num">16.7 %</td>
@@ -578,6 +594,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>Overall design factor K not below Table 6 minimum<div class="small">A1=1.3, A2=1.15, A3=1.267, A5(tension)=2</div></td>
     <td>7.8.4.2 / Table 6<div class="eq mono">K = 2 · A1 · A2 · A3 · A4 · A5 ≥ Kmin (Table 6)</div></td>
     <td class="num">8.0000</td>
+    <td style="text-align:center">≥</td>
     <td class="num">8.0000</td>
     <td>-</td>
     <td class="num">0.0 %</td>
@@ -588,6 +605,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>Buckling design factor F not below Table 6 minimum</td>
     <td>7.8.4.2 / Table 6<div class="eq mono">F = 2 · A1 · A2 · A3 · A4 · √A5 ≥ Fmin (Table 6)</div></td>
     <td class="num">5.3561</td>
+    <td style="text-align:center">≥</td>
     <td class="num">4.0000</td>
     <td>-</td>
     <td class="num">33.9 %</td>

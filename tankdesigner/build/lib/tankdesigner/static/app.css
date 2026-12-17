@@ -123,3 +123,5 @@ label.mini input { width: 70px; min-width: 0; }
 .eq { font-size: 10px; color: var(--muted); margin-top: 2px; font-weight: normal; white-space: normal; }
 
 .layer-table input:disabled { background: #eef2f7; color: var(--muted); cursor: not-allowed; }
+
+.crit { text-align: center; font-weight: bold; color: var(--muted); }

@@ -123,13 +123,14 @@
 
 <h3>Validation checks – {{ s.name }}</h3>
 <table>
-  <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
+  <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th>Crit.</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
   {% for c in s.checks %}
   <tr>
     <td>{{ c.check_id }}</td>
     <td>{{ c.title }}{% if c.details %}<div class="small">{{ c.details }}</div>{% endif %}</td>
     <td>{{ c.clause }}{% if c.equation %}<div class="eq mono">{{ c.equation }}</div>{% endif %}</td>
     <td class="num">{{ c.actual|val(4) }}</td>
+    <td style="text-align:center">{{ c.criterion }}</td>
     <td class="num">{{ c.required|val(4) }}</td>
     <td>{{ c.unit }}</td>
     <td class="num">{{ (c.margin * 100)|val(1) }} %</td>
@@ -141,13 +142,14 @@
 
 <h2>4. Global validation checks</h2>
 <table>
-  <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
+  <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th>Crit.</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
   {% for c in global_checks %}
   <tr>
     <td>{{ c.check_id }}</td>
     <td>{{ c.title }}{% if c.details %}<div class="small">{{ c.details }}</div>{% endif %}</td>
     <td>{{ c.clause }}{% if c.equation %}<div class="eq mono">{{ c.equation }}</div>{% endif %}</td>
     <td class="num">{{ c.actual|val(4) }}</td>
+    <td style="text-align:center">{{ c.criterion }}</td>
     <td class="num">{{ c.required|val(4) }}</td>
     <td>{{ c.unit }}</td>
     <td class="num">{{ (c.margin * 100)|val(1) }} %</td>

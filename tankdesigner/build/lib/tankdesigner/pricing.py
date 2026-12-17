@@ -40,6 +40,32 @@ def _line(
 HAND_LAYERED_REINFORCEMENTS = {"CSM", "WR"}
 
 
+def glass_product_label(reinforcement: str, mass_kg_m2: float) -> str:
+    """Human label of the glass product, e.g. 'CSM 450' or 'CR'."""
+    if reinforcement == "FW":
+        return "CR"
+    return f"{reinforcement} {round(mass_kg_m2 * 1000)}"
+
+
+def glass_unit_price(
+    pricing: PricingInput, reinforcement: str, mass_kg_m2: float
+) -> float:
+    """Price per kg for a glass product (CR has a single fixed rate)."""
+    grams = round(mass_kg_m2 * 1000)
+    if reinforcement == "FW":
+        return pricing.glass_price_cr_per_kg
+    if reinforcement == "CSM":
+        return {
+            300: pricing.glass_price_csm300_per_kg,
+            450: pricing.glass_price_csm450_per_kg,
+            600: pricing.glass_price_csm600_per_kg,
+        }.get(grams, pricing.glass_price_csm450_per_kg)
+    return {
+        610: pricing.glass_price_wr610_per_kg,
+        810: pricing.glass_price_wr810_per_kg,
+    }.get(grams, pricing.glass_price_wr610_per_kg)
+
+
 def hand_layup_area_m2(section: SectionResult) -> float:
     """Moulded area of a section: section area times the number of hand
     moulding layers (counted as layer-equivalents, FW excluded)."""
@@ -62,26 +88,20 @@ def price_design(spec: TankSpec, sections: list[SectionResult]) -> PricingResult
 
         lines: list[CostLine] = []
 
-        # Glass is priced per reinforcement type (CSM / WR / CR-FW).
-        glass_by_type: dict[str, float] = {}
+        # Glass is priced per product (CSM 300/450/600, WR 610/810, CR).
+        glass_by_product: dict[tuple[str, float], float] = {}
         for layer in lam.layers:
-            glass_by_type[layer.reinforcement] = (
-                glass_by_type.get(layer.reinforcement, 0.0) + layer.glass_mass_kg_m2
-            )
-        glass_prices = {
-            "CSM": pricing.glass_price_csm_per_kg,
-            "WR": pricing.glass_price_wr_per_kg,
-            "FW": pricing.glass_price_fw_per_kg,
-        }
-        for reinforcement, mass_per_m2 in glass_by_type.items():
+            key = (layer.reinforcement, round(layer.mass_kg_m2, 3))
+            glass_by_product[key] = glass_by_product.get(key, 0.0) + layer.glass_mass_kg_m2
+        for (reinforcement, mass), mass_per_m2 in glass_by_product.items():
             quantity = mass_per_m2 * area * (1.0 + pricing.glass_wastage_pct / 100.0)
             lines.append(
                 _line(
                     "Glass reinforcement",
-                    f"Glass – {reinforcement}",
+                    f"Glass – {glass_product_label(reinforcement, mass)}",
                     quantity,
                     "kg",
-                    glass_prices.get(reinforcement, pricing.glass_price_csm_per_kg),
+                    glass_unit_price(pricing, reinforcement, mass),
                 )
             )
 

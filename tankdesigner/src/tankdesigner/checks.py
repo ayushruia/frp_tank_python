@@ -43,4 +43,5 @@ def check(
         details=details,
         section=section,
         equation=equation,
+        criterion="≥" if greater_or_equal else "≤",
     )

@@ -142,9 +142,12 @@ class PricingInput:
     """User-supplied economics.  All prices are per kilogram unless stated."""
 
     currency: str = "INR"
-    glass_price_csm_per_kg: float = 180.0
-    glass_price_wr_per_kg: float = 200.0
-    glass_price_fw_per_kg: float = 220.0
+    glass_price_csm300_per_kg: float = 170.0
+    glass_price_csm450_per_kg: float = 180.0
+    glass_price_csm600_per_kg: float = 190.0
+    glass_price_wr610_per_kg: float = 210.0
+    glass_price_wr810_per_kg: float = 230.0
+    glass_price_cr_per_kg: float = 260.0
     resin_wastage_pct: float = 5.0
     glass_wastage_pct: float = 5.0
     hand_moulding_rate_per_m2: float = 150.0
@@ -470,6 +473,7 @@ class CheckResult:
     details: str = ""
     section: str = ""
     equation: str = ""
+    criterion: str = "≥"  # "≥" actual must reach required, "≤" actual must not exceed required
 
     def to_dict(self) -> dict[str, Any]:
         return {f: getattr(self, f) for f in self.__dataclass_fields__}

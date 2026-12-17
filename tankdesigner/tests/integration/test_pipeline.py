@@ -206,3 +206,14 @@ def test_cone_top_reinforcement_governs_axial_check():
     spec.sections["top"] = [Layer("CSM", 0.45, count=20, glass_content_pct=30.0)]
     thick = run_design(spec)
     assert next(c for c in thick.checks if c.check_id == "CONE-AXL").passed
+
+
+def test_checks_declare_comparison_direction():
+    result = run_design(default_spec(), include_pricing=False)
+    hoop = next(c for c in result.checks if c.check_id == "SHELL-HOOP")
+    assert hoop.criterion == "≤"
+    assert hoop.actual <= hoop.required
+    buckling = next(c for c in result.checks if c.check_id == "SHELL-BUCK-AX")
+    assert buckling.criterion == "≥"
+    hdt = next(c for c in result.checks if c.check_id == "GLOBAL-HDT")
+    assert hdt.criterion == "≥"

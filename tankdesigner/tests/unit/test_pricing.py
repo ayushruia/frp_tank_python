@@ -73,14 +73,35 @@ def test_material_wastage_applied():
 
 def test_glass_prices_differ_by_reinforcement_type():
     spec = default_spec()
-    spec.pricing.glass_price_csm_per_kg = 100.0
-    spec.pricing.glass_price_wr_per_kg = 300.0
+    spec.pricing.glass_price_csm450_per_kg = 100.0
+    spec.pricing.glass_price_wr610_per_kg = 300.0
     result = run_design(spec, include_gad=False)
     shell_cost = next(c for c in result.pricing.section_costs if c.section == "Shell")
-    csm = next(l for l in shell_cost.lines if l.item == "Glass – CSM")
-    wr = next(l for l in shell_cost.lines if l.item == "Glass – WR")
+    csm = next(l for l in shell_cost.lines if l.item == "Glass – CSM 450")
+    wr = next(l for l in shell_cost.lines if l.item == "Glass – WR 610")
     assert csm.unit_price == pytest.approx(100.0)
     assert wr.unit_price == pytest.approx(300.0)
+
+
+def test_glass_unit_price_per_product():
+    from tankdesigner.models import PricingInput
+    from tankdesigner.pricing import glass_unit_price
+
+    p = PricingInput(
+        glass_price_csm300_per_kg=1.0,
+        glass_price_csm450_per_kg=2.0,
+        glass_price_csm600_per_kg=3.0,
+        glass_price_wr610_per_kg=4.0,
+        glass_price_wr810_per_kg=5.0,
+        glass_price_cr_per_kg=6.0,
+    )
+    assert glass_unit_price(p, "CSM", 0.3) == 1.0
+    assert glass_unit_price(p, "CSM", 0.45) == 2.0
+    assert glass_unit_price(p, "CSM", 0.6) == 3.0
+    assert glass_unit_price(p, "WR", 0.61) == 4.0
+    assert glass_unit_price(p, "WR", 0.81) == 5.0
+    assert glass_unit_price(p, "FW", 0.5) == 6.0
+    assert glass_unit_price(p, "FW", 1.0) == 6.0
 
 
 def test_tax_and_currency(priced):

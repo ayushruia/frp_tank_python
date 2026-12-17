@@ -202,9 +202,12 @@
     ],
     "pricing": {
       "currency": "INR",
-      "glass_price_csm_per_kg": 180.0,
-      "glass_price_wr_per_kg": 200.0,
-      "glass_price_fw_per_kg": 220.0,
+      "glass_price_csm300_per_kg": 170.0,
+      "glass_price_csm450_per_kg": 180.0,
+      "glass_price_csm600_per_kg": 190.0,
+      "glass_price_wr610_per_kg": 210.0,
+      "glass_price_wr810_per_kg": 230.0,
+      "glass_price_cr_per_kg": 260.0,
       "resin_wastage_pct": 5.0,
       "glass_wastage_pct": 5.0,
       "hand_moulding_rate_per_m2": 150.0,
@@ -410,7 +413,8 @@
           "margin": 3.360918679398365,
           "details": "q_phi = p_D * D / 2 with p_D = 0.0275 N/mm^2",
           "section": "Shell",
-          "equation": "q\u03c6 = pD \u00b7 D / 2 \u2264 all.U\u03c6"
+          "equation": "q\u03c6 = pD \u00b7 D / 2 \u2264 all.U\u03c6",
+          "criterion": "\u2264"
         },
         {
           "check_id": "SHELL-AXL",
@@ -423,7 +427,8 @@
           "margin": 7.491475752316042,
           "details": "q_x,p=13.734; q_x,M=0.000; q_x,w=0.373 N/mm",
           "section": "Shell",
-          "equation": "qx = qx,p + qx,M + qx,w \u2264 all.Ux"
+          "equation": "qx = qx,p + qx,M + qx,w \u2264 all.Ux",
+          "criterion": "\u2264"
         },
         {
           "check_id": "SHELL-BUCK-AX",
@@ -436,7 +441,8 @@
           "margin": 46.197311954073335,
           "details": "u_c=94.187 N/mm, q_x,c=0.373 N/mm",
           "section": "Shell",
-          "equation": "uc = k \u00b7 \u221a(E\u03c6b \u00b7 Ex) \u00b7 t\u00b2 / D ; k = 0,84 / (1 + D/(200\u00b7t)) ; uc / qx,c \u2265 F"
+          "equation": "uc = k \u00b7 \u221a(E\u03c6b \u00b7 Ex) \u00b7 t\u00b2 / D ; k = 0,84 / (1 + D/(200\u00b7t)) ; uc / qx,c \u2265 F",
+          "criterion": "\u2265"
         },
         {
           "check_id": "SHELL-TMIN",
@@ -449,7 +455,8 @@
           "margin": 1.8481770833333333,
           "details": "",
           "section": "Shell",
-          "equation": "t \u2265 3 mm"
+          "equation": "t \u2265 3 mm",
+          "criterion": "\u2265"
         },
         {
           "check_id": "SYM-SHELL",
@@ -462,7 +469,8 @@
           "margin": Infinity,
           "details": "",
           "section": "Shell",
-          "equation": "layer(i) = layer(n + 1 \u2212 i) for all i"
+          "equation": "layer(i) = layer(n + 1 \u2212 i) for all i",
+          "criterion": "\u2264"
         },
         {
           "check_id": "SEQ-SHELL",
@@ -475,7 +483,8 @@
           "margin": Infinity,
           "details": "",
           "section": "Shell",
-          "equation": "non-CSM layers may be adjacent only when both are FW"
+          "equation": "non-CSM layers may be adjacent only when both are FW",
+          "criterion": "\u2264"
         },
         {
           "check_id": "SHELL-TEST",
@@ -488,7 +497,8 @@
           "margin": 6.326343381389252,
           "details": "test pressure 0.0275 N/mm^2 (gauge + head)",
           "section": "Shell",
-          "equation": "\u03b5test = 100 \u00b7 qtest / Xlam \u2264 \u03b5allow"
+          "equation": "\u03b5test = 100 \u00b7 qtest / Xlam \u2264 \u03b5allow",
+          "criterion": "\u2264"
         }
       ]
     },
@@ -583,7 +593,8 @@
           "margin": 0.6499131944444445,
           "details": "",
           "section": "Bottom",
-          "equation": "t \u2265 3 mm"
+          "equation": "t \u2265 3 mm",
+          "criterion": "\u2265"
         },
         {
           "check_id": "SYM-BOTTOM",
@@ -596,7 +607,8 @@
           "margin": Infinity,
           "details": "",
           "section": "Bottom",
-          "equation": "layer(i) = layer(n + 1 \u2212 i) for all i"
+          "equation": "layer(i) = layer(n + 1 \u2212 i) for all i",
+          "criterion": "\u2264"
         },
         {
           "check_id": "SEQ-BOTTOM",
@@ -609,7 +621,8 @@
           "margin": Infinity,
           "details": "",
           "section": "Bottom",
-          "equation": "non-CSM layers may be adjacent only when both are FW"
+          "equation": "non-CSM layers may be adjacent only when both are FW",
+          "criterion": "\u2264"
         },
         {
           "check_id": "BOTTOM-HOOP",
@@ -622,7 +635,8 @@
           "margin": 1.272774553246375,
           "details": "",
           "section": "Bottom",
-          "equation": "q\u03c6 = pD \u00b7 D / 2 \u2264 all.U\u03c6"
+          "equation": "q\u03c6 = pD \u00b7 D / 2 \u2264 all.U\u03c6",
+          "criterion": "\u2264"
         }
       ]
     },
@@ -689,7 +703,8 @@
           "margin": 0.751302083333333,
           "details": "",
           "section": "Knuckle",
-          "equation": "t \u2265 3 mm"
+          "equation": "t \u2265 3 mm",
+          "criterion": "\u2265"
         },
         {
           "check_id": "SYM-KNUCKLE",
@@ -702,7 +717,8 @@
           "margin": Infinity,
           "details": "",
           "section": "Knuckle",
-          "equation": "layer(i) = layer(n + 1 \u2212 i) for all i"
+          "equation": "layer(i) = layer(n + 1 \u2212 i) for all i",
+          "criterion": "\u2264"
         },
         {
           "check_id": "SEQ-KNUCKLE",
@@ -715,7 +731,8 @@
           "margin": Infinity,
           "details": "",
           "section": "Knuckle",
-          "equation": "non-CSM layers may be adjacent only when both are FW"
+          "equation": "non-CSM layers may be adjacent only when both are FW",
+          "criterion": "\u2264"
         },
         {
           "check_id": "KNUCKLE-AXL",
@@ -728,7 +745,8 @@
           "margin": 0.40883860710088027,
           "details": "q_xk=39.554 N/mm plus global axial loads",
           "section": "Knuckle",
-          "equation": "qxk,max = WD/(\u03c0\u00b7D) \u00b1 4\u00b7MD/(\u03c0\u00b7D\u00b2) \u00b1 qxk \u2264 all.Ux,knuckle"
+          "equation": "qxk,max = WD/(\u03c0\u00b7D) \u00b1 4\u00b7MD/(\u03c0\u00b7D\u00b2) \u00b1 qxk \u2264 all.Ux,knuckle",
+          "criterion": "\u2264"
         }
       ]
     },
@@ -795,7 +813,8 @@
           "margin": Infinity,
           "details": "\u03a6 = 75\u00b0 (slope 15\u00b0), \u03b1b = 0.233, \u03b2b = 0.464",
           "section": "Cone top",
-          "equation": "qx = \u03b1b \u00b7 pD \u00b7 1/(sin\u03a6\u00b7cos\u03a6) \u00b7 (D/tk)^(1+\u03b2b) \u00b7 tk \u2264 all.Ux"
+          "equation": "qx = \u03b1b \u00b7 pD \u00b7 1/(sin\u03a6\u00b7cos\u03a6) \u00b7 (D/tk)^(1+\u03b2b) \u00b7 tk \u2264 all.Ux",
+          "criterion": "\u2264"
         },
         {
           "check_id": "CONE-TMIN",
@@ -808,7 +827,8 @@
           "margin": 0.40104166666666674,
           "details": "",
           "section": "Cone top",
-          "equation": "t \u2265 3 mm"
+          "equation": "t \u2265 3 mm",
+          "criterion": "\u2265"
         },
         {
           "check_id": "SYM-CONE-TOP",
@@ -821,7 +841,8 @@
           "margin": Infinity,
           "details": "",
           "section": "Cone top",
-          "equation": "layer(i) = layer(n + 1 \u2212 i) for all i"
+          "equation": "layer(i) = layer(n + 1 \u2212 i) for all i",
+          "criterion": "\u2264"
         },
         {
           "check_id": "SEQ-CONE-TOP",
@@ -834,7 +855,8 @@
           "margin": Infinity,
           "details": "",
           "section": "Cone top",
-          "equation": "non-CSM layers may be adjacent only when both are FW"
+          "equation": "non-CSM layers may be adjacent only when both are FW",
+          "criterion": "\u2264"
         }
       ]
     }
@@ -851,7 +873,8 @@
       "margin": 3.360918679398365,
       "details": "q_phi = p_D * D / 2 with p_D = 0.0275 N/mm^2",
       "section": "Shell",
-      "equation": "q\u03c6 = pD \u00b7 D / 2 \u2264 all.U\u03c6"
+      "equation": "q\u03c6 = pD \u00b7 D / 2 \u2264 all.U\u03c6",
+      "criterion": "\u2264"
     },
     {
       "check_id": "SHELL-AXL",
@@ -864,7 +887,8 @@
       "margin": 7.491475752316042,
       "details": "q_x,p=13.734; q_x,M=0.000; q_x,w=0.373 N/mm",
       "section": "Shell",
-      "equation": "qx = qx,p + qx,M + qx,w \u2264 all.Ux"
+      "equation": "qx = qx,p + qx,M + qx,w \u2264 all.Ux",
+      "criterion": "\u2264"
     },
     {
       "check_id": "SHELL-BUCK-AX",
@@ -877,7 +901,8 @@
       "margin": 46.197311954073335,
       "details": "u_c=94.187 N/mm, q_x,c=0.373 N/mm",
       "section": "Shell",
-      "equation": "uc = k \u00b7 \u221a(E\u03c6b \u00b7 Ex) \u00b7 t\u00b2 / D ; k = 0,84 / (1 + D/(200\u00b7t)) ; uc / qx,c \u2265 F"
+      "equation": "uc = k \u00b7 \u221a(E\u03c6b \u00b7 Ex) \u00b7 t\u00b2 / D ; k = 0,84 / (1 + D/(200\u00b7t)) ; uc / qx,c \u2265 F",
+      "criterion": "\u2265"
     },
     {
       "check_id": "SHELL-TMIN",
@@ -890,7 +915,8 @@
       "margin": 1.8481770833333333,
       "details": "",
       "section": "Shell",
-      "equation": "t \u2265 3 mm"
+      "equation": "t \u2265 3 mm",
+      "criterion": "\u2265"
     },
     {
       "check_id": "SYM-SHELL",
@@ -903,7 +929,8 @@
       "margin": Infinity,
       "details": "",
       "section": "Shell",
-      "equation": "layer(i) = layer(n + 1 \u2212 i) for all i"
+      "equation": "layer(i) = layer(n + 1 \u2212 i) for all i",
+      "criterion": "\u2264"
     },
     {
       "check_id": "SEQ-SHELL",
@@ -916,7 +943,8 @@
       "margin": Infinity,
       "details": "",
       "section": "Shell",
-      "equation": "non-CSM layers may be adjacent only when both are FW"
+      "equation": "non-CSM layers may be adjacent only when both are FW",
+      "criterion": "\u2264"
     },
     {
       "check_id": "SHELL-TEST",
@@ -929,7 +957,8 @@
       "margin": 6.326343381389252,
       "details": "test pressure 0.0275 N/mm^2 (gauge + head)",
       "section": "Shell",
-      "equation": "\u03b5test = 100 \u00b7 qtest / Xlam \u2264 \u03b5allow"
+      "equation": "\u03b5test = 100 \u00b7 qtest / Xlam \u2264 \u03b5allow",
+      "criterion": "\u2264"
     },
     {
       "check_id": "BOTTOM-TMIN",
@@ -942,7 +971,8 @@
       "margin": 0.6499131944444445,
       "details": "",
       "section": "Bottom",
-      "equation": "t \u2265 3 mm"
+      "equation": "t \u2265 3 mm",
+      "criterion": "\u2265"
     },
     {
       "check_id": "SYM-BOTTOM",
@@ -955,7 +985,8 @@
       "margin": Infinity,
       "details": "",
       "section": "Bottom",
-      "equation": "layer(i) = layer(n + 1 \u2212 i) for all i"
+      "equation": "layer(i) = layer(n + 1 \u2212 i) for all i",
+      "criterion": "\u2264"
     },
     {
       "check_id": "SEQ-BOTTOM",
@@ -968,7 +999,8 @@
       "margin": Infinity,
       "details": "",
       "section": "Bottom",
-      "equation": "non-CSM layers may be adjacent only when both are FW"
+      "equation": "non-CSM layers may be adjacent only when both are FW",
+      "criterion": "\u2264"
     },
     {
       "check_id": "BOTTOM-HOOP",
@@ -981,7 +1013,8 @@
       "margin": 1.272774553246375,
       "details": "",
       "section": "Bottom",
-      "equation": "q\u03c6 = pD \u00b7 D / 2 \u2264 all.U\u03c6"
+      "equation": "q\u03c6 = pD \u00b7 D / 2 \u2264 all.U\u03c6",
+      "criterion": "\u2264"
     },
     {
       "check_id": "KNUCKLE-TMIN",
@@ -994,7 +1027,8 @@
       "margin": 0.751302083333333,
       "details": "",
       "section": "Knuckle",
-      "equation": "t \u2265 3 mm"
+      "equation": "t \u2265 3 mm",
+      "criterion": "\u2265"
     },
     {
       "check_id": "SYM-KNUCKLE",
@@ -1007,7 +1041,8 @@
       "margin": Infinity,
       "details": "",
       "section": "Knuckle",
-      "equation": "layer(i) = layer(n + 1 \u2212 i) for all i"
+      "equation": "layer(i) = layer(n + 1 \u2212 i) for all i",
+      "criterion": "\u2264"
     },
     {
       "check_id": "SEQ-KNUCKLE",
@@ -1020,7 +1055,8 @@
       "margin": Infinity,
       "details": "",
       "section": "Knuckle",
-      "equation": "non-CSM layers may be adjacent only when both are FW"
+      "equation": "non-CSM layers may be adjacent only when both are FW",
+      "criterion": "\u2264"
     },
     {
       "check_id": "KNUCKLE-AXL",
@@ -1033,7 +1069,8 @@
       "margin": 0.40883860710088027,
       "details": "q_xk=39.554 N/mm plus global axial loads",
       "section": "Knuckle",
-      "equation": "qxk,max = WD/(\u03c0\u00b7D) \u00b1 4\u00b7MD/(\u03c0\u00b7D\u00b2) \u00b1 qxk \u2264 all.Ux,knuckle"
+      "equation": "qxk,max = WD/(\u03c0\u00b7D) \u00b1 4\u00b7MD/(\u03c0\u00b7D\u00b2) \u00b1 qxk \u2264 all.Ux,knuckle",
+      "criterion": "\u2264"
     },
     {
       "check_id": "CONE-AXL",
@@ -1046,7 +1083,8 @@
       "margin": Infinity,
       "details": "\u03a6 = 75\u00b0 (slope 15\u00b0), \u03b1b = 0.233, \u03b2b = 0.464",
       "section": "Cone top",
-      "equation": "qx = \u03b1b \u00b7 pD \u00b7 1/(sin\u03a6\u00b7cos\u03a6) \u00b7 (D/tk)^(1+\u03b2b) \u00b7 tk \u2264 all.Ux"
+      "equation": "qx = \u03b1b \u00b7 pD \u00b7 1/(sin\u03a6\u00b7cos\u03a6) \u00b7 (D/tk)^(1+\u03b2b) \u00b7 tk \u2264 all.Ux",
+      "criterion": "\u2264"
     },
     {
       "check_id": "CONE-TMIN",
@@ -1059,7 +1097,8 @@
       "margin": 0.40104166666666674,
       "details": "",
       "section": "Cone top",
-      "equation": "t \u2265 3 mm"
+      "equation": "t \u2265 3 mm",
+      "criterion": "\u2265"
     },
     {
       "check_id": "SYM-CONE-TOP",
@@ -1072,7 +1111,8 @@
       "margin": Infinity,
       "details": "",
       "section": "Cone top",
-      "equation": "layer(i) = layer(n + 1 \u2212 i) for all i"
+      "equation": "layer(i) = layer(n + 1 \u2212 i) for all i",
+      "criterion": "\u2264"
     },
     {
       "check_id": "SEQ-CONE-TOP",
@@ -1085,7 +1125,8 @@
       "margin": Infinity,
       "details": "",
       "section": "Cone top",
-      "equation": "non-CSM layers may be adjacent only when both are FW"
+      "equation": "non-CSM layers may be adjacent only when both are FW",
+      "criterion": "\u2264"
     },
     {
       "check_id": "GLOBAL-HDT",
@@ -1098,7 +1139,8 @@
       "margin": 0.16666666666666674,
       "details": "",
       "section": "Global",
-      "equation": "HDT \u2265 TS + 20 \u00b0C (TS \u2264 60 \u00b0C) ; HDT \u2265 TS + 40 \u00b0C (TS > 60 \u00b0C)"
+      "equation": "HDT \u2265 TS + 20 \u00b0C (TS \u2264 60 \u00b0C) ; HDT \u2265 TS + 40 \u00b0C (TS > 60 \u00b0C)",
+      "criterion": "\u2265"
     },
     {
       "check_id": "GLOBAL-K",
@@ -1111,7 +1153,8 @@
       "margin": 0.0,
       "details": "A1=1.3, A2=1.15, A3=1.267, A5(tension)=2",
       "section": "Global",
-      "equation": "K = 2 \u00b7 A1 \u00b7 A2 \u00b7 A3 \u00b7 A4 \u00b7 A5 \u2265 Kmin (Table 6)"
+      "equation": "K = 2 \u00b7 A1 \u00b7 A2 \u00b7 A3 \u00b7 A4 \u00b7 A5 \u2265 Kmin (Table 6)",
+      "criterion": "\u2265"
     },
     {
       "check_id": "GLOBAL-F",
@@ -1124,7 +1167,8 @@
       "margin": 0.3390245413069255,
       "details": "",
       "section": "Global",
-      "equation": "F = 2 \u00b7 A1 \u00b7 A2 \u00b7 A3 \u00b7 A4 \u00b7 \u221aA5 \u2265 Fmin (Table 6)"
+      "equation": "F = 2 \u00b7 A1 \u00b7 A2 \u00b7 A3 \u00b7 A4 \u00b7 \u221aA5 \u2265 Fmin (Table 6)",
+      "criterion": "\u2265"
     }
   ],
   "overall_pass": true,
@@ -1144,7 +1188,7 @@
         "lines": [
           {
             "category": "Glass reinforcement",
-            "item": "Glass \u2013 CSM",
+            "item": "Glass \u2013 CSM 450",
             "quantity": 53.438491037562386,
             "unit": "kg",
             "unit_price": 180.0,
@@ -1152,11 +1196,11 @@
           },
           {
             "category": "Glass reinforcement",
-            "item": "Glass \u2013 WR",
+            "item": "Glass \u2013 WR 610",
             "quantity": 36.219421703236726,
             "unit": "kg",
-            "unit_price": 200.0,
-            "amount": 7243.884340647345
+            "unit_price": 210.0,
+            "amount": 7606.0785576797125
           },
           {
             "category": "Resin",
@@ -1171,8 +1215,8 @@
             "item": "Consumables",
             "quantity": 1.0,
             "unit": "lot",
-            "unit_price": 1712.7036377538745,
-            "amount": 1712.7036377538745
+            "unit_price": 1723.5694642648457,
+            "amount": 1723.5694642648457
           },
           {
             "category": "Labour",
@@ -1183,14 +1227,14 @@
             "amount": 25446.900494077323
           }
         ],
-        "subtotal": 84249.72539029368
+        "subtotal": 84622.78543383702
       },
       {
         "section": "Bottom",
         "lines": [
           {
             "category": "Glass reinforcement",
-            "item": "Glass \u2013 CSM",
+            "item": "Glass \u2013 CSM 450",
             "quantity": 5.937610115284709,
             "unit": "kg",
             "unit_price": 180.0,
@@ -1198,11 +1242,11 @@
           },
           {
             "category": "Glass reinforcement",
-            "item": "Glass \u2013 WR",
+            "item": "Glass \u2013 WR 610",
             "quantity": 2.0121900946242626,
             "unit": "kg",
-            "unit_price": 200.0,
-            "amount": 402.4380189248525
+            "unit_price": 210.0,
+            "amount": 422.55991987109513
           },
           {
             "category": "Resin",
@@ -1217,8 +1261,8 @@
             "item": "Consumables",
             "quantity": 1.0,
             "unit": "lot",
-            "unit_price": 163.1358379174474,
-            "amount": 163.1358379174474
+            "unit_price": 163.73949494583468,
+            "amount": 163.73949494583468
           },
           {
             "category": "Labour",
@@ -1229,14 +1273,14 @@
             "amount": 2356.194490192345
           }
         ],
-        "subtotal": 7957.191592024706
+        "subtotal": 7977.917149999335
       },
       {
         "section": "Knuckle",
         "lines": [
           {
             "category": "Glass reinforcement",
-            "item": "Glass \u2013 CSM",
+            "item": "Glass \u2013 CSM 450",
             "quantity": 0.5829235099393403,
             "unit": "kg",
             "unit_price": 180.0,
@@ -1274,7 +1318,7 @@
         "lines": [
           {
             "category": "Glass reinforcement",
-            "item": "Glass \u2013 CSM",
+            "item": "Glass \u2013 CSM 450",
             "quantity": 6.1470663209162275,
             "unit": "kg",
             "unit_price": 180.0,
@@ -1326,16 +1370,16 @@
         "amount": 8000.0
       }
     ],
-    "material_total": 67665.20809326382,
+    "material_total": 68047.52421124243,
     "labour_total": 29939.599692477783,
-    "consumables": 2029.9562427979145,
-    "overhead": 9963.476402853952,
-    "margin": 21919.648086278696,
-    "packing": 1315.1788851767217,
+    "consumables": 2041.4257263372729,
+    "overhead": 10002.854963005748,
+    "margin": 22006.280918612647,
+    "packing": 1320.3768551167589,
     "freight": 0.0,
     "accessories_total": 33000.0,
-    "subtotal_before_tax": 165833.0674028489,
-    "tax": 29849.9521325128,
-    "grand_total": 195683.01953536167
+    "subtotal_before_tax": 166358.06236679264,
+    "tax": 29944.451226022677,
+    "grand_total": 196302.51359281532
   }
 }
