@@ -29,6 +29,7 @@
 </div>
 
 <h2>1. Scope</h2>
+{% set qty = quotation.get("quantity") or 1 %}
 <table>
   <tr><th>Item</th><th>Description</th><th class="num">Qty</th></tr>
   <tr>
@@ -39,7 +40,7 @@
       design pressure {{ spec.design_pressure_bar|num(2) }} bar, design temperature {{ spec.design_temperature_c|num(0) }} °C.
       Designed and validated to {{ standard_edition }}.
     </td>
-    <td class="num">1</td>
+    <td class="num">{{ qty }}</td>
   </tr>
 </table>
 
@@ -47,18 +48,18 @@
 {% set fabrication = pricing.section_costs|sum(attribute="subtotal") %}
 <table>
   <tr><th>Description</th><th class="num">Amount ({{ currency }})</th></tr>
-  <tr><td>Tank fabrication – laminate, labour and consumables (see breakdown)</td><td class="num">{{ fabrication|money }}</td></tr>
+  <tr><td>Tank fabrication – laminate, labour and consumables (see breakdown)</td><td class="num">{{ (fabrication * qty)|money }}</td></tr>
   {% if pricing.accessory_lines %}
   {% for line in pricing.accessory_lines %}
-  <tr><td>Accessory: {{ line.item }}{% if line.quantity != 1 %} (× {{ line.quantity|num(2) }}){% endif %}</td><td class="num">{{ line.amount|money }}</td></tr>
+  <tr><td>Accessory: {{ line.item }}{% if line.quantity != 1 %} (× {{ line.quantity|num(2) }}){% endif %}</td><td class="num">{{ (line.amount * qty)|money }}</td></tr>
   {% endfor %}
   {% endif %}
-  <tr><td>Packing</td><td class="num">{{ pricing.packing|money }}</td></tr>
-  <tr><td>Freight</td><td class="num">{{ pricing.freight|money }}</td></tr>
-  <tr><td>Overhead and margin</td><td class="num">{{ (pricing.overhead + pricing.margin)|money }}</td></tr>
-  <tr class="total"><td>Subtotal before tax</td><td class="num">{{ pricing.subtotal_before_tax|money }}</td></tr>
-  <tr><td>Tax ({{ spec.pricing.tax_pct|num(1) }} %)</td><td class="num">{{ pricing.tax|money }}</td></tr>
-  <tr class="total"><td>Grand total</td><td class="num">{{ (quotation.get("order_value") if quotation.get("order_value") is not none else pricing.grand_total)|money }}</td></tr>
+  <tr><td>Packing</td><td class="num">{{ (pricing.packing * qty)|money }}</td></tr>
+  <tr><td>Freight</td><td class="num">{{ (pricing.freight * qty)|money }}</td></tr>
+  <tr><td>Overhead and margin</td><td class="num">{{ ((pricing.overhead + pricing.margin) * qty)|money }}</td></tr>
+  <tr class="total"><td>Subtotal before tax</td><td class="num">{{ (pricing.subtotal_before_tax * qty)|money }}</td></tr>
+  <tr><td>Tax ({{ spec.pricing.tax_pct|num(1) }} %)</td><td class="num">{{ (pricing.tax * qty)|money }}</td></tr>
+  <tr class="total"><td>Grand total{% if qty > 1 %} ({{ qty }} tanks){% endif %}</td><td class="num">{{ (quotation.get("order_value") if quotation.get("order_value") is not none else pricing.grand_total * qty)|money }}</td></tr>
 </table>
 
 <h2>3. Terms and conditions</h2>

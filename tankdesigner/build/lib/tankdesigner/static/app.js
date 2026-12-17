@@ -1348,6 +1348,7 @@ function initQuotationState(result) {
     date: new Date().toISOString().slice(0, 10),
     customer: result.project.customer || "",
     attention: "",
+    quantity: 1,
     orderValue: pricingState ? pricingState.totals.grand : Number(result.pricing.grand_total),
     orderValueEdited: false,
     termsText: defaultTerms.join("\n"),
@@ -1391,9 +1392,10 @@ function recalcPricing() {
     subtotal, tax, grand: subtotal + tax,
   };
   if (quotationState && !quotationState.orderValueEdited) {
-    quotationState.orderValue = state.totals.grand;
+    const quantity = quotationState.quantity || 1;
+    quotationState.orderValue = state.totals.grand * quantity;
     const field = $("q-order-value");
-    if (field) field.value = state.totals.grand.toFixed(2);
+    if (field) field.value = quotationState.orderValue.toFixed(2);
   }
 }
 
@@ -1455,13 +1457,18 @@ function pricingSummaryHtml() {
     </table>`;
 }
 
+function selectAllCell(key, lines) {
+  const allVisible = lines.length > 0 && lines.every((line) => !line.hidden);
+  return `<input type="checkbox" data-select-all="${key}"${allVisible ? " checked" : ""} title="show/hide all">`;
+}
+
 function renderPricingEditor() {
   if (!pricingState) return;
   const sections = pricingState.sections.map((section, si) => `
     <h3>${esc(section.section)} <span class="hint">subtotal ${fmt(section.subtotal)} ${pricingState.currency}</span></h3>
     <table class="checks editable">
       <thead><tr><th>Category</th><th>Item</th><th class="num">Qty</th><th>Unit</th>
-      <th class="num">Unit price</th><th class="num">Amount</th><th>Show</th><th></th></tr></thead>
+      <th class="num">Unit price</th><th class="num">Amount</th><th>${selectAllCell(`section:${si}`, section.lines)} Show</th><th></th></tr></thead>
       <tbody>
         ${section.lines.map((line, li) => pricingLineHtml(line, si, li)).join("")}
         <tr class="add-row">
@@ -1479,7 +1486,7 @@ function renderPricingEditor() {
   const accessories = `<h3>Accessories</h3>
     <table class="checks editable">
       <thead><tr><th>Item</th><th class="num">Qty</th><th>Unit</th><th class="num">Unit price</th>
-      <th class="num">Amount</th><th>Show</th><th></th></tr></thead>
+      <th class="num">Amount</th><th>${selectAllCell("accessories", pricingState.accessories)} Show</th><th></th></tr></thead>
       <tbody>
         ${pricingState.accessories.map((line, i) => accessoryLineHtml(line, i)).join("")}
         <tr class="add-row">
@@ -1547,6 +1554,7 @@ function renderQuotationEditor() {
       <label>Customer <input id="q-customer" type="text" value="${esc(quotationState.customer)}"></label>
       <label>Kind attention <input id="q-attention" type="text" value="${esc(quotationState.attention)}"></label>
       <label>Final order value (${currency}) <input id="q-order-value" type="number" step="any" value="${quotationState.orderValue.toFixed(2)}"></label>
+      <label>Tank quantity <input id="q-quantity" type="number" min="1" step="1" value="${quotationState.quantity}"></label>
     </div>
     <label>Terms and conditions (one per line)
       <textarea id="q-terms" rows="10">${esc(quotationState.termsText)}</textarea>
@@ -1564,6 +1572,13 @@ function renderQuotationEditor() {
     quotationState.orderValue = parseFloat(e.target.value) || 0;
     quotationState.orderValueEdited = true;
   });
+  $("q-quantity").addEventListener("input", (e) => {
+    quotationState.quantity = Math.max(1, Math.round(parseFloat(e.target.value) || 1));
+    if (!quotationState.orderValueEdited && pricingState) {
+      quotationState.orderValue = pricingState.totals.grand * quotationState.quantity;
+      $("q-order-value").value = quotationState.orderValue.toFixed(2);
+    }
+  });
   $("q-terms").addEventListener("input", (e) => { quotationState.termsText = e.target.value; });
   $("q-notes").addEventListener("input", (e) => { quotationState.notes = e.target.value; });
 }
@@ -1575,6 +1590,7 @@ function quotationToDict() {
     date: quotationState.date,
     customer: quotationState.customer,
     attention: quotationState.attention,
+    quantity: quotationState.quantity,
     order_value: quotationState.orderValue,
     terms: quotationState.termsText
       .split("\n")
@@ -1616,6 +1632,18 @@ async function downloadEdited(kind, format = "html") {
 $("pricing-editor").addEventListener("input", (event) => {
   const input = event.target;
   if (!pricingState) return;
+  if (input.dataset.selectAll) {
+    const key = input.dataset.selectAll;
+    if (key === "accessories") {
+      pricingState.accessories.forEach((line) => { line.hidden = !input.checked; });
+    } else {
+      const si = Number(key.split(":")[1]);
+      pricingState.sections[si].lines.forEach((line) => { line.hidden = !input.checked; });
+    }
+    recalcPricing();
+    renderPricingEditor();
+    return;
+  }
   if (input.dataset.pct) {
     pricingState[input.dataset.pct] = parseFloat(input.value) || 0;
     recalcPricing();

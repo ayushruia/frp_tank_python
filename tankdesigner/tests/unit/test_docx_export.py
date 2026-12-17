@@ -54,3 +54,20 @@ def test_docx_uses_default_terms_when_missing():
 
 def test_docx_mime_type_constant():
     assert DOCX_MIME.endswith("wordprocessingml.document")
+
+
+def test_docx_quotation_quantity():
+    result = run_design(default_spec())
+    quantity = 3
+    data = build_quotation_docx(
+        result.to_dict(),
+        result.pricing.to_dict(),
+        {"quantity": quantity, "order_value": 3000.0},
+    )
+    with zipfile.ZipFile(BytesIO(data)) as archive:
+        document = archive.read("word/document.xml").decode("utf-8")
+    assert "Quantity: 3" in document
+    assert "3,000.00" in document
+    assert "3 tanks" in document
+    fabrication = sum(s.subtotal for s in result.pricing.section_costs)
+    assert f"{fabrication * quantity:,.2f}" in document

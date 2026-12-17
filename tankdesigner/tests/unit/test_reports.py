@@ -108,3 +108,15 @@ def test_render_edited_quotation_fields(result):
 def test_render_edited_rejects_unknown_kind(result):
     with pytest.raises(ValueError):
         render_edited("design", result.to_dict(), result.to_dict()["pricing"])
+
+
+def test_quotation_quantity_multiplies_the_summary(result):
+    data = result.to_dict()
+    pricing = data["pricing"]
+    fabrication = sum(s["subtotal"] for s in pricing["section_costs"])
+    html = render_edited(
+        "quotation", data, pricing, {"quantity": 2, "order_value": None}
+    )
+    assert f"{fabrication * 2:,.2f}" in html
+    assert f"{pricing['grand_total'] * 2:,.2f}" in html
+    assert "2 tanks" in html
