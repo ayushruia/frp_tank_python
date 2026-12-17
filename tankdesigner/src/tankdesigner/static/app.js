@@ -94,6 +94,8 @@ function toggleTankTypeFields() {
   $("width-label").classList.toggle("hidden", type !== "rectangular");
   $("saddle-fields").classList.toggle("hidden", type !== "horizontal");
   $("bottom-type-label").classList.toggle("hidden", type !== "vertical");
+  $("top-type-label").classList.toggle("hidden", type === "horizontal");
+  $("top-edge-label").classList.toggle("hidden", type === "horizontal");
   $("diameter-label").textContent =
     type === "rectangular" ? "Length L (mm)" : "Diameter D (mm)";
   $("height-label").textContent =
@@ -565,13 +567,14 @@ function sectionParamPairs(section) {
     pairs.push(["shape", shapes[text("bottom-type")] || text("bottom-type")]);
     pairs.push(["Ø", `${fmt(D, 0)} mm`]);
   } else if (section === "top") {
-    pairs.push(["shape", text("top-type") === "cone" ? "cone" : "flat circular"]);
-    pairs.push(["Ø", `${fmt(D, 0)} mm`]);
-    if (text("top-type") === "cone") {
+    if (text("tank-type") === "horizontal") {
+      pairs.push(["shape", "flat circular ends"], ["Ø", `${fmt(D, 0)} mm`]);
+    } else if (text("top-type") === "cone") {
+      pairs.push(["shape", "cone"], ["Ø", `${fmt(D, 0)} mm`]);
       const slope = num("cone-slope", 15);
       pairs.push(["slope", `${fmt(slope, 0)}°`], ["Φ", `${fmt(90 - slope, 0)}°`]);
     } else {
-      pairs.push(["edge", text("top-edge")]);
+      pairs.push(["shape", "flat circular"], ["Ø", `${fmt(D, 0)} mm`], ["edge", text("top-edge")]);
     }
   } else if (section === "knuckle") {
     pairs.push(["shape", "fillet"], ["Ø", `${fmt(D, 0)} mm`], ["r", `${fmt(num("knuckle"), 0)} mm`]);
@@ -710,6 +713,7 @@ function courseLabelHtml(course, number) {
 }
 
 function renderSectionEditors() {
+  const isHorizontal = text("tank-type") === "horizontal";
   const core =
     sectionBlockHtml("shell", `<h4>Shell</h4>`, layerState.shell) +
     `<div class="course-actions">
@@ -726,7 +730,13 @@ function renderSectionEditors() {
       )
       .join("") +
     SECTION_DEFS.filter((def) => def.key !== "shell")
-      .map((def) => sectionBlockHtml(def.key, `<h4>${def.label}</h4>`, layerState[def.key]))
+      .map((def) =>
+        sectionBlockHtml(
+          def.key,
+          `<h4>${def.key === "top" && isHorizontal ? "Ends (flat heads)" : def.label}</h4>`,
+          layerState[def.key]
+        )
+      )
       .join("");
   const extras = extraSections
     .map((extra) =>
