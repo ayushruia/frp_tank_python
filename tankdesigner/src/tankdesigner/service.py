@@ -38,6 +38,14 @@ def run_design(
         raise SpecError(errors)
 
     output = design_tank(spec)
+    if spec.tank_type == "horizontal":
+        from .horizontal import design_horizontal
+
+        output = design_horizontal(spec)
+    elif spec.tank_type == "rectangular":
+        from .rectangular import design_rectangular
+
+        output = design_rectangular(spec)
     pricing = price_design(spec, output.sections) if include_pricing else None
     gad = render_gad(spec, output.sections) if include_gad else None
     overall_pass = all(check.passed for check in output.checks if not check.advisory)

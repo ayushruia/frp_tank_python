@@ -74,3 +74,20 @@ def test_gad_distinguishes_ring_positions():
     spec.extra_sections[0].ring_position = "intermediate"
     _, svg = _gad(spec)
     assert "RINGS: 1 intermediate" in svg
+
+
+def test_gad_horizontal_tank():
+    spec = default_spec()
+    spec.tank_type = "horizontal"
+    spec.top_type = "flat_cover"
+    _, svg = _gad(spec)
+    assert "HORIZONTAL TANK" in svg
+    assert "END VIEW" in svg
+
+
+def test_gad_rectangular_tank():
+    spec = default_spec()
+    spec.tank_type = "rectangular"
+    _, svg = _gad(spec)
+    assert "RECTANGULAR TANK" in svg
+    assert "PLAN" in svg

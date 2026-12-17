@@ -39,6 +39,161 @@ def _dimension_v(y1: float, y2: float, x: float, label: str) -> str:
 
 
 def render_gad(spec: TankSpec, sections: list[SectionResult]) -> str:
+    if spec.tank_type == "horizontal":
+        return _render_horizontal(spec)
+    if spec.tank_type == "rectangular":
+        return _render_rectangular(spec)
+    return _render_vertical(spec, sections)
+
+
+def _render_horizontal(spec: TankSpec) -> str:
+    D = spec.diameter_mm
+    L = spec.shell_height_mm
+    A = spec.saddle_distance_mm if spec.saddle_distance_mm is not None else L / 4.0
+    scale = min(430.0 / L, 170.0 / D)
+    w, h = L * scale, D * scale
+    x0, y0 = 110.0, 190.0
+    y1 = y0 + h
+    half_saddle = max(14.0, min(40.0, spec.saddle_width_mm * scale / 2.0))
+
+    parts = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="680" viewBox="0 0 900 680" font-family="Helvetica, Arial, sans-serif">',
+        "<defs>"
+        '<marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">'
+        '<path d="M0,1 L6,4 L0,7 z" fill="#333"/></marker>'
+        '<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse">'
+        '<path d="M0,6 L6,0" stroke="#888" stroke-width="0.7"/></pattern>'
+        "</defs>",
+        '<rect x="0" y="0" width="900" height="680" fill="#ffffff"/>',
+        _text(x0 + w / 2, 110, "SIDE ELEVATION", 13, "middle", "bold"),
+    ]
+    parts.append(
+        f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{w:.1f}" height="{h:.1f}" fill="#f4f7fb" stroke="#1f3b5c" stroke-width="1.6"/>'
+    )
+    # flat ends
+    for x in (x0, x0 + w):
+        parts.append(
+            f'<line x1="{x:.1f}" y1="{y0:.1f}" x2="{x:.1f}" y2="{y1:.1f}" stroke="#1f3b5c" stroke-width="2.2"/>'
+        )
+    # liquid level
+    fill = spec.desired_capacity_l or 0.0
+    radius = D / 2.0
+    level = radius
+    if fill > 0:
+        import math as _math
+
+        lo, hi = 0.0, 2 * radius
+        target = fill * 1e6
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            area = (
+                radius**2 * _math.acos((radius - mid) / radius)
+                - (radius - mid) * _math.sqrt(max(2 * radius * mid - mid**2, 0))
+            )
+            if area * L < target:
+                lo = mid
+            else:
+                hi = mid
+        level = (lo + hi) / 2
+    liquid_y = y1 - level * scale
+    parts.append(
+        f'<line x1="{x0 + 2:.1f}" y1="{liquid_y:.1f}" x2="{x0 + w - 2:.1f}" y2="{liquid_y:.1f}" stroke="#2b7bb9" stroke-width="1" stroke-dasharray="6 4"/>'
+    )
+    parts.append(_text(x0 + w + 6, liquid_y + 4, "LL", 10))
+    # saddles
+    for saddle_x in (x0 + A * scale, x0 + w - A * scale):
+        parts.append(
+            f'<polygon points="{saddle_x - half_saddle:.1f},{y1:.1f} {saddle_x + half_saddle:.1f},{y1:.1f} '
+            f'{saddle_x + half_saddle + 12:.1f},{y1 + 38:.1f} {saddle_x - half_saddle - 12:.1f},{y1 + 38:.1f}" '
+            f'fill="#e2e9f2" stroke="#1f3b5c" stroke-width="1.2"/>'
+        )
+    parts.append(
+        f'<line x1="{x0 - 50:.1f}" y1="{y1 + 38:.1f}" x2="{x0 + w + 50:.1f}" y2="{y1 + 38:.1f}" stroke="#555" stroke-width="1.2"/>'
+    )
+    parts.append(_dimension_h(x0, x0 + w, y1 + 75, f"L = {L:g} mm"))
+    parts.append(_dimension_v(y0, y1, x0 + w + 55, f"Ø{D:g} mm"))
+    parts.append(_dimension_h(x0, x0 + A * scale, y1 + 45, f"A = {A:g} mm"))
+
+    # end view
+    pcx, pcy, prad = 640.0, 260.0, min(110.0, h / 2)
+    parts.append(_text(pcx, 130, "END VIEW", 13, "middle", "bold"))
+    parts.append(
+        f'<circle cx="{pcx:.1f}" cy="{pcy:.1f}" r="{prad:.1f}" fill="#f4f7fb" stroke="#1f3b5c" stroke-width="1.6"/>'
+    )
+    parts.append(
+        f'<line x1="{pcx - prad:.1f}" y1="{pcy:.1f}" x2="{pcx + prad:.1f}" y2="{pcy:.1f}" stroke="#333" marker-start="url(#arrow)" marker-end="url(#arrow)"/>'
+    )
+    parts.append(_text(pcx, pcy - 8, f"Ø{D:g} mm", 11, "middle"))
+    parts.append(_title_block(spec, "GENERAL ARRANGEMENT – HORIZONTAL TANK"))
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
+def _render_rectangular(spec: TankSpec) -> str:
+    L = spec.diameter_mm
+    W = spec.width_mm
+    H = spec.shell_height_mm
+    scale = min(300.0 / L, 210.0 / H, 200.0 / W)
+    w, h = L * scale, H * scale
+    x0, y0 = 120.0, 200.0
+    y1 = y0 + h
+
+    parts = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="680" viewBox="0 0 900 680" font-family="Helvetica, Arial, sans-serif">',
+        "<defs>"
+        '<marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">'
+        '<path d="M0,1 L6,4 L0,7 z" fill="#333"/></marker>'
+        "</defs>",
+        '<rect x="0" y="0" width="900" height="680" fill="#ffffff"/>',
+        _text(x0 + w / 2, 150, "FRONT ELEVATION", 13, "middle", "bold"),
+    ]
+    parts.append(
+        f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{w:.1f}" height="{h:.1f}" fill="#f4f7fb" stroke="#1f3b5c" stroke-width="1.6"/>'
+    )
+    fill = spec.desired_capacity_l or 0.0
+    fill_height = min(fill * 1e6 / (L * W), H) if fill else H
+    liquid_y = y1 - fill_height * scale
+    parts.append(
+        f'<line x1="{x0 + 2:.1f}" y1="{liquid_y:.1f}" x2="{x0 + w - 2:.1f}" y2="{liquid_y:.1f}" stroke="#2b7bb9" stroke-width="1" stroke-dasharray="6 4"/>'
+    )
+    parts.append(_text(x0 + w + 6, liquid_y + 4, "LL", 10))
+    parts.append(_dimension_h(x0, x0 + w, y1 + 60, f"L = {L:g} mm"))
+    parts.append(_dimension_v(y0, y1, x0 + w + 40, f"H = {H:g} mm"))
+
+    # plan view
+    px0, py0 = 560.0, 230.0
+    pw, ph = L * scale, W * scale
+    parts.append(_text(px0 + pw / 2, 200, "PLAN", 13, "middle", "bold"))
+    parts.append(
+        f'<rect x="{px0:.1f}" y="{py0:.1f}" width="{pw:.1f}" height="{ph:.1f}" fill="#f4f7fb" stroke="#1f3b5c" stroke-width="1.6"/>'
+    )
+    parts.append(_dimension_h(px0, px0 + pw, py0 + ph + 45, f"L = {L:g} mm"))
+    parts.append(_dimension_v(py0, py0 + ph, px0 + pw + 40, f"W = {W:g} mm"))
+    parts.append(_title_block(spec, "GENERAL ARRANGEMENT – RECTANGULAR TANK"))
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
+def _title_block(spec: TankSpec, label: str) -> str:
+    tb_x, tb_y, tb_w, tb_h = 40.0, 560.0, 820.0, 95.0
+    project = spec.project
+    return "\n".join(
+        [
+            f'<rect x="{tb_x}" y="{tb_y}" width="{tb_w}" height="{tb_h}" fill="#ffffff" stroke="#1f3b5c" stroke-width="1.2"/>',
+            f'<line x1="{tb_x}" y1="{tb_y + 30}" x2="{tb_x + tb_w}" y2="{tb_y + 30}" stroke="#1f3b5c"/>',
+            f'<line x1="{tb_x}" y1="{tb_y + 62}" x2="{tb_x + tb_w}" y2="{tb_y + 62}" stroke="#1f3b5c"/>',
+            f'<line x1="{tb_x + 450}" y1="{tb_y}" x2="{tb_x + 450}" y2="{tb_y + tb_h}" stroke="#1f3b5c"/>',
+            _text(tb_x + 10, tb_y + 20, project.name, 12, weight="bold"),
+            _text(tb_x + 10, tb_y + 50, f"Document: {project.document_no or '-'}", 10),
+            _text(tb_x + 10, tb_y + 82, label, 11, weight="bold"),
+            _text(tb_x + 460, tb_y + 20, f"Customer: {project.customer or '-'}", 10),
+            _text(tb_x + 460, tb_y + 50, f"Rev: {project.revision}    Date: {project.date or '-'}", 10),
+            _text(tb_x + 460, tb_y + 82, "Designed to EN 13121-3:2008+A1:2010", 10),
+        ]
+    )
+
+
+def _render_vertical(spec: TankSpec, sections: list[SectionResult]) -> str:
     D = spec.diameter_mm
     H = spec.shell_height_mm
 

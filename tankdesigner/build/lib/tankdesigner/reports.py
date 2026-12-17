@@ -11,7 +11,14 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from jinja2 import ChoiceLoader, Environment, FileSystemLoader, PackageLoader, select_autoescape
+from jinja2 import (
+    ChoiceLoader,
+    Environment,
+    FileSystemLoader,
+    PackageLoader,
+    Undefined,
+    select_autoescape,
+)
 
 from . import STANDARD_EDITION
 from .models import DesignResult, ProjectInfo, TankSpec
@@ -47,10 +54,20 @@ def _environment(templates_dir: str | Path | None = None) -> Environment:
         trim_blocks=True,
         lstrip_blocks=True,
     )
-    env.filters["num"] = lambda value, digits=1: f"{value:,.{digits}f}"
-    env.filters["money"] = lambda value: f"{value:,.2f}"
+    env.filters["num"] = lambda value, digits=1: (
+        "\u2013"
+        if value is None or isinstance(value, Undefined)
+        else f"{value:,.{digits}f}"
+    )
+    env.filters["money"] = lambda value: (
+        "\u2013"
+        if value is None or isinstance(value, Undefined)
+        else f"{value:,.2f}"
+    )
     env.filters["val"] = lambda value, digits=3: (
-        "\u2013" if value is None else f"{value:,.{digits}f}"
+        "\u2013"
+        if value is None or isinstance(value, Undefined)
+        else f"{value:,.{digits}f}"
     )
     return env
 

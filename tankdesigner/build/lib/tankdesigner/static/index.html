@@ -47,11 +47,19 @@
       <fieldset>
         <legend>Geometry</legend>
         <div class="grid">
-          <label>Diameter D (mm) <input id="diameter" type="number" step="any"></label>
-          <label>Shell height H (mm) <input id="height" type="number" step="any"></label>
+          <label>Tank type
+            <select id="tank-type">
+              <option value="vertical">Vertical cylinder</option>
+              <option value="horizontal">Horizontal cylinder</option>
+              <option value="rectangular">Rectangular</option>
+            </select>
+          </label>
+          <label><span id="diameter-label">Diameter D (mm)</span> <input id="diameter" type="number" step="any"></label>
+          <label><span id="height-label">Shell height H (mm)</span> <input id="height" type="number" step="any"></label>
+          <label id="width-label" class="hidden">Width W (mm) <input id="width" type="number" step="any"></label>
           <label>Desired capacity (L) <input id="desired-capacity" type="number" step="any" min="0"></label>
           <label>Knuckle radius r (mm) <input id="knuckle" type="number" step="any"></label>
-          <label>Bottom
+          <label id="bottom-type-label">Bottom
             <select id="bottom-type">
               <option value="flat_supported">Flat, fully supported</option>
               <option value="flat_self_supporting">Flat, self-supporting</option>
@@ -78,6 +86,11 @@
               <option value="type2">Type 2 (simply supported)</option>
             </select>
           </label>
+          <div id="saddle-fields" class="grid hidden">
+            <label>Saddle angle θ (°) <input id="saddle-angle" type="number" step="any"></label>
+            <label>Saddle width b₁ (mm) <input id="saddle-width" type="number" step="any"></label>
+            <label>Saddle distance A (mm) <input id="saddle-distance" type="number" step="any"></label>
+          </div>
         </div>
       </fieldset>
 

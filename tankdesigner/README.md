@@ -1,9 +1,13 @@
 # tankdesigner
 
-Design, validation and pricing software for vertical cylindrical GRP tanks with a
-continuously supported flat bottom, following the calculation clauses of
-**EN 13121-3:2008+A1:2010** (GRP tanks and vessels for use above ground – Part 3:
-Design and workmanship).
+Design, validation and pricing software for GRP tanks, following the
+calculation clauses of **EN 13121-3:2008+A1:2010** (GRP tanks and vessels for
+use above ground – Part 3: Design and workmanship). Supported tank types:
+
+- **vertical** cylindrical tanks with flat, self-supporting, dished or conical
+  bottoms and open, flat or conical tops,
+- **horizontal** cylindrical vessels on two rigid saddles (10.11.2),
+- **rectangular** tanks with stiffened wall panels (10.10 / 10.9.5).
 
 The tool reads a JSON specification, designs each tank section (shell, bottom,
 knuckle, top cover), validates the design against the standard, prices it from
@@ -215,7 +219,10 @@ suite and builds both artifacts on `windows-latest`.
 
 See `examples/vertical_tank_open.json`. Key fields:
 
-- Geometry: `diameter_mm`, `shell_height_mm`, `desired_capacity_l`, `knuckle_radius_mm`,
+- Geometry: `tank_type` (`vertical`, `horizontal`, `rectangular`), `diameter_mm`,
+  `width_mm` (rectangular), `shell_height_mm` (shell height, cylinder length for
+  horizontal tanks, tank height for rectangular), `desired_capacity_l`,
+  `knuckle_radius_mm`,
   `top_type` (`open`, `flat_cover` or `cone`), `top_edge_type` (`type1`/`type2`),
   `cone_slope_deg` (cone top slope from horizontal, default 15°).
 - Design: `design_pressure_mpa`, `vacuum_pressure_mpa`, `liquid_density_kg_m3`,
@@ -265,6 +272,11 @@ See `examples/vertical_tank_open.json`. Key fields:
 - 10.9.6 circular flat cover/pans (Eq 92, 96, 97).
 - 10.4.5 conical covers (Eq 35–37): a 15° cone top has a half apex angle of 75°;
   outside the 60–75° range of 10.4.5.1 the cover is designed as a flat plate.
+- 10.11.2 horizontal vessels on rigid saddles: beam moments (Eq 107–109), axial
+  unit loads (Eq 110–114), stability (Eq 115/116), shear (Eq 117–119), saddle
+  hoop load (Eq 121) and saddle horn (Eq 122–127) with Tables 13–16.
+- 10.10 rectangular tanks: hydrostatic wall panels (Eq 86, 89, 90 with
+  Table 10b), flat bottom and uniform-load top cover (Table 10a).
 
 Every check in the output carries its clause/equation reference so a reviewer can
 trace it back to the standard.
@@ -303,6 +315,10 @@ trace it back to the standard.
   check: symmetry is good practice but many GRP tanks are not symmetric, and
   unsymmetrical laminates would require measured elastic properties (Annex B.1)
   for a rigorous analysis.
+- Horizontal vessels use two rigid saddles and flat ends (h = 0); flexible
+  supports/slings (10.11.3) and saddle ring details are not covered.
+- Rectangular wall panels use edge case A coefficients; stiffening ribs
+  (10.10.2) are not designed automatically.
 - This is a design aid, not a substitute for independent review and the
   manufacturer's quality system.
 

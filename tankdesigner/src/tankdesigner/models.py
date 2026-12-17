@@ -261,7 +261,9 @@ class ShellCourse:
 @dataclass
 class TankSpec:
     project: ProjectInfo = field(default_factory=ProjectInfo)
+    tank_type: str = "vertical"  # vertical | horizontal | rectangular
     diameter_mm: float = 2000.0
+    width_mm: float = 1000.0  # rectangular tanks only
     shell_height_mm: float = 3000.0
     bottom_type: str = "flat_supported"  # flat_supported | flat_self_supporting | dished | conical
     top_type: str = "flat_cover"  # flat_cover | open | cone
@@ -291,6 +293,9 @@ class TankSpec:
     snow_load_kn_m2: float = 0.0
     top_walkable: bool = False
     test_pressure_mpa: float | None = None
+    saddle_angle_deg: float = 120.0
+    saddle_width_mm: float = 200.0
+    saddle_distance_mm: float | None = None
     accessories: list[Accessory] = field(default_factory=list)
     pricing: PricingInput = field(default_factory=PricingInput)
 
@@ -362,8 +367,14 @@ class TankSpec:
 
     def validate(self) -> list[str]:
         errors: list[str] = []
+        if self.tank_type not in {"vertical", "horizontal", "rectangular"}:
+            errors.append("tank_type must be 'vertical', 'horizontal' or 'rectangular'")
         if self.diameter_mm <= 0:
             errors.append("diameter_mm must be positive")
+        if self.tank_type == "rectangular" and self.width_mm <= 0:
+            errors.append("width_mm must be positive for a rectangular tank")
+        if self.tank_type == "horizontal" and self.saddle_width_mm <= 0:
+            errors.append("saddle_width_mm must be positive")
         if self.shell_height_mm <= 0:
             errors.append("shell_height_mm must be positive")
         if self.design_pressure_mpa < 0:
@@ -492,7 +503,9 @@ class TankSpec:
             desired_capacity = math.pi * radius**2 * float(d["liquid_level_mm"]) / 1e6
         return cls(
             project=ProjectInfo.from_dict(d.get("project")),
+            tank_type=str(_get(d, "tank_type", "vertical")),
             diameter_mm=float(_get(d, "diameter_mm", 2000.0)),
+            width_mm=float(_get(d, "width_mm", 1000.0)),
             shell_height_mm=float(_get(d, "shell_height_mm", 3000.0)),
             bottom_type=str(_get(d, "bottom_type", "flat_supported")),
             top_type=str(_get(d, "top_type", "flat_cover")),
@@ -528,6 +541,11 @@ class TankSpec:
             snow_load_kn_m2=float(_get(d, "snow_load_kn_m2", 0.0)),
             top_walkable=bool(_get(d, "top_walkable", False)),
             test_pressure_mpa=_pressure_mpa(d, "test_pressure", None),
+            saddle_angle_deg=float(_get(d, "saddle_angle_deg", 120.0)),
+            saddle_width_mm=float(_get(d, "saddle_width_mm", 200.0)),
+            saddle_distance_mm=(
+                None if d.get("saddle_distance_mm") is None else float(d["saddle_distance_mm"])
+            ),
             accessories=[Accessory.from_dict(x) for x in (d.get("accessories") or [])],
             pricing=PricingInput.from_dict(d.get("pricing")),
         )
@@ -536,7 +554,9 @@ class TankSpec:
         self.normalize()  # emit a canonical spec (resin references resolved)
         return {
             "project": {f: getattr(self.project, f) for f in self.project.__dataclass_fields__},
+            "tank_type": self.tank_type,
             "diameter_mm": self.diameter_mm,
+            "width_mm": self.width_mm,
             "shell_height_mm": self.shell_height_mm,
             "bottom_type": self.bottom_type,
             "top_type": self.top_type,
@@ -569,6 +589,9 @@ class TankSpec:
             "snow_load_kn_m2": self.snow_load_kn_m2,
             "top_walkable": self.top_walkable,
             "test_pressure_mpa": self.test_pressure_mpa,
+            "saddle_angle_deg": self.saddle_angle_deg,
+            "saddle_width_mm": self.saddle_width_mm,
+            "saddle_distance_mm": self.saddle_distance_mm,
             "accessories": [x.to_dict() for x in self.accessories],
             "pricing": self.pricing.to_dict(),
         }

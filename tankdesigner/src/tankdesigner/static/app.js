@@ -76,16 +76,34 @@ function text(id) {
 }
 
 function toggleConeSlope() {
-  $("cone-slope-label").classList.toggle("hidden", $("top-type").value !== "cone");
+  const visible =
+    text("tank-type") === "vertical" && $("top-type").value === "cone";
+  $("cone-slope-label").classList.toggle("hidden", !visible);
   refreshSectionParams();
 }
 
 function toggleBottomSlope() {
-  $("bottom-slope-label").classList.toggle(
-    "hidden",
-    $("bottom-type").value !== "conical"
-  );
+  const visible =
+    text("tank-type") === "vertical" && $("bottom-type").value === "conical";
+  $("bottom-slope-label").classList.toggle("hidden", !visible);
   refreshSectionParams();
+}
+
+function toggleTankTypeFields() {
+  const type = text("tank-type");
+  $("width-label").classList.toggle("hidden", type !== "rectangular");
+  $("saddle-fields").classList.toggle("hidden", type !== "horizontal");
+  $("bottom-type-label").classList.toggle("hidden", type !== "vertical");
+  $("diameter-label").textContent =
+    type === "rectangular" ? "Length L (mm)" : "Diameter D (mm)";
+  $("height-label").textContent =
+    type === "horizontal"
+      ? "Cylinder length L (mm)"
+      : type === "rectangular"
+        ? "Height H (mm)"
+        : "Shell height H (mm)";
+  toggleConeSlope();
+  toggleBottomSlope();
 }
 
 function esc(value) {
@@ -258,7 +276,13 @@ function collectSpec() {
       date: new Date().toISOString().slice(0, 10),
     },
     diameter_mm: num("diameter"),
+    width_mm: num("width", 1000),
     shell_height_mm: num("height"),
+    tank_type: text("tank-type"),
+    saddle_angle_deg: num("saddle-angle", 120),
+    saddle_width_mm: num("saddle-width", 200),
+    saddle_distance_mm:
+      $("saddle-distance").value === "" ? null : num("saddle-distance"),
     desired_capacity_l:
       $("desired-capacity").value === "" ? null : num("desired-capacity"),
     knuckle_radius_mm: num("knuckle"),
@@ -332,6 +356,12 @@ function fillForm(spec) {
 
   $("diameter").value = spec.diameter_mm;
   $("height").value = spec.shell_height_mm;
+  $("tank-type").value = spec.tank_type ?? "vertical";
+  $("width").value = spec.width_mm ?? 1000;
+  $("saddle-angle").value = spec.saddle_angle_deg ?? 120;
+  $("saddle-width").value = spec.saddle_width_mm ?? 200;
+  $("saddle-distance").value = spec.saddle_distance_mm ?? "";
+  toggleTankTypeFields();
   $("desired-capacity").value = spec.desired_capacity_l ?? "";
   $("knuckle").value = spec.knuckle_radius_mm;
   $("bottom-type").value = spec.bottom_type ?? "flat_supported";
@@ -513,7 +543,11 @@ function sectionParamPairs(section) {
   const D = num("diameter");
   const pairs = [];
   if (section === "shell" || section.startsWith("course-")) {
-    pairs.push(["shape", "cylinder"]);
+    const type = text("tank-type");
+    pairs.push([
+      "shape",
+      type === "horizontal" ? "horizontal cylinder" : type === "rectangular" ? "flat panels" : "cylinder",
+    ]);
     const extraHeight = shellCourses.reduce((sum, c) => sum + c.height, 0);
     const height =
       section === "shell"
@@ -1284,6 +1318,7 @@ $("btn-suggest").addEventListener("click", suggestDesign);
 $("btn-load-default").addEventListener("click", loadDefault);
 $("top-type").addEventListener("change", toggleConeSlope);
 $("bottom-type").addEventListener("change", toggleBottomSlope);
+$("tank-type").addEventListener("change", toggleTankTypeFields);
 for (const id of ["diameter", "height", "desired-capacity", "knuckle", "cone-slope", "top-edge", "bottom-cone-slope"]) {
   $(id).addEventListener("input", refreshSectionParams);
   $(id).addEventListener("change", refreshSectionParams);

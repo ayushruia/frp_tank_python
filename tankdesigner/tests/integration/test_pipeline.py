@@ -535,3 +535,45 @@ def test_capacity_check_fails_when_desired_exceeds_tank():
     cap = next(c for c in result.checks if c.check_id == "GLOBAL-CAPACITY")
     assert not cap.passed
     assert not result.overall_pass
+
+
+def test_horizontal_tank_design():
+    spec = default_spec()
+    spec.tank_type = "horizontal"
+    spec.top_type = "flat_cover"
+    spec.diameter_mm = 1200.0
+    spec.shell_height_mm = 1500.0
+    spec.desired_capacity_l = 1000.0
+    spec.sections["top"] = [Layer("CSM", 0.45, count=14, glass_content_pct=30.0)]
+    result = run_design(spec)
+    ids = [c.check_id for c in result.checks]
+    assert "HZ-HORN" in ids
+    assert "HZ-SADDLE-HOOP" in ids
+    assert "GLOBAL-CAPACITY" in ids
+    assert result.sections[0].parameters["shape"] == "horizontal cylinder"
+    assert result.overall_pass, [c.check_id for c in result.checks if not c.passed]
+
+
+def test_rectangular_tank_design():
+    spec = default_spec()
+    spec.tank_type = "rectangular"
+    spec.top_type = "open"
+    spec.diameter_mm = 1200.0
+    spec.width_mm = 1200.0
+    spec.shell_height_mm = 1500.0
+    spec.desired_capacity_l = 2000.0
+    spec.sections["shell"] = [
+        Layer("SM", 0.03, glass_content_pct=100 / 11),
+        Layer("CSM", 0.45, count=25),
+        Layer("SM", 0.03, glass_content_pct=100 / 11),
+    ]
+    result = run_design(spec)
+    assert any(c.check_id == "RECT-WALL-MOMENT" for c in result.checks)
+    assert result.design["capacity"]["total_l"] == pytest.approx(2000.0)
+    assert result.overall_pass, [c.check_id for c in result.checks if not c.passed]
+
+
+def test_invalid_tank_type():
+    spec = default_spec()
+    spec.tank_type = "spherical"
+    assert any("tank_type" in e for e in spec.validate())

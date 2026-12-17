@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quotation – Rectangular GRP Tank – 2 m³</title>
+<style>
+/* Shared document styling. */
+:root {
+  --ink: #1f2a37;
+  --muted: #5b6b7c;
+  --line: #cfd8e3;
+  --accent: #1f3b5c;
+  --pass: #1c7c4a;
+  --pass-bg: #e6f4ec;
+  --fail: #a61b1b;
+  --fail-bg: #fbeaea;
+  --soft: #f5f8fb;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: var(--ink);
+  margin: 0;
+  padding: 32px 40px 48px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: .2px; }
+h2 {
+  font-size: 15px; margin: 30px 0 10px; padding-bottom: 5px;
+  border-bottom: 2px solid var(--accent); text-transform: uppercase; letter-spacing: .6px;
+}
+h3 { font-size: 13px; margin: 20px 0 6px; }
+p { margin: 4px 0; }
+.sub { color: var(--muted); margin: 0; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.badge {
+  padding: 10px 18px; border-radius: 6px; font-weight: bold;
+  font-size: 14px; letter-spacing: .5px; white-space: nowrap;
+}
+.badge.pass { color: var(--pass); background: var(--pass-bg); border: 1px solid var(--pass); }
+.badge.fail { color: var(--fail); background: var(--fail-bg); border: 1px solid var(--fail); }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; }
+th, td { border: 1px solid var(--line); padding: 5px 8px; vertical-align: top; }
+th { background: var(--soft); text-align: left; font-weight: 600; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+tr.total td { font-weight: bold; background: var(--soft); }
+.meta td:first-child { width: 170px; color: var(--muted); }
+.meta td:nth-child(3) { width: 170px; color: var(--muted); }
+.pass { color: var(--pass); font-weight: bold; }
+.fail { color: var(--fail); font-weight: bold; }
+.tag { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: 10px; font-weight: bold; }
+.tag.pass { background: var(--pass-bg); }
+.tag.fail { background: var(--fail-bg); }
+.tag.warn { background: #fdf1e3; color: #9a5b12; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.eq { font-size: 10px; color: var(--muted); margin-top: 2px; font-weight: normal; }
+.params-line { margin: 2px 0 8px; }
+.chip { display: inline-block; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 1px 8px; margin: 0 4px 4px 0; font-size: 10px; color: var(--muted); }
+.chip b { color: var(--ink); }
+ul { margin: 6px 0 6px 18px; padding: 0; }
+li { margin: 2px 0; }
+.note { background: var(--soft); border-left: 3px solid var(--accent); padding: 8px 12px; margin: 10px 0; }
+footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; color: var(--muted); font-size: 10px; }
+.small { font-size: 10px; color: var(--muted); }
+@media print {
+  body { padding: 10mm 12mm; font-size: 10.5px; }
+  h2 { page-break-after: avoid; }
+  table { page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  .badge { border-width: 1px; }
+}.quote-head { display: flex; justify-content: space-between; border-bottom: 3px solid var(--accent); padding-bottom: 14px; }
+.quote-title { font-size: 26px; font-weight: bold; letter-spacing: 2px; }
+.terms { font-size: 11px; color: var(--muted); }
+.sign { margin-top: 46px; display: flex; justify-content: space-between; }
+.sign div { width: 240px; border-top: 1px solid var(--ink); padding-top: 6px; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="quote-head">
+  <div>
+    <div class="quote-title">QUOTATION</div>
+    <p class="sub">Example GRP Fabrication Works</p>
+    <p class="sub">Workshop, Unit 4</p>
+  </div>
+  <div style="text-align:right">
+    <p><strong>Ref.:</strong> FRP-TD-2026-007 &nbsp; <strong>Rev.:</strong> 0</p>
+    <p><strong>Date:</strong> –</p>
+    <p><strong>Customer:</strong> Example Customer Ltd.</p>
+  </div>
+</div>
+
+<h2>1. Scope</h2>
+<table>
+  <tr><th>Item</th><th>Description</th><th class="num">Qty</th></tr>
+  <tr>
+    <td>1</td>
+    <td>
+      GRP vertical cylindrical tank with flat supported bottom and open top,
+      Ø1,200 mm × 1,500 mm shell height,
+      design pressure 0.000 MPa, design temperature 40 °C.
+      Designed and validated to EN 13121-3:2008+A1:2010.
+    </td>
+    <td class="num">1</td>
+  </tr>
+</table>
+
+<h2>2. Price summary</h2>
+<table>
+  <tr><th>Description</th><th class="num">Amount (INR)</th></tr>
+  <tr><td>Tank fabrication – complete GRP tank</td><td class="num">134,190.86</td></tr>
+  <tr><td>Accessory: Ladder with safety cage</td><td class="num">25,000.00</td></tr>
+  <tr><td>Accessory: Manhole cover DN 500</td><td class="num">8,000.00</td></tr>
+  <tr><td>Packing</td><td class="num">1,341.91</td></tr>
+  <tr><td>Freight</td><td class="num">0.00</td></tr>
+  <tr class="total"><td>Subtotal before tax</td><td class="num">168,532.76</td></tr>
+  <tr><td>Tax (18.0 %)</td><td class="num">30,335.90</td></tr>
+  <tr class="total"><td>Grand total</td><td class="num">198,868.66</td></tr>
+</table>
+
+<h2>3. Terms and conditions</h2>
+<ul class="terms">
+  <li>Prices are in the quotation currency, ex-works, exclusive of duties other than those shown above.</li>
+  <li>Quotation validity: 30 days from the date of issue.</li>
+  <li>Payment terms: 50 % with order, balance before dispatch – to be agreed at order stage.</li>
+  <li>Delivery: to be agreed at order stage; lead time starts on receipt of a technically clarified order.</li>
+  <li>The tank is designed for the process conditions supplied by the customer. Any change to pressure, temperature, liquid density or connections will require a revised design and quotation.</li>
+  <li>Design documentation (design &amp; validation report, pricing report and GAD) will be delivered with the order.</li>
+</ul>
+
+
+<div class="sign">
+  <div>Prepared by</div>
+  <div>Customer acceptance</div>
+</div>
+
+<footer>
+  Example GRP Fabrication Works · Quotation generated with tankdesigner · EN 13121-3:2008+A1:2010
+</footer>
+</body>
+</html>

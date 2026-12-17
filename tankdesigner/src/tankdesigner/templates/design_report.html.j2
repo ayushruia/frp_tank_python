@@ -35,7 +35,7 @@
 {% endif %}
 <table>
   <tr><th>Checks evaluated</th><td class="num">{{ check_count }}</td><th>Checks passed</th><td class="num">{{ check_passed }}</td></tr>
-  <tr><th>Tank diameter D</th><td class="num">{{ design["geometry"]["diameter_mm"]|num(0) }} mm</td><th>Shell height H</th><td class="num">{{ design["geometry"]["shell_height_mm"]|num(0) }} mm</td></tr>
+  <tr><th>{{ "Diameter D" if spec.tank_type != "rectangular" else "Length L" }}</th><td class="num">{{ design["geometry"]["diameter_mm"]|num(0) }} mm</td><th>{{ "Cylinder length L" if spec.tank_type == "horizontal" else ("Height H" if spec.tank_type == "rectangular" else "Shell height H") }}</th><td class="num">{{ design["geometry"]["shell_height_mm"]|num(0) }} mm</td></tr>
   <tr><th>Liquid capacity (contributing sections)</th><td class="num">{{ volume_l|num(0) }} L ({{ volume_m3|num(2) }} m³)</td><th>Desired capacity</th><td class="num">{{ (spec.desired_capacity_l or 0)|num(0) }} L (level {{ design["geometry"]["liquid_level_mm"]|num(0) }} mm)</td></tr>
   <tr><th>Design pressure (internal)</th><td class="num">{{ design["pressures_n_mm2"]["internal_design"]|num(4) }} N/mm²</td><th>External pressure</th><td class="num">{{ design["pressures_n_mm2"]["external"]|num(4) }} N/mm²</td></tr>
   <tr><th>Design temperature</th><td class="num">{{ spec.design_temperature_c|num(0) }} °C</td><th>Resin HDT</th><td class="num">{{ spec.resin.hdt_c|num(0) }} °C</td></tr>
