@@ -130,6 +130,34 @@ def design_horizontal(spec: TankSpec) -> DesignOutput:
     p_vac = spec.vacuum_pressure_mpa
     p_wind = spec.wind_pressure_kn_m2 * 0.001 * (1.6 if spec.top_type == "open" else 0.6)
     p_ext = p_vac + p_wind
+
+    underground = spec.underground
+    uplift_n = 0.0
+    p_net_underground = 0.0
+    if underground:
+        p_soil = spec.soil_density_kg_m3 * G * spec.burial_depth_mm / 1000.0 / 1e6
+        spread_a = 250.0 + 1.15 * spec.burial_depth_mm
+        spread_b = 500.0 + 1.15 * spec.burial_depth_mm
+        p_traffic = spec.wheel_load_kn * 1000.0 * 1.3 / (spread_a * spread_b)
+        if spec.groundwater_depth_mm is None:
+            water_above_bottom = 0.0
+        else:
+            water_above_bottom = min(
+                max(spec.burial_depth_mm + D - spec.groundwater_depth_mm, 0.0), D
+            )
+        p_water = 9.81e-6 * water_above_bottom
+        p_underground = p_soil + p_traffic + p_water
+        p_net_underground = max(p_underground - spec.design_pressure_mpa, 0.0)
+        p_ext = max(p_ext, p_net_underground)
+        uplift_n = 9810.0 * (_segment_area(R, water_above_bottom) * L / 1e9)  # N
+        assumptions.append(
+            "Underground installation: the UL 1316 load cases are applied - earth "
+            f"cover ({p_soil:.5f} N/mm²), highway wheel load {spec.wheel_load_kn:g} kN "
+            f"spread at 1,15x depth with 30 % impact ({p_traffic:.5f} N/mm²) and "
+            f"groundwater ({p_water:.5f} N/mm²). UL 1316 is not part of the project "
+            "source; resistance is checked with EN 13121-3 equations and the "
+            "overburden is applied without soil-arching relief (conservative)."
+        )
     q_hoop = p_bottom * D / 2.0
 
     # Weights and the beam load (h = 0 in Eq 109).
@@ -184,6 +212,25 @@ def design_horizontal(spec: TankSpec) -> DesignOutput:
                   details=f"K1 = {K1:.3f}, K2 = {K2:.3f}, qx3 = {qx3:.3f}, qx4 = {qx4:.3f} N/mm",
                   greater_or_equal=False,
                   equation="qx3,4 = pD·D/4 ∓ 4·M1/(K1,2·π·D²) ≤ all.Ux")
+        )
+
+    if underground:
+        resisting_n = mass_shell * G + spec.anchor_capacity_kn * 1000.0
+        checks.append(
+            check(
+                "UG-UPLIFT",
+                "Resistance to buoyancy with an empty tank",
+                "UL 1316 installation / buoyancy",
+                resisting_n,
+                uplift_n,
+                "N",
+                section="Shell",
+                details=(
+                    f"tank weight {mass_shell * G:.0f} N + anchor "
+                    f"{spec.anchor_capacity_kn * 1000:.0f} N vs uplift {uplift_n:.0f} N"
+                ),
+                equation="Wtank + Wanchor ≥ γw · Vdisplaced",
+            )
         )
 
     # Stability, Eq 115/116.
@@ -323,6 +370,9 @@ def design_horizontal(spec: TankSpec) -> DesignOutput:
                 "length_mm": L,
                 "saddle_distance_mm": A,
                 "fill_height_mm": fill,
+                "underground": underground,
+                "burial_depth_mm": spec.burial_depth_mm if underground else None,
+                "net_external_pressure_n_mm2": p_net_underground,
             },
         ),
         SectionResult(

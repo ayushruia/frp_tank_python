@@ -93,6 +93,11 @@ function toggleTankTypeFields() {
   const type = text("tank-type");
   $("width-label").classList.toggle("hidden", type !== "rectangular");
   $("horizontal-support-label").classList.toggle("hidden", type !== "horizontal");
+  $("underground-label").classList.toggle("hidden", type !== "horizontal");
+  $("underground-fields").classList.toggle(
+    "hidden",
+    type !== "horizontal" || !$("underground").checked
+  );
   $("saddle-fields").classList.toggle(
     "hidden",
     type !== "horizontal" || $("horizontal-support").value === "full"
@@ -291,6 +296,13 @@ function collectSpec() {
     saddle_distance_mm:
       $("saddle-distance").value === "" ? null : num("saddle-distance"),
     horizontal_support: text("horizontal-support"),
+    underground: $("underground").checked,
+    burial_depth_mm: num("burial-depth", 1000),
+    soil_density_kg_m3: num("soil-density", 1800),
+    groundwater_depth_mm:
+      $("groundwater-depth").value === "" ? null : num("groundwater-depth"),
+    wheel_load_kn: num("wheel-load", 71.2),
+    anchor_capacity_kn: num("anchor-capacity", 0),
     desired_capacity_l:
       $("desired-capacity").value === "" ? null : num("desired-capacity"),
     knuckle_radius_mm: num("knuckle"),
@@ -370,6 +382,12 @@ function fillForm(spec) {
   $("saddle-width").value = spec.saddle_width_mm ?? 200;
   $("saddle-distance").value = spec.saddle_distance_mm ?? "";
   $("horizontal-support").value = spec.horizontal_support ?? "saddles";
+  $("underground").checked = !!spec.underground;
+  $("burial-depth").value = spec.burial_depth_mm ?? 1000;
+  $("soil-density").value = spec.soil_density_kg_m3 ?? 1800;
+  $("groundwater-depth").value = spec.groundwater_depth_mm ?? "";
+  $("wheel-load").value = spec.wheel_load_kn ?? 71.2;
+  $("anchor-capacity").value = spec.anchor_capacity_kn ?? 0;
   toggleTankTypeFields();
   $("desired-capacity").value = spec.desired_capacity_l ?? "";
   $("knuckle").value = spec.knuckle_radius_mm;
@@ -1340,6 +1358,7 @@ $("top-type").addEventListener("change", toggleConeSlope);
 $("bottom-type").addEventListener("change", toggleBottomSlope);
 $("tank-type").addEventListener("change", toggleTankTypeFields);
 $("horizontal-support").addEventListener("change", toggleTankTypeFields);
+$("underground").addEventListener("change", toggleTankTypeFields);
 for (const id of ["diameter", "height", "desired-capacity", "knuckle", "cone-slope", "top-edge", "bottom-cone-slope"]) {
   $(id).addEventListener("input", refreshSectionParams);
   $(id).addEventListener("change", refreshSectionParams);

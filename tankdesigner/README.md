@@ -6,7 +6,9 @@ use above ground – Part 3: Design and workmanship). Supported tank types:
 
 - **vertical** cylindrical tanks with flat, self-supporting, dished or conical
   bottoms and open, flat or conical tops,
-- **horizontal** cylindrical vessels on two rigid saddles (10.11.2),
+- **horizontal** cylindrical vessels on two rigid saddles (10.11.2), fully
+  supported if required (10.11.4), or buried underground with the UL 1316 load
+  cases (earth cover, highway wheel load, groundwater, buoyancy),
 - **rectangular** tanks with stiffened wall panels (10.10 / 10.9.5).
 
 The tool reads a JSON specification, designs each tank section (shell, bottom,
@@ -226,10 +228,14 @@ See `examples/vertical_tank_open.json`. Key fields:
   `top_type` (`open`, `flat_cover` or `cone`), `top_edge_type` (`type1`/`type2`),
   `cone_slope_deg` (cone top slope from horizontal, default 15°).
 - Design: `design_pressure_mpa`, `vacuum_pressure_mpa`, `liquid_density_kg_m3`,
-  `design_temperature_c`, `chemical_factor_a2`, `design_method`
+  `desired_capacity_l`, `design_temperature_c`, `chemical_factor_a2`, `design_method`
   (`basic`/`advanced`), `a1_basis`, `a5_source` (`table`/`test`),
   `design_life_years`, `wind_pressure_kn_m2`, `snow_load_kn_m2`,
   `top_walkable`, `test_pressure_mpa`. Legacy `*_bar` fields are converted on load.
+- Horizontal tanks: `saddle_angle_deg`, `saddle_width_mm`, `saddle_distance_mm`,
+  `horizontal_support` (`saddles`/`full`), and for underground installation
+  `underground`, `burial_depth_mm`, `soil_density_kg_m3`, `groundwater_depth_mm`,
+  `wheel_load_kn`, `anchor_capacity_kn`.
 - `resins`: list of resin systems, each `{name, kind, density_kg_m3, hdt_c,
   elongation_at_break_pct, price_per_kg}`. Every layer references one by name
   through its `resin` field. A single legacy `resin` object is still accepted.
@@ -319,6 +325,11 @@ trace it back to the standard.
   supports/slings (10.11.3) and saddle ring details are not covered.
 - Rectangular wall panels use edge case A coefficients; stiffening ribs
   (10.10.2) are not designed automatically.
+- Underground horizontal tanks apply the UL 1316 load cases (earth cover,
+  highway wheel load with impact, groundwater and buoyancy) while the
+  resistance is checked with the EN 13121-3 equations; UL 1316 itself is not
+  part of the project source. Overburden is applied without soil-arching
+  relief, which is conservative.
 - This is a design aid, not a substitute for independent review and the
   manufacturer's quality system.
 

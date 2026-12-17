@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design &amp; Validation Report – Underground Horizontal Tank – buried, 1 m³</title>
+<style>
+/* Shared document styling. */
+:root {
+  --ink: #1f2a37;
+  --muted: #5b6b7c;
+  --line: #cfd8e3;
+  --accent: #1f3b5c;
+  --pass: #1c7c4a;
+  --pass-bg: #e6f4ec;
+  --fail: #a61b1b;
+  --fail-bg: #fbeaea;
+  --soft: #f5f8fb;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: var(--ink);
+  margin: 0;
+  padding: 32px 40px 48px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: .2px; }
+h2 {
+  font-size: 15px; margin: 30px 0 10px; padding-bottom: 5px;
+  border-bottom: 2px solid var(--accent); text-transform: uppercase; letter-spacing: .6px;
+}
+h3 { font-size: 13px; margin: 20px 0 6px; }
+p { margin: 4px 0; }
+.sub { color: var(--muted); margin: 0; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.badge {
+  padding: 10px 18px; border-radius: 6px; font-weight: bold;
+  font-size: 14px; letter-spacing: .5px; white-space: nowrap;
+}
+.badge.pass { color: var(--pass); background: var(--pass-bg); border: 1px solid var(--pass); }
+.badge.fail { color: var(--fail); background: var(--fail-bg); border: 1px solid var(--fail); }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; }
+th, td { border: 1px solid var(--line); padding: 5px 8px; vertical-align: top; }
+th { background: var(--soft); text-align: left; font-weight: 600; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+tr.total td { font-weight: bold; background: var(--soft); }
+.meta td:first-child { width: 170px; color: var(--muted); }
+.meta td:nth-child(3) { width: 170px; color: var(--muted); }
+.pass { color: var(--pass); font-weight: bold; }
+.fail { color: var(--fail); font-weight: bold; }
+.tag { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: 10px; font-weight: bold; }
+.tag.pass { background: var(--pass-bg); }
+.tag.fail { background: var(--fail-bg); }
+.tag.warn { background: #fdf1e3; color: #9a5b12; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.eq { font-size: 10px; color: var(--muted); margin-top: 2px; font-weight: normal; }
+.params-line { margin: 2px 0 8px; }
+.chip { display: inline-block; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 1px 8px; margin: 0 4px 4px 0; font-size: 10px; color: var(--muted); }
+.chip b { color: var(--ink); }
+ul { margin: 6px 0 6px 18px; padding: 0; }
+li { margin: 2px 0; }
+.note { background: var(--soft); border-left: 3px solid var(--accent); padding: 8px 12px; margin: 10px 0; }
+footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; color: var(--muted); font-size: 10px; }
+.small { font-size: 10px; color: var(--muted); }
+@media print {
+  body { padding: 10mm 12mm; font-size: 10.5px; }
+  h2 { page-break-after: avoid; }
+  table { page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  .badge { border-width: 1px; }
+}</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>GRP Tank Design &amp; Validation Report</h1>
+    <p class="sub">EN 13121-3:2008+A1:2010 &nbsp;·&nbsp; Underground Horizontal Tank – buried, 1 m³</p>
+  </div>
+  <div class="badge pass">
+    ELIGIBLE
+  </div>
+</header>
+
+<table class="meta">
+  <tr><td>Project</td><td>Underground Horizontal Tank – buried, 1 m³</td><td>Customer</td><td>Example Customer Ltd.</td></tr>
+  <tr><td>Vendor</td><td>Example GRP Fabrication Works</td><td>Location</td><td>Workshop, Unit 4</td></tr>
+  <tr><td>Document no.</td><td>FRP-TD-2026-008</td><td>Revision</td><td>0</td></tr>
+  <tr><td>Prepared by</td><td>Design Engineering</td><td>Checked by</td><td>Quality</td></tr>
+  <tr><td>Date</td><td>–</td><td>Standard</td><td>EN 13121-3:2008+A1:2010</td></tr>
+</table>
+
+<h2>1. Summary</h2>
+<p>The design satisfies all calculated checks of EN 13121-3:2008+A1:2010 for the configuration covered by this report.</p>
+<table>
+  <tr><th>Checks evaluated</th><td class="num">20</td><th>Checks passed</th><td class="num">20</td></tr>
+  <tr><th>Diameter D</th><td class="num">1,200 mm</td><th>Cylinder length L</th><td class="num">1,500 mm</td></tr>
+  <tr><th>Liquid capacity (contributing sections)</th><td class="num">1,000 L (1.00 m³)</td><th>Desired capacity</th><td class="num">1,000 L (level 685 mm)</td></tr>
+  <tr><th>Design pressure (internal)</th><td class="num">0.0067 N/mm²</td><th>External pressure</th><td class="num">0.1051 N/mm²</td></tr>
+  <tr><th>Design temperature</th><td class="num">40 °C</td><th>Resin HDT</th><td class="num">70 °C</td></tr>
+</table>
+
+<h3>Section area, volume and capacity</h3>
+<table>
+  <tr><th>Section</th><th class="num">Surface area m²</th><th class="num">Volume L</th><th>Holds liquid</th><th class="num">Capacity contribution L</th></tr>
+  <tr>
+    <td>Shell</td>
+    <td class="num">5.65</td>
+    <td class="num">1,696.5</td>
+    <td>yes</td>
+    <td class="num">1,000.0</td>
+  </tr>
+  <tr>
+    <td>Ends</td>
+    <td class="num">2.26</td>
+    <td class="num">130.7</td>
+    <td>no</td>
+    <td class="num">0.0</td>
+  </tr>
+  <tr class="total"><td colspan="4">Total liquid capacity</td><td class="num">1,000.0</td></tr>
+</table>
+
+<h2>2. Design basis</h2>
+<h3>2.1 Geometry, pressures and loads</h3>
+<table>
+  <tr><th>Item</th><th class="num">Value</th><th>Unit</th><th>Remarks</th></tr>
+  <tr><td>Hydrostatic pressure at design level</td><td class="num">0.00672</td><td>N/mm²</td><td>ρ = 1,000 kg/m³</td></tr>
+  <tr><td>Internal design pressure p<sub>D</sub></td><td class="num">0.00672</td><td>N/mm²</td><td>PS + hydrostatic, 9.4.2</td></tr>
+  <tr><td>External pressure</td><td class="num">0.10511</td><td>N/mm²</td><td>vacuum + wind</td></tr>
+  <tr><td>Test pressure</td><td class="num">–</td><td>N/mm²</td><td>strain check only, 8.2.5</td></tr>
+  <tr><td>Circumferential unit load q<sub>φ</sub></td><td class="num">4.030</td><td>N/mm</td><td>Eq 11</td></tr>
+  <tr><td>Axial unit load from pressure</td><td class="num">2.015</td><td>N/mm</td><td>Eq 12</td></tr>
+  <tr><td>Axial unit load from wind moment</td><td class="num">0.619</td><td>N/mm</td><td>Eq 13</td></tr>
+  <tr><td>Axial unit load from weight</td><td class="num">0.000</td><td>N/mm</td><td>Eq 14</td></tr>
+</table>
+
+<h3>2.2 Partial design factors (7.8.4)</h3>
+<table>
+  <tr><th>Factor</th><th class="num">Value</th><th>Basis</th></tr>
+  <tr><td>A1 – test verification</td><td class="num">1.30</td><td>7.8.4.3</td></tr>
+  <tr><td>A2 – chemical environment</td><td class="num">1.15</td><td>EN 13121-2 (user input)</td></tr>
+  <tr><td>A3 – temperature / HDT</td><td class="num">1.267</td><td>7.8.4.5, Eq 6</td></tr>
+  <tr><td>A4 – cyclic loading</td><td class="num">1.00</td><td>7.8.4.6</td></tr>
+  <tr><td>A5 – long-term behaviour (tension)</td><td class="num">2.00</td><td>Table 5, row CSM</td></tr>
+  <tr><td>A5 – long-term behaviour (flexural)</td><td class="num">2.00</td><td>Table 5, row CSM</td></tr>
+  <tr class="total"><td>K – overall design factor (tension)</td><td class="num">8.00</td><td>Eq 4, min 8.0 per Table 6</td></tr>
+  <tr class="total"><td>F – buckling design factor</td><td class="num">5.36</td><td>Eq 5, min 4.0 per Table 6</td></tr>
+</table>
+
+<h2>3. Sections and laminates</h2>
+<h3>3.1 Shell <span class="small">(shell · 5.65 m² · 1,696.5 L · contributes to capacity)</span></h3>
+<div class="params-line">
+<span class="chip"><b>shape</b> horizontal cylinder</span><span class="chip"><b>support</b> two saddles</span><span class="chip"><b>diameter_mm</b> 1200.0</span><span class="chip"><b>length_mm</b> 1500.0</span><span class="chip"><b>saddle_distance_mm</b> 375.0</span><span class="chip"><b>fill_height_mm</b> 684.5977995908938</span><span class="chip"><b>underground</b> True</span><span class="chip"><b>burial_depth_mm</b> 600.0</span><span class="chip"><b>net_external_pressure_n_mm2</b> 0.10511309000536385</span></div>
+<table>
+  <tr><th>Laminate</th><th class="num">Thickness<br>mm</th><th class="num">Glass<br>kg/m²</th><th class="num">Resin<br>kg/m²</th><th class="num">U<sub>lam</sub><br>N/mm</th><th class="num">X<sub>lam</sub><br>N/mm</th><th class="num">E tension<br>N/mm²</th><th class="num">E flexural<br>N/mm²</th><th class="num">ε<sub>d</sub><br>%</th><th class="num">All. load<br>N/mm</th></tr>
+  <tr>
+    <td>Shell</td>
+    <td class="num">23.64</td>
+    <td class="num">9.960</td>
+    <td class="num">23.700</td>
+    <td class="num">1,992.0</td>
+    <td class="num">139,440</td>
+    <td class="num">5,898</td>
+    <td class="num">5,710</td>
+    <td class="num">0.179</td>
+    <td class="num">249.00</td>
+  </tr>
+</table>
+<table>
+  <tr><th>Direction</th><th class="num">U<sub>lam</sub> N/mm</th><th class="num">X<sub>lam</sub> N/mm</th><th class="num">ε<sub>d</sub> %</th><th class="num">Allowable load N/mm</th><th class="num">E tension N/mm²</th><th class="num">E flexural N/mm²</th></tr>
+  <tr>
+    <td>hoop</td>
+    <td class="num">1,992.0</td>
+    <td class="num">139,440</td>
+    <td class="num">0.179</td>
+    <td class="num">249.00</td>
+    <td class="num">5,898</td>
+    <td class="num">5,710</td>
+  </tr>
+  <tr>
+    <td>axial</td>
+    <td class="num">1,992.0</td>
+    <td class="num">139,440</td>
+    <td class="num">0.179</td>
+    <td class="num">249.00</td>
+    <td class="num">5,898</td>
+    <td class="num">5,710</td>
+  </tr>
+</table>
+
+<h3>Layer sequence</h3>
+<table>
+  <tr><th>#</th><th>Reinforcement</th><th>Resin</th><th>Orientation</th><th class="num">g/m² / layer</th><th class="num">Layers</th><th class="num">Glass content %</th><th class="num">Thickness mm</th><th class="num">U<sub>i</sub></th><th class="num">X<sub>i</sub></th><th class="num">All. u<sub>i</sub> N/mm per kg/m²</th></tr>
+  <tr>
+    <td>1</td>
+    <td>SM</td>
+    <td>Isophthalic polyester</td>
+    <td>isotropic</td>
+    <td class="num">30</td>
+    <td class="num">1</td>
+    <td class="num">9</td>
+    <td class="num">0.262</td>
+    <td class="num">200.0</td>
+    <td class="num">14,000</td>
+    <td class="num">0.75</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td>CSM</td>
+    <td>Isophthalic polyester</td>
+    <td>isotropic</td>
+    <td class="num">450</td>
+    <td class="num">22</td>
+    <td class="num">30</td>
+    <td class="num">23.117</td>
+    <td class="num">200.0</td>
+    <td class="num">14,000</td>
+    <td class="num">247.50</td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td>SM</td>
+    <td>Isophthalic polyester</td>
+    <td>isotropic</td>
+    <td class="num">30</td>
+    <td class="num">1</td>
+    <td class="num">9</td>
+    <td class="num">0.262</td>
+    <td class="num">200.0</td>
+    <td class="num">14,000</td>
+    <td class="num">0.75</td>
+  </tr>
+</table>
+
+<h3>Validation checks – Shell</h3>
+<table>
+  <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th>Crit.</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
+  <tr>
+    <td>HZ-HOOP</td>
+    <td>Circumferential membrane strength<div class="small">p_bottom = 0.0067 N/mm²</div></td>
+    <td>10.2.1 / Eq 11<div class="eq mono">qφ = pD · D / 2 ≤ all.Uφ</div></td>
+    <td class="num">4.0295</td>
+    <td style="text-align:center">≤</td>
+    <td class="num">249.0000</td>
+    <td>N/mm</td>
+    <td class="num">6,079.4 %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>HZ-AXL-MID</td>
+    <td>Axial unit load at mid-span (top/bottom)<div class="small">qx1 = 1.395, qx2 = 2.634 N/mm</div></td>
+    <td>10.11.2.3 / Eq 111-112<div class="eq mono">qx1,2 = pD·D/4 ∓ 4·M2/(π·D²) ≤ all.Ux</div></td>
+    <td class="num">2.6343</td>
+    <td style="text-align:center">≤</td>
+    <td class="num">249.0000</td>
+    <td>N/mm</td>
+    <td class="num">9,352.3 %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>HZ-AXL-SADDLE</td>
+    <td>Axial unit load at the saddle (top/bottom)<div class="small">K1 = 0.107, K2 = 0.192, qx3 = 3.281, qx4 = 1.309 N/mm</div></td>
+    <td>10.11.2.4 / Eq 113-114<div class="eq mono">qx3,4 = pD·D/4 ∓ 4·M1/(K1,2·π·D²) ≤ all.Ux</div></td>
+    <td class="num">3.2813</td>
+    <td style="text-align:center">≤</td>
+    <td class="num">249.0000</td>
+    <td>N/mm</td>
+    <td class="num">7,488.5 %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>UG-UPLIFT</td>
+    <td>Resistance to buoyancy with an empty tank<div class="small">tank weight 1867 N + anchor 100000 N vs uplift 16642 N</div></td>
+    <td>UL 1316 installation / buoyancy<div class="eq mono">Wtank + Wanchor ≥ γw · Vdisplaced</div></td>
+    <td class="num">101,867.2630</td>
+    <td style="text-align:center">≥</td>
+    <td class="num">16,642.2729</td>
+    <td>N</td>
+    <td class="num">512.1 %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>HZ-BUCK-AX</td>
+    <td>Shell axial buckling at the supports<div class="small">u_c=1781.747, qx=31.534 N/mm</div></td>
+    <td>10.11.2.5 / Eq 18, 115<div class="eq mono">uc = k·√(Eφb·Ex)·t²/D ; uc/qx ≥ F</div></td>
+    <td class="num">56.5026</td>
+    <td style="text-align:center">≥</td>
+    <td class="num">5.3561</td>
+    <td>-</td>
+    <td class="num">954.9 %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>HZ-BUCK-RAD</td>
+    <td>Circumferential buckling under external pressure<div class="small">p_c=0.5972, p_ext=0.1051 N/mm²</div></td>
+    <td>10.3.3 / Eq 21-22<div class="eq mono">pc = 2,40·⁴√(Eφb³·Ex)·(D/LS)·(t/D)^2,5 ; pc/pD ≥ F</div></td>
+    <td class="num">5.6819</td>
+    <td style="text-align:center">≥</td>
+    <td class="num">5.3561</td>
+    <td>-</td>
+    <td class="num">6.1 %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>HZ-BUCK-COMB</td>
+    <td>Combined axial and radial buckling</td>
+    <td>10.3.4 / Eq 23<div class="eq mono">(qx·F/uc)^1,25 + (pD·F/pc)^1,25 ≤ 1</div></td>
+    <td class="num">0.9814</td>
+    <td style="text-align:center">≤</td>
+    <td class="num">1.0000</td>
+    <td>-</td>
+    <td class="num">1.9 %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>HZ-SHEAR</td>
+    <td>Shear stress in the shell at the saddle<div class="small">K3 = 1.171, Q = 729.8 N</div></td>
+    <td>10.11.2.6 / Eq 117-119<div class="eq mono">τmax = 2·K3·W1/(D·t)·(L−2A)/(L+4h/3) ≤ 50/K</div></td>
+    <td class="num">0.2410</td>
+    <td style="text-align:center">≤</td>
+    <td class="num">6.2500</td>
+    <td>N/mm²</td>
+    <td class="num">2,493.3 %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>HZ-SADDLE-HOOP</td>
+    <td>Circumferential unit load at the saddle<div class="small">K5 = 0.760, b1 = 200 mm</div></td>
+    <td>10.11.2.8 / Eq 121<div class="eq mono">qφ5 = K5 · W1 / (b1 + 10·t) ≤ all.Uφ</div></td>
+    <td class="num">10.1680</td>
+    <td style="text-align:center">≤</td>
+    <td class="num">249.0000</td>
+    <td>N/mm</td>
+    <td class="num">2,348.9 %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>HZ-HORN</td>
+    <td>Circumferential unit load at the saddle horn<div class="small">K6 = 0.0231, 2A/D = 0.62</div></td>
+    <td>10.11.2.9 / Eq 122-127<div class="eq mono">q6 = −W1/(4·(b1+10t)) − 6·K6·W1·D/(L·t) ≤ all.Uφ</div></td>
+    <td class="num">30.7293</td>
+    <td style="text-align:center">≤</td>
+    <td class="num">249.0000</td>
+    <td>N/mm</td>
+    <td class="num">710.3 %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>HZ-TMIN</td>
+    <td>Minimum shell laminate thickness</td>
+    <td>8.5<div class="eq mono">t ≥ 3 mm</div></td>
+    <td class="num">23.6406</td>
+    <td style="text-align:center">≥</td>
+    <td class="num">3.0000</td>
+    <td>mm</td>
+    <td class="num">688.0 %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>SYM-SHELL</td>
+    <td>Laminate symmetry about the mid-plane</td>
+    <td>8.4, 8.5<div class="eq mono">layer(i) = layer(n + 1 − i) for all i</div></td>
+    <td class="num">0.0000</td>
+    <td style="text-align:center">≤</td>
+    <td class="num">0.0000</td>
+    <td>pairs</td>
+    <td class="num">inf %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>SEQ-SHELL</td>
+    <td>Lay-up sequence: CSM binding layer between dissimilar reinforcements</td>
+    <td>7.3, 15.4 (lay-up practice)<div class="eq mono">non-CSM layers may be adjacent only when both are FW</div></td>
+    <td class="num">0.0000</td>
+    <td style="text-align:center">≤</td>
+    <td class="num">0.0000</td>
+    <td>violations</td>
+    <td class="num">inf %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+</table>
+<h3>3.2 Ends <span class="small">(top · 2.26 m² · 130.7 L)</span></h3>
+<div class="params-line">
+<span class="chip"><b>shape</b> flat circular (2 ends)</span><span class="chip"><b>diameter_mm</b> 1200.0</span></div>
+<table>
+  <tr><th>Laminate</th><th class="num">Thickness<br>mm</th><th class="num">Glass<br>kg/m²</th><th class="num">Resin<br>kg/m²</th><th class="num">U<sub>lam</sub><br>N/mm</th><th class="num">X<sub>lam</sub><br>N/mm</th><th class="num">E tension<br>N/mm²</th><th class="num">E flexural<br>N/mm²</th><th class="num">ε<sub>d</sub><br>%</th><th class="num">All. load<br>N/mm</th></tr>
+  <tr>
+    <td>Ends</td>
+    <td class="num">57.79</td>
+    <td class="num">24.750</td>
+    <td class="num">57.750</td>
+    <td class="num">4,950.0</td>
+    <td class="num">346,500</td>
+    <td class="num">5,996</td>
+    <td class="num">5,996</td>
+    <td class="num">0.179</td>
+    <td class="num">618.75</td>
+  </tr>
+</table>
+<table>
+  <tr><th>Direction</th><th class="num">U<sub>lam</sub> N/mm</th><th class="num">X<sub>lam</sub> N/mm</th><th class="num">ε<sub>d</sub> %</th><th class="num">Allowable load N/mm</th><th class="num">E tension N/mm²</th><th class="num">E flexural N/mm²</th></tr>
+  <tr>
+    <td>hoop</td>
+    <td class="num">4,950.0</td>
+    <td class="num">346,500</td>
+    <td class="num">0.179</td>
+    <td class="num">618.75</td>
+    <td class="num">5,996</td>
+    <td class="num">5,996</td>
+  </tr>
+  <tr>
+    <td>axial</td>
+    <td class="num">4,950.0</td>
+    <td class="num">346,500</td>
+    <td class="num">0.179</td>
+    <td class="num">618.75</td>
+    <td class="num">5,996</td>
+    <td class="num">5,996</td>
+  </tr>
+</table>
+
+<h3>Layer sequence</h3>
+<table>
+  <tr><th>#</th><th>Reinforcement</th><th>Resin</th><th>Orientation</th><th class="num">g/m² / layer</th><th class="num">Layers</th><th class="num">Glass content %</th><th class="num">Thickness mm</th><th class="num">U<sub>i</sub></th><th class="num">X<sub>i</sub></th><th class="num">All. u<sub>i</sub> N/mm per kg/m²</th></tr>
+  <tr>
+    <td>1</td>
+    <td>CSM</td>
+    <td>Isophthalic polyester</td>
+    <td>isotropic</td>
+    <td class="num">450</td>
+    <td class="num">55</td>
+    <td class="num">30</td>
+    <td class="num">57.793</td>
+    <td class="num">200.0</td>
+    <td class="num">14,000</td>
+    <td class="num">618.75</td>
+  </tr>
+</table>
+
+<h3>Validation checks – Ends</h3>
+<table>
+  <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th>Crit.</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
+  <tr>
+    <td>END-MOMENT</td>
+    <td>Required reinforcement for flat end bending</td>
+    <td>10.9.6.1 / Eq 92, 96<div class="eq mono">MD = β1·pD·dp² ; mreq = √(6·MD/(ucomp·tg,comp)) ≤ msupplied</div></td>
+    <td class="num">24.7500</td>
+    <td style="text-align:center">≥</td>
+    <td class="num">22.0491</td>
+    <td>kg/m2</td>
+    <td class="num">12.2 %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>END-DEFL</td>
+    <td>Deflection-limited minimum end thickness</td>
+    <td>10.9.6.3 / Eq 97<div class="eq mono">tmin = (α1·pD·dp⁴/(1,5·Eb))^0,25 ≤ t</div></td>
+    <td class="num">57.7930</td>
+    <td style="text-align:center">≥</td>
+    <td class="num">22.5452</td>
+    <td>mm</td>
+    <td class="num">156.3 %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>END-TMIN</td>
+    <td>Minimum end laminate thickness</td>
+    <td>8.5<div class="eq mono">t ≥ 3 mm</div></td>
+    <td class="num">57.7930</td>
+    <td style="text-align:center">≥</td>
+    <td class="num">3.0000</td>
+    <td>mm</td>
+    <td class="num">1,826.4 %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>SYM-ENDS</td>
+    <td>Laminate symmetry about the mid-plane</td>
+    <td>8.4, 8.5<div class="eq mono">layer(i) = layer(n + 1 − i) for all i</div></td>
+    <td class="num">0.0000</td>
+    <td style="text-align:center">≤</td>
+    <td class="num">0.0000</td>
+    <td>pairs</td>
+    <td class="num">inf %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>SEQ-ENDS</td>
+    <td>Lay-up sequence: CSM binding layer between dissimilar reinforcements</td>
+    <td>7.3, 15.4 (lay-up practice)<div class="eq mono">non-CSM layers may be adjacent only when both are FW</div></td>
+    <td class="num">0.0000</td>
+    <td style="text-align:center">≤</td>
+    <td class="num">0.0000</td>
+    <td>violations</td>
+    <td class="num">inf %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+</table>
+
+<h2>4. Global validation checks</h2>
+<table>
+  <tr><th>ID</th><th>Check</th><th>Clause</th><th class="num">Actual</th><th>Crit.</th><th class="num">Required</th><th>Unit</th><th class="num">Margin</th><th>Result</th></tr>
+  <tr>
+    <td>GLOBAL-CAPACITY</td>
+    <td>Tank liquid capacity is at least the desired capacity<div class="small">fill height 685 mm, capacity 1000 L</div></td>
+    <td>Design requirement / 10.6 geometry<div class="eq mono">Vactual = Σ capacity volumes ≥ Vdesired</div></td>
+    <td class="num">1,000.0000</td>
+    <td style="text-align:center">≥</td>
+    <td class="num">1,000.0000</td>
+    <td>L</td>
+    <td class="num">-0.0 %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+  <tr>
+    <td>GLOBAL-HDT</td>
+    <td>Resin HDT vs design temperature</td>
+    <td>7.2<div class="eq mono">HDT ≥ TS + 20 °C (TS ≤ 60 °C) ; HDT ≥ TS + 40 °C (TS &gt; 60 °C)</div></td>
+    <td class="num">70.0000</td>
+    <td style="text-align:center">≥</td>
+    <td class="num">60.0000</td>
+    <td>C</td>
+    <td class="num">16.7 %</td>
+    <td><span class="tag pass">PASS</span></td>
+  </tr>
+</table>
+
+<h2>5. Assumptions and limitations</h2>
+<ul>
+  <li>Horizontal cylindrical tank on two rigid saddles, flat ends (h = 0), designed per 10.11.2 (rigid saddle support analysis).</li>
+  <li>The saddle-to-tangent distance A defaults to L/4 when not supplied.</li>
+  <li>Flexible saddle/sling supports (10.11.3) are not covered by this version.</li>
+  <li>Extra sections (rings, custom) beyond the shell are not analysed for horizontal vessels.</li>
+  <li>Underground installation: the UL 1316 load cases are applied - earth cover (0.01059 N/mm²), highway wheel load 71.2 kN spread at 1,15x depth with 30 % impact (0.08275 N/mm²) and groundwater (0.01177 N/mm²). UL 1316 is not part of the project source; resistance is checked with EN 13121-3 equations and the overburden is applied without soil-arching relief (conservative).</li>
+</ul>
+
+<div class="note">
+  This report was calculated automatically from the input specification. It covers only the configuration and load
+  cases stated above; it is not a substitute for the independent review required by the quality system of the
+  manufacturer. EN 13121-3 is a copyrighted standard and is not reproduced here.
+</div>
+
+<footer>
+  Example GRP Fabrication Works · Generated with tankdesigner · EN 13121-3:2008+A1:2010
+</footer>
+</body>
+</html>

@@ -594,3 +594,29 @@ def test_horizontal_fully_supported():
     assert "HZ-HOOP" in ids
     assert result.sections[0].parameters["support"] == "fully supported"
     assert result.overall_pass, [c.check_id for c in result.checks if not c.passed]
+
+
+def test_underground_horizontal_tank():
+    spec = default_spec()
+    spec.tank_type = "horizontal"
+    spec.underground = True
+    spec.burial_depth_mm = 600.0
+    spec.groundwater_depth_mm = 500.0
+    spec.anchor_capacity_kn = 100.0
+    spec.diameter_mm = 1200.0
+    spec.shell_height_mm = 1500.0
+    spec.desired_capacity_l = 1000.0
+    spec.sections["shell"] = [
+        Layer("SM", 0.03, glass_content_pct=100 / 11),
+        Layer("CSM", 0.45, count=22),
+        Layer("SM", 0.03, glass_content_pct=100 / 11),
+    ]
+    spec.sections["top"] = [Layer("CSM", 0.45, count=14)]
+    result = run_design(spec)
+    ids = [c.check_id for c in result.checks]
+    assert "UG-UPLIFT" in ids
+    assert "HZ-BUCK-RAD" in ids
+    assert any("Underground installation" in a for a in result.assumptions)
+    shell = next(s for s in result.sections if s.name == "Shell")
+    assert shell.parameters["underground"] is True
+    assert shell.parameters["net_external_pressure_n_mm2"] > 0
