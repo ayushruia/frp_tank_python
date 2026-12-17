@@ -2,7 +2,7 @@
 
 Internal calculation units follow the standard: millimetres, newtons,
 N/mm^2 (MPa), degrees Celsius, kilograms.  User-facing pressures are
-bar (1 bar = 0,1 N/mm^2), which the input layer converts.
+bar (1 bar = 0,1 N/mm^2) is converted when legacy specifications are loaded.
 """
 
 from __future__ import annotations

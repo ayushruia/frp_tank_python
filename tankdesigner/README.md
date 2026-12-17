@@ -218,11 +218,11 @@ See `examples/vertical_tank_open.json`. Key fields:
 - Geometry: `diameter_mm`, `shell_height_mm`, `desired_capacity_l`, `knuckle_radius_mm`,
   `top_type` (`open`, `flat_cover` or `cone`), `top_edge_type` (`type1`/`type2`),
   `cone_slope_deg` (cone top slope from horizontal, default 15°).
-- Design: `design_pressure_bar`, `vacuum_pressure_bar`, `liquid_density_kg_m3`,
+- Design: `design_pressure_mpa`, `vacuum_pressure_mpa`, `liquid_density_kg_m3`,
   `design_temperature_c`, `chemical_factor_a2`, `design_method`
   (`basic`/`advanced`), `a1_basis`, `a5_source` (`table`/`test`),
   `design_life_years`, `wind_pressure_kn_m2`, `snow_load_kn_m2`,
-  `top_walkable`, `test_pressure_bar`.
+  `top_walkable`, `test_pressure_mpa`. Legacy `*_bar` fields are converted on load.
 - `resins`: list of resin systems, each `{name, kind, density_kg_m3, hdt_c,
   elongation_at_break_pct, price_per_kg}`. Every layer references one by name
   through its `resin` field. A single legacy `resin` object is still accepted.

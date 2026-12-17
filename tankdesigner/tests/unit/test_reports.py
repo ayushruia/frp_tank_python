@@ -113,7 +113,7 @@ def test_render_edited_rejects_unknown_kind(result):
 def test_quotation_quantity_multiplies_the_summary(result):
     data = result.to_dict()
     pricing = data["pricing"]
-    fabrication = sum(s["subtotal"] for s in pricing["section_costs"])
+    fabrication = sum(s["subtotal"] for s in pricing["section_costs"]) + pricing["overhead"] + pricing["margin"]
     html = render_edited(
         "quotation", data, pricing, {"quantity": 2, "order_value": None}
     )
@@ -132,3 +132,12 @@ def test_hidden_pricing_lines_are_priced_but_not_shown(result):
     html = render_edited("pricing", data, pricing)
     assert "Unique hidden item" not in html
     assert f"{grand:,.2f}" in html
+
+
+def test_quotation_hides_overhead_and_margin(result):
+    html = render_quotation(result)
+    assert "Overhead and margin" not in html
+    pricing = result.pricing
+    fabrication = sum(s.subtotal for s in pricing.section_costs)
+    fabrication += pricing.overhead + pricing.margin
+    assert f"{fabrication:,.2f}" in html

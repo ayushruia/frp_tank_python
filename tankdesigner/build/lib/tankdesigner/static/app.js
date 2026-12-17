@@ -267,8 +267,8 @@ function collectSpec() {
     top_type: text("top-type"),
     top_edge_type: text("top-edge"),
     cone_slope_deg: num("cone-slope", 15),
-    design_pressure_bar: num("pressure"),
-    vacuum_pressure_bar: num("vacuum"),
+    design_pressure_mpa: num("pressure"),
+    vacuum_pressure_mpa: num("vacuum"),
     liquid_density_kg_m3: num("density"),
     design_temperature_c: num("temperature"),
     chemical_factor_a2: num("a2", 1.15),
@@ -280,7 +280,7 @@ function collectSpec() {
     wind_pressure_kn_m2: num("wind"),
     snow_load_kn_m2: num("snow"),
     top_walkable: $("walkable").checked,
-    test_pressure_bar: $("test-pressure").value === "" ? null : num("test-pressure"),
+    test_pressure_mpa: $("test-pressure").value === "" ? null : num("test-pressure"),
     resins: resinState.map(resinFromRow),
     sections,
     extra_sections: extraSections.map((s) => ({
@@ -342,8 +342,8 @@ function fillForm(spec) {
   toggleConeSlope();
   $("top-edge").value = spec.top_edge_type ?? "type1";
 
-  $("pressure").value = spec.design_pressure_bar;
-  $("vacuum").value = spec.vacuum_pressure_bar;
+  $("pressure").value = spec.design_pressure_mpa;
+  $("vacuum").value = spec.vacuum_pressure_mpa;
   $("density").value = spec.liquid_density_kg_m3;
   $("temperature").value = spec.design_temperature_c;
   $("a2").value = spec.chemical_factor_a2;
@@ -355,7 +355,7 @@ function fillForm(spec) {
   $("wind").value = spec.wind_pressure_kn_m2 ?? 0;
   $("snow").value = spec.snow_load_kn_m2 ?? 0;
   $("walkable").checked = !!spec.top_walkable;
-  $("test-pressure").value = spec.test_pressure_bar ?? "";
+  $("test-pressure").value = spec.test_pressure_mpa ?? "";
 
   resinState = (spec.resins ?? (spec.resin ? [spec.resin] : [])).map(rowFromResin);
   if (!resinState.length) {

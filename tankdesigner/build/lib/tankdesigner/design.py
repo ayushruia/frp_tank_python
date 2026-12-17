@@ -29,7 +29,7 @@ from .models import (
     TankSpec,
 )
 from .ring import TrapezoidSection
-from .units import G, bar_to_n_mm2, liquid_pressure_n_mm2
+from .units import G, liquid_pressure_n_mm2
 
 
 @dataclass
@@ -296,8 +296,8 @@ def design_tank(spec: TankSpec) -> DesignOutput:
 
     # ---- pressures (9.4.2) ------------------------------------------------
     p_hydro = liquid_pressure_n_mm2(rho, h_liquid)
-    p_int = bar_to_n_mm2(spec.design_pressure_bar) + p_hydro
-    p_vac = bar_to_n_mm2(spec.vacuum_pressure_bar)
+    p_int = spec.design_pressure_mpa + p_hydro
+    p_vac = spec.vacuum_pressure_mpa
     p_wind = spec.wind_pressure_kn_m2 * 0.001 * (1.6 if spec.top_type == "open" else 0.6)
     p_ext = p_vac + p_wind
     if spec.wind_pressure_kn_m2 > 0:
@@ -305,10 +305,10 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             "Wind external pressure uses 9.2.2: 0,6 x dynamic wind pressure "
             "for closed vessels, 1,6 x for open-top tanks."
         )
-    if spec.test_pressure_bar is not None:
-        p_test = bar_to_n_mm2(spec.test_pressure_bar) + p_hydro
-    elif spec.design_pressure_bar > 0:
-        p_test = 1.5 * bar_to_n_mm2(spec.design_pressure_bar) + p_hydro
+    if spec.test_pressure_mpa is not None:
+        p_test = spec.test_pressure_mpa + p_hydro
+    elif spec.design_pressure_mpa > 0:
+        p_test = 1.5 * spec.design_pressure_mpa + p_hydro
         assumptions.append(
             "Test pressure not supplied: 1,5 x maximum allowable pressure plus "
             "hydrostatic head was used for the test strain check (8.2.5). "
@@ -392,7 +392,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
         cumulative = z_top
         prefix = "SHELL" if len(courses) == 1 else f"CS{index}"
 
-        p_course = bar_to_n_mm2(spec.design_pressure_bar) + liquid_pressure_n_mm2(
+        p_course = spec.design_pressure_mpa + liquid_pressure_n_mm2(
             rho, max(h_liquid - z_bottom, 0.0)
         )
         q_hoop_c = p_course * D / 2.0  # Eq 11
@@ -926,7 +926,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
         top_lam = build_laminate(
             "Cone top", top_layers, resins, factors.k_tension, resin_cap, liner_cap
         )
-        p_top = bar_to_n_mm2(spec.design_pressure_bar)
+        p_top = spec.design_pressure_mpa
         p_snow = spec.snow_load_kn_m2 * 0.001
         p_access = 1.5 * 0.001 if spec.top_walkable else 0.0
         p_top_design = max(p_top, p_vac + p_snow + p_access)
@@ -1025,7 +1025,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
         top_lam = build_laminate(
             "Top cover", top_layers, resins, factors.k_tension, resin_cap, liner_cap
         )
-        p_top = bar_to_n_mm2(spec.design_pressure_bar)
+        p_top = spec.design_pressure_mpa
         p_snow = spec.snow_load_kn_m2 * 0.001
         p_access = 0.0
         local_access_load = 0.0

@@ -19,6 +19,16 @@ def _get(data: dict[str, Any], key: str, default: Any) -> Any:
     return default if value is None else value
 
 
+def _pressure_mpa(
+    data: dict[str, Any], name: str, default: float | None
+) -> float | None:
+    """Read a pressure in MPa, accepting legacy bar fields (1 bar = 0,1 MPa)."""
+    value = data.get(f"{name}_mpa")
+    if value is None and data.get(f"{name}_bar") is not None:
+        value = float(data[f"{name}_bar"]) * 0.1
+    return default if value is None else float(value)
+
+
 # --------------------------------------------------------------------------
 # Input models
 # --------------------------------------------------------------------------
@@ -259,8 +269,8 @@ class TankSpec:
     cone_slope_deg: float = 15.0  # cone top slope from horizontal
     bottom_cone_slope_deg: float = 15.0  # conical bottom slope from horizontal
     knuckle_radius_mm: float = 25.0
-    design_pressure_bar: float = 0.0
-    vacuum_pressure_bar: float = 0.0
+    design_pressure_mpa: float = 0.0
+    vacuum_pressure_mpa: float = 0.0
     liquid_density_kg_m3: float = 1000.0
     desired_capacity_l: float | None = None
     design_temperature_c: float = 40.0
@@ -280,7 +290,7 @@ class TankSpec:
     wind_pressure_kn_m2: float = 0.0
     snow_load_kn_m2: float = 0.0
     top_walkable: bool = False
-    test_pressure_bar: float | None = None
+    test_pressure_mpa: float | None = None
     accessories: list[Accessory] = field(default_factory=list)
     pricing: PricingInput = field(default_factory=PricingInput)
 
@@ -356,10 +366,10 @@ class TankSpec:
             errors.append("diameter_mm must be positive")
         if self.shell_height_mm <= 0:
             errors.append("shell_height_mm must be positive")
-        if self.design_pressure_bar < 0:
-            errors.append("design_pressure_bar must be >= 0")
-        if self.vacuum_pressure_bar < 0:
-            errors.append("vacuum_pressure_bar must be >= 0")
+        if self.design_pressure_mpa < 0:
+            errors.append("design_pressure_mpa must be >= 0")
+        if self.vacuum_pressure_mpa < 0:
+            errors.append("vacuum_pressure_mpa must be >= 0")
         if self.liquid_density_kg_m3 <= 0:
             errors.append("liquid_density_kg_m3 must be positive")
         if self.desired_capacity_l is not None and self.desired_capacity_l < 0:
@@ -490,8 +500,8 @@ class TankSpec:
             cone_slope_deg=float(_get(d, "cone_slope_deg", 15.0)),
             bottom_cone_slope_deg=float(_get(d, "bottom_cone_slope_deg", 15.0)),
             knuckle_radius_mm=float(_get(d, "knuckle_radius_mm", 25.0)),
-            design_pressure_bar=float(_get(d, "design_pressure_bar", 0.0)),
-            vacuum_pressure_bar=float(_get(d, "vacuum_pressure_bar", 0.0)),
+            design_pressure_mpa=_pressure_mpa(d, "design_pressure", 0.0),
+            vacuum_pressure_mpa=_pressure_mpa(d, "vacuum_pressure", 0.0),
             liquid_density_kg_m3=float(_get(d, "liquid_density_kg_m3", 1000.0)),
             desired_capacity_l=(
                 None if desired_capacity is None else float(desired_capacity)
@@ -517,9 +527,7 @@ class TankSpec:
             wind_pressure_kn_m2=float(_get(d, "wind_pressure_kn_m2", 0.0)),
             snow_load_kn_m2=float(_get(d, "snow_load_kn_m2", 0.0)),
             top_walkable=bool(_get(d, "top_walkable", False)),
-            test_pressure_bar=(
-                None if d.get("test_pressure_bar") is None else float(d["test_pressure_bar"])
-            ),
+            test_pressure_mpa=_pressure_mpa(d, "test_pressure", None),
             accessories=[Accessory.from_dict(x) for x in (d.get("accessories") or [])],
             pricing=PricingInput.from_dict(d.get("pricing")),
         )
@@ -536,8 +544,8 @@ class TankSpec:
             "cone_slope_deg": self.cone_slope_deg,
             "bottom_cone_slope_deg": self.bottom_cone_slope_deg,
             "knuckle_radius_mm": self.knuckle_radius_mm,
-            "design_pressure_bar": self.design_pressure_bar,
-            "vacuum_pressure_bar": self.vacuum_pressure_bar,
+            "design_pressure_mpa": self.design_pressure_mpa,
+            "vacuum_pressure_mpa": self.vacuum_pressure_mpa,
             "liquid_density_kg_m3": self.liquid_density_kg_m3,
             "desired_capacity_l": self.desired_capacity_l,
             "design_temperature_c": self.design_temperature_c,
@@ -560,7 +568,7 @@ class TankSpec:
             "wind_pressure_kn_m2": self.wind_pressure_kn_m2,
             "snow_load_kn_m2": self.snow_load_kn_m2,
             "top_walkable": self.top_walkable,
-            "test_pressure_bar": self.test_pressure_bar,
+            "test_pressure_mpa": self.test_pressure_mpa,
             "accessories": [x.to_dict() for x in self.accessories],
             "pricing": self.pricing.to_dict(),
         }

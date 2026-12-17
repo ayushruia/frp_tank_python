@@ -115,7 +115,7 @@ def build_quotation_docx(
     scope = (
         f"GRP vertical cylindrical tank with flat supported bottom and {top}, "
         f"Ø{D:,.0f} mm x {H:,.0f} mm shell height, design pressure "
-        f"{spec.design_pressure_bar:g} bar, design temperature "
+        f"{spec.design_pressure_mpa:g} MPa, design temperature "
         f"{spec.design_temperature_c:g} °C. Designed and validated to "
         "EN 13121-3:2008+A1:2010. "
         f"Quantity: {quantity}."
@@ -141,8 +141,9 @@ def build_quotation_docx(
 
     parts.append(_paragraph("2. Price summary", bold=True, size=24, after=80))
     fabrication = sum(section.subtotal for section in pricing.section_costs)
+    fabrication += pricing.overhead + pricing.margin
     rows: list[tuple] = [
-        ("Tank fabrication - laminate, labour and consumables", f"{fabrication * quantity:,.2f}"),
+        ("Tank fabrication - complete GRP tank", f"{fabrication * quantity:,.2f}"),
     ]
     for line in pricing.accessory_lines:
         if line.hidden:
@@ -153,7 +154,6 @@ def build_quotation_docx(
         [
             ("Packing", f"{pricing.packing * quantity:,.2f}"),
             ("Freight", f"{pricing.freight * quantity:,.2f}"),
-            ("Overhead and margin", f"{(pricing.overhead + pricing.margin) * quantity:,.2f}"),
             ("Subtotal before tax", f"{pricing.subtotal_before_tax * quantity:,.2f}"),
             (f"Tax ({spec.pricing.tax_pct:g} %)", f"{pricing.tax * quantity:,.2f}"),
             (f"Grand total{' (' + str(quantity) + ' tanks)' if quantity > 1 else ''}", f"{order_value:,.2f}"),

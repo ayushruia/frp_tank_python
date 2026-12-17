@@ -37,7 +37,7 @@
     <td>
       GRP vertical cylindrical tank with flat supported bottom{% if spec.top_type == "flat_cover" %} and flat top cover{% else %} and open top{% endif %},
       Ø{{ design["geometry"]["diameter_mm"]|num(0) }} mm × {{ design["geometry"]["shell_height_mm"]|num(0) }} mm shell height,
-      design pressure {{ spec.design_pressure_bar|num(2) }} bar, design temperature {{ spec.design_temperature_c|num(0) }} °C.
+      design pressure {{ spec.design_pressure_mpa|num(3) }} MPa, design temperature {{ spec.design_temperature_c|num(0) }} °C.
       Designed and validated to {{ standard_edition }}.
     </td>
     <td class="num">{{ qty }}</td>
@@ -45,10 +45,10 @@
 </table>
 
 <h2>2. Price summary</h2>
-{% set fabrication = pricing.section_costs|sum(attribute="subtotal") %}
+{% set fabrication = (pricing.section_costs|sum(attribute="subtotal")) + pricing.overhead + pricing.margin %}
 <table>
   <tr><th>Description</th><th class="num">Amount ({{ currency }})</th></tr>
-  <tr><td>Tank fabrication – laminate, labour and consumables (see breakdown)</td><td class="num">{{ (fabrication * qty)|money }}</td></tr>
+  <tr><td>Tank fabrication – complete GRP tank</td><td class="num">{{ (fabrication * qty)|money }}</td></tr>
   {% if pricing.accessory_lines %}
   {% for line in pricing.accessory_lines %}
   {% if not line.hidden %}
@@ -58,7 +58,6 @@
   {% endif %}
   <tr><td>Packing</td><td class="num">{{ (pricing.packing * qty)|money }}</td></tr>
   <tr><td>Freight</td><td class="num">{{ (pricing.freight * qty)|money }}</td></tr>
-  <tr><td>Overhead and margin</td><td class="num">{{ ((pricing.overhead + pricing.margin) * qty)|money }}</td></tr>
   <tr class="total"><td>Subtotal before tax</td><td class="num">{{ (pricing.subtotal_before_tax * qty)|money }}</td></tr>
   <tr><td>Tax ({{ spec.pricing.tax_pct|num(1) }} %)</td><td class="num">{{ (pricing.tax * qty)|money }}</td></tr>
   <tr class="total"><td>Grand total{% if qty > 1 %} ({{ qty }} tanks){% endif %}</td><td class="num">{{ (quotation.get("order_value") if quotation.get("order_value") is not none else pricing.grand_total * qty)|money }}</td></tr>

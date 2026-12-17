@@ -27,9 +27,9 @@ def test_pressurised_tank():
     spec.diameter_mm = 1200.0
     spec.shell_height_mm = 1500.0
     spec.desired_capacity_l = math.pi * 600**2 * 1400 / 1e6
-    spec.design_pressure_bar = 0.3
+    spec.design_pressure_mpa = 0.03
     spec.top_type = "flat_cover"
-    spec.vacuum_pressure_bar = 0.005
+    spec.vacuum_pressure_mpa = 0.0005
     # A 1,2 m flat cover at 0,3 bar needs a substantial laminate.
     spec.sections["top"] = [Layer("CSM", 0.45, count=27, glass_content_pct=30.0)]
     result = run_design(spec)
@@ -38,7 +38,7 @@ def test_pressurised_tank():
 
 def test_excessive_vacuum_fails_buckling():
     spec = default_spec()
-    spec.vacuum_pressure_bar = 0.05
+    spec.vacuum_pressure_mpa = 0.005
     result = run_design(spec)
     assert not result.overall_pass
     assert any(
@@ -202,7 +202,7 @@ def test_cone_top_reinforcement_governs_axial_check():
     spec.diameter_mm = 1200.0
     spec.shell_height_mm = 1500.0
     spec.desired_capacity_l = math.pi * 600**2 * 1400 / 1e6
-    spec.design_pressure_bar = 0.2
+    spec.design_pressure_mpa = 0.02
     spec.sections["top"] = [Layer("CSM", 0.45, count=4, glass_content_pct=30.0)]
     thin = run_design(spec)
     assert not next(c for c in thin.checks if c.check_id == "CONE-AXL").passed
@@ -274,7 +274,7 @@ def test_stiffener_ring_section():
     from tankdesigner.models import ExtraSection
 
     spec = default_spec()
-    spec.vacuum_pressure_bar = 0.01
+    spec.vacuum_pressure_mpa = 0.001
     spec.extra_sections.append(
         ExtraSection(
             name="Stiffener ring 1",
@@ -449,7 +449,7 @@ def test_top_edge_ring_does_not_shorten_effective_length():
     from tankdesigner.models import ExtraSection
 
     spec = default_spec()
-    spec.vacuum_pressure_bar = 0.01
+    spec.vacuum_pressure_mpa = 0.001
     spec.extra_sections.append(
         ExtraSection(
             name="Ring",
@@ -504,7 +504,7 @@ def test_ring_count_includes_all_rings_for_pricing():
     from tankdesigner.models import ExtraSection
 
     spec = default_spec()
-    spec.vacuum_pressure_bar = 0.01
+    spec.vacuum_pressure_mpa = 0.001
     spec.extra_sections.extend(
         [
             ExtraSection(name="Ring top", kind="stiffener_ring",

@@ -147,3 +147,14 @@ def test_top_edge_ring_count_is_forced_to_one():
     )
     spec.normalize()
     assert spec.extra_sections[0].count == 1
+
+
+def test_legacy_bar_pressure_fields_are_converted():
+    data = default_spec().to_dict()
+    data["design_pressure_bar"] = 1.0
+    data["vacuum_pressure_bar"] = 0.5
+    data.pop("design_pressure_mpa", None)
+    data.pop("vacuum_pressure_mpa", None)
+    spec = TankSpec.from_dict(data)
+    assert spec.design_pressure_mpa == pytest.approx(0.1)
+    assert spec.vacuum_pressure_mpa == pytest.approx(0.05)
