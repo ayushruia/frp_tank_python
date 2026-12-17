@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import STANDARD_EDITION, __version__
 from .models import TankSpec
-from .reports import REPORT_TEMPLATES, render
+from .reports import DEFAULT_QUOTATION_TERMS, REPORT_TEMPLATES, render, render_edited
 from .service import SpecError, auto_design, default_spec, run_design
 
 STATIC_DIR = Path(__file__).parent / "static"
@@ -84,6 +84,23 @@ def create_app() -> FastAPI:
     def gad(payload: dict) -> Response:
         result = _run(payload, include_gad=True)
         return Response(content=result.gad_svg or "", media_type="image/svg+xml")
+
+    @app.post("/api/render/{kind}")
+    def render_document(kind: str, payload: dict) -> HTMLResponse:
+        if kind not in {"pricing", "quotation"}:
+            raise HTTPException(status_code=404, detail=f"unknown document '{kind}'")
+        return HTMLResponse(
+            render_edited(
+                kind,
+                payload.get("result") or {},
+                payload.get("pricing") or {},
+                payload.get("quotation") or {},
+            )
+        )
+
+    @app.get("/api/quotation-defaults")
+    def quotation_defaults() -> dict:
+        return {"terms": DEFAULT_QUOTATION_TERMS}
 
     @app.post("/api/reports/{kind}")
     def report(kind: str, payload: dict) -> HTMLResponse:

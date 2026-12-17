@@ -1007,6 +1007,7 @@ function checksTable(checks) {
 }
 
 function renderResult(data, note = "") {
+  currentResult = data;
   const passed = data.checks.filter((c) => c.passed).length;
   const total = data.checks.length;
   const globalChecks = data.checks.filter((c) => c.section === "Global");
@@ -1087,9 +1088,8 @@ function renderResult(data, note = "") {
     <h2>Downloads</h2>
     <div class="downloads">
       <button class="btn" type="button" data-download="design">Design &amp; validation report</button>
-      <button class="btn" type="button" data-download="pricing">Pricing report</button>
-      <button class="btn" type="button" data-download="quotation">Quotation</button>
       <button class="btn" type="button" data-download="gad">GAD drawing (SVG)</button>
+      <span class="hint">Pricing and quotation are prepared in their own tabs.</span>
     </div>
 
     <h2>Assumptions</h2>
@@ -1098,6 +1098,7 @@ function renderResult(data, note = "") {
   for (const button of document.querySelectorAll("[data-download]")) {
     button.addEventListener("click", () => download(button.dataset.download));
   }
+  initDocumentPages(data);
 }
 
 /* ---------------------------------------------------------------- actions */
@@ -1208,3 +1209,410 @@ bindResinEditors();
 bindAccessoryEditors();
 bindSectionEditors();
 loadDefault();
+
+/* ---------------------------------------------------- pricing/quotation pages */
+
+let currentResult = null;
+let pricingState = null;
+let quotationState = null;
+let defaultTerms = [];
+
+function showView(view) {
+  for (const button of document.querySelectorAll("[data-view]")) {
+    button.classList.toggle("active", button.dataset.view === view);
+  }
+  for (const name of ["design", "pricing", "quotation"]) {
+    $(`view-${name}`).classList.toggle("hidden", name !== view);
+  }
+}
+
+function initDocumentPages(result) {
+  initPricingState(result);
+  initQuotationState(result);
+}
+
+function initPricingState(result) {
+  const pricing = JSON.parse(JSON.stringify(result.pricing));
+  pricingState = {
+    currency: pricing.currency,
+    sections: pricing.section_costs.map((s) => ({
+      section: s.section,
+      lines: s.lines.map((l) => ({ ...l, hidden: false })),
+    })),
+    accessories: (pricing.accessory_lines || []).map((l) => ({ ...l, hidden: false })),
+    overhead_pct: result.input.pricing.overhead_pct,
+    margin_pct: result.input.pricing.margin_pct,
+    packing_pct: result.input.pricing.packing_pct,
+    freight_flat: result.input.pricing.freight_flat,
+    tax_pct: result.input.pricing.tax_pct,
+    totals: {},
+  };
+  recalcPricing();
+  renderPricingEditor();
+}
+
+function initQuotationState(result) {
+  quotationState = {
+    reference: result.project.document_no || "",
+    date: new Date().toISOString().slice(0, 10),
+    customer: result.project.customer || "",
+    attention: "",
+    orderValue: pricingState ? pricingState.totals.grand : Number(result.pricing.grand_total),
+    orderValueEdited: false,
+    termsText: defaultTerms.join("\n"),
+    notes: "",
+  };
+  renderQuotationEditor();
+}
+
+function recalcPricing() {
+  const state = pricingState;
+  if (!state) return;
+  let material = 0;
+  let labour = 0;
+  let consumables = 0;
+  let accessories = 0;
+  for (const section of state.sections) {
+    let subtotal = 0;
+    for (const line of section.lines) {
+      line.amount = (line.quantity || 0) * (line.unit_price || 0);
+      if (line.hidden) continue;
+      subtotal += line.amount;
+      if (line.category === "Labour") labour += line.amount;
+      else if (line.category === "Consumables") consumables += line.amount;
+      else material += line.amount;
+    }
+    section.subtotal = subtotal;
+  }
+  for (const line of state.accessories) {
+    line.amount = (line.quantity || 0) * (line.unit_price || 0);
+    if (!line.hidden) accessories += line.amount;
+  }
+  const direct = material + labour + consumables;
+  const overhead = (direct * state.overhead_pct) / 100;
+  const margin = ((direct + overhead) * state.margin_pct) / 100;
+  const packing = ((direct + overhead + margin) * state.packing_pct) / 100;
+  const subtotal = direct + overhead + margin + packing + state.freight_flat + accessories;
+  const tax = (subtotal * state.tax_pct) / 100;
+  state.totals = {
+    material, labour, consumables, accessories, direct,
+    overhead, margin, packing, freight: state.freight_flat,
+    subtotal, tax, grand: subtotal + tax,
+  };
+  if (quotationState && !quotationState.orderValueEdited) {
+    quotationState.orderValue = state.totals.grand;
+    const field = $("q-order-value");
+    if (field) field.value = state.totals.grand.toFixed(2);
+  }
+}
+
+function pricingLineHtml(line, sectionIndex, lineIndex) {
+  const ref = `${sectionIndex}:${lineIndex}`;
+  return `<tr class="${line.hidden ? "line-hidden" : ""}">
+    <td>${esc(line.category)}</td>
+    <td>${esc(line.item)}</td>
+    <td class="num"><input type="number" step="any" data-line="${ref}" data-lfield="quantity" value="${line.quantity}"></td>
+    <td>${esc(line.unit)}</td>
+    <td class="num"><input type="number" step="any" data-line="${ref}" data-lfield="unit_price" value="${line.unit_price}"></td>
+    <td class="num" data-amount="${ref}">${fmt(line.amount)}</td>
+    <td class="center"><input type="checkbox" data-line="${ref}" data-lfield="hidden"${line.hidden ? " checked" : ""} title="show in document"></td>
+    <td><button class="btn small danger" type="button" data-action="remove-line" data-line="${ref}">✕</button></td>
+  </tr>`;
+}
+
+function accessoryLineHtml(line, index) {
+  return `<tr class="${line.hidden ? "line-hidden" : ""}">
+    <td>${esc(line.item)}</td>
+    <td class="num"><input type="number" step="any" data-aline="${index}" data-alfield="quantity" value="${line.quantity}"></td>
+    <td>${esc(line.unit)}</td>
+    <td class="num"><input type="number" step="any" data-aline="${index}" data-alfield="unit_price" value="${line.unit_price}"></td>
+    <td class="num" data-aamount="${index}">${fmt(line.amount)}</td>
+    <td class="center"><input type="checkbox" data-aline="${index}" data-alfield="hidden"${line.hidden ? " checked" : ""}></td>
+    <td><button class="btn small danger" type="button" data-action="remove-aline" data-aline="${index}">✕</button></td>
+  </tr>`;
+}
+
+function pricingSummaryHtml() {
+  const t = pricingState.totals;
+  const rows = [
+    ["Raw materials", t.material],
+    ["Hand moulding labour", t.labour],
+    ["Consumables", t.consumables],
+    ["Overhead", t.overhead],
+    ["Margin", t.margin],
+    ["Packing", t.packing],
+    ["Freight", t.freight],
+    ["Accessories", t.accessories],
+    ["Subtotal before tax", t.subtotal],
+    ["Tax", t.tax],
+  ];
+  return `<h3>Commercial summary</h3>
+    <table class="checks">
+      <tbody>
+        <tr><td>Overhead %</td><td><input type="number" step="any" data-pct="overhead_pct" value="${pricingState.overhead_pct}"></td>
+            <td>Margin %</td><td><input type="number" step="any" data-pct="margin_pct" value="${pricingState.margin_pct}"></td></tr>
+        <tr><td>Packing %</td><td><input type="number" step="any" data-pct="packing_pct" value="${pricingState.packing_pct}"></td>
+            <td>Freight (flat)</td><td><input type="number" step="any" data-pct="freight_flat" value="${pricingState.freight_flat}"></td></tr>
+        <tr><td>Tax %</td><td><input type="number" step="any" data-pct="tax_pct" value="${pricingState.tax_pct}"></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+    <table class="checks">
+      <tbody>
+        ${rows.map(([label, value]) => `<tr><td>${label}</td><td class="num">${fmt(value)}</td></tr>`).join("")}
+        <tr class="total"><td>Grand total</td><td class="num">${fmt(t.grand)}</td></tr>
+      </tbody>
+    </table>`;
+}
+
+function renderPricingEditor() {
+  if (!pricingState) return;
+  const sections = pricingState.sections.map((section, si) => `
+    <h3>${esc(section.section)} <span class="hint">subtotal ${fmt(section.subtotal)} ${pricingState.currency}</span></h3>
+    <table class="checks editable">
+      <thead><tr><th>Category</th><th>Item</th><th class="num">Qty</th><th>Unit</th>
+      <th class="num">Unit price</th><th class="num">Amount</th><th>Show</th><th></th></tr></thead>
+      <tbody>
+        ${section.lines.map((line, li) => pricingLineHtml(line, si, li)).join("")}
+        <tr class="add-row">
+          <td><input data-add="category" data-si="${si}" placeholder="Category"></td>
+          <td><input data-add="item" data-si="${si}" placeholder="New item"></td>
+          <td><input type="number" step="any" data-add="quantity" data-si="${si}" value="1"></td>
+          <td><input data-add="unit" data-si="${si}" value="kg" size="4"></td>
+          <td><input type="number" step="any" data-add="unit_price" data-si="${si}" value="0"></td>
+          <td colspan="2"></td>
+          <td><button class="btn small" type="button" data-action="add-line" data-si="${si}">+ Add</button></td>
+        </tr>
+      </tbody>
+    </table>`).join("");
+
+  const accessories = `<h3>Accessories</h3>
+    <table class="checks editable">
+      <thead><tr><th>Item</th><th class="num">Qty</th><th>Unit</th><th class="num">Unit price</th>
+      <th class="num">Amount</th><th>Show</th><th></th></tr></thead>
+      <tbody>
+        ${pricingState.accessories.map((line, i) => accessoryLineHtml(line, i)).join("")}
+        <tr class="add-row">
+          <td><input data-aadd="item" placeholder="New accessory"></td>
+          <td><input type="number" step="any" data-aadd="quantity" value="1"></td>
+          <td><input data-aadd="unit" value="ea" size="4"></td>
+          <td><input type="number" step="any" data-aadd="unit_price" value="0"></td>
+          <td colspan="2"></td>
+          <td><button class="btn small" type="button" data-action="add-aline">+ Add</button></td>
+        </tr>
+      </tbody>
+    </table>`;
+
+  $("pricing-editor").className = "pricing-editor";
+  $("pricing-editor").innerHTML =
+    `<div id="pricing-lines">${sections}${accessories}</div>
+     <div id="pricing-summary">${pricingSummaryHtml()}</div>`;
+}
+
+function refreshPricingSummary() {
+  const summary = $("pricing-summary");
+  if (summary) summary.innerHTML = pricingSummaryHtml();
+}
+
+function pricingToDict() {
+  const state = pricingState;
+  const clean = (line) => ({
+    category: line.category,
+    item: line.item,
+    quantity: line.quantity,
+    unit: line.unit,
+    unit_price: line.unit_price,
+    amount: line.amount,
+  });
+  return {
+    currency: state.currency,
+    section_costs: state.sections.map((section) => ({
+      section: section.section,
+      subtotal: section.subtotal,
+      lines: section.lines.filter((l) => !l.hidden).map(clean),
+    })),
+    accessory_lines: state.accessories.filter((l) => !l.hidden).map(clean),
+    material_total: state.totals.material,
+    labour_total: state.totals.labour,
+    consumables: state.totals.consumables,
+    overhead: state.totals.overhead,
+    margin: state.totals.margin,
+    packing: state.totals.packing,
+    freight: state.totals.freight,
+    accessories_total: state.totals.accessories,
+    subtotal_before_tax: state.totals.subtotal,
+    tax: state.totals.tax,
+    grand_total: state.totals.grand,
+  };
+}
+
+function renderQuotationEditor() {
+  if (!quotationState) return;
+  const currency = pricingState ? pricingState.currency : "";
+  $("quotation-editor").className = "quotation-editor";
+  $("quotation-editor").innerHTML = `
+    <div class="quote-grid">
+      <label>Reference <input id="q-reference" type="text" value="${esc(quotationState.reference)}"></label>
+      <label>Date <input id="q-date" type="date" value="${esc(quotationState.date)}"></label>
+      <label>Customer <input id="q-customer" type="text" value="${esc(quotationState.customer)}"></label>
+      <label>Kind attention <input id="q-attention" type="text" value="${esc(quotationState.attention)}"></label>
+      <label>Final order value (${currency}) <input id="q-order-value" type="number" step="any" value="${quotationState.orderValue.toFixed(2)}"></label>
+    </div>
+    <label>Terms and conditions (one per line)
+      <textarea id="q-terms" rows="10">${esc(quotationState.termsText)}</textarea>
+    </label>
+    <label>Notes
+      <textarea id="q-notes" rows="3">${esc(quotationState.notes)}</textarea>
+    </label>
+    <p class="hint">The order value is pre-filled from the pricing total; editing it overrides the calculated value in the quotation.</p>
+  `;
+  $("q-reference").addEventListener("input", (e) => { quotationState.reference = e.target.value; });
+  $("q-date").addEventListener("input", (e) => { quotationState.date = e.target.value; });
+  $("q-customer").addEventListener("input", (e) => { quotationState.customer = e.target.value; });
+  $("q-attention").addEventListener("input", (e) => { quotationState.attention = e.target.value; });
+  $("q-order-value").addEventListener("input", (e) => {
+    quotationState.orderValue = parseFloat(e.target.value) || 0;
+    quotationState.orderValueEdited = true;
+  });
+  $("q-terms").addEventListener("input", (e) => { quotationState.termsText = e.target.value; });
+  $("q-notes").addEventListener("input", (e) => { quotationState.notes = e.target.value; });
+}
+
+function quotationToDict() {
+  if (!quotationState) return {};
+  return {
+    reference: quotationState.reference,
+    date: quotationState.date,
+    customer: quotationState.customer,
+    attention: quotationState.attention,
+    order_value: quotationState.orderValue,
+    terms: quotationState.termsText
+      .split("\n")
+      .map((term) => term.trim())
+      .filter(Boolean),
+    notes: quotationState.notes,
+  };
+}
+
+async function downloadEdited(kind) {
+  if (!currentResult) {
+    showError("Run a design first.");
+    return;
+  }
+  showError("");
+  try {
+    const payload = {
+      result: currentResult,
+      pricing: pricingToDict(),
+      quotation: quotationToDict(),
+    };
+    const html = await apiText(`/api/render/${kind}`, payload);
+    triggerDownload(new Blob([html], { type: "text/html" }), `${kind}.html`);
+  } catch (error) {
+    showError(error.message);
+  }
+}
+
+/* ------------------------------------------------------------ page events */
+
+$("pricing-editor").addEventListener("input", (event) => {
+  const input = event.target;
+  if (!pricingState) return;
+  if (input.dataset.pct) {
+    pricingState[input.dataset.pct] = parseFloat(input.value) || 0;
+    recalcPricing();
+    refreshPricingSummary();
+    return;
+  }
+  if (input.dataset.line) {
+    const [si, li] = input.dataset.line.split(":").map(Number);
+    const line = pricingState.sections[si].lines[li];
+    const field = input.dataset.lfield;
+    if (field === "hidden") line.hidden = input.checked;
+    else line[field] = parseFloat(input.value) || 0;
+    recalcPricing();
+    const amount = document.querySelector(`[data-amount="${si}:${li}"]`);
+    if (amount) amount.textContent = fmt(line.amount);
+    refreshPricingSummary();
+    if (field === "hidden") renderPricingEditor();
+    return;
+  }
+  if (input.dataset.aline) {
+    const index = Number(input.dataset.aline);
+    const line = pricingState.accessories[index];
+    const field = input.dataset.alfield;
+    if (field === "hidden") line.hidden = input.checked;
+    else line[field] = parseFloat(input.value) || 0;
+    recalcPricing();
+    const amount = document.querySelector(`[data-aamount="${index}"]`);
+    if (amount) amount.textContent = fmt(line.amount);
+    refreshPricingSummary();
+    if (field === "hidden") renderPricingEditor();
+  }
+});
+
+$("pricing-editor").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-action]");
+  if (!button || !pricingState) return;
+  const action = button.dataset.action;
+  if (action === "remove-line") {
+    const [si, li] = button.dataset.line.split(":").map(Number);
+    pricingState.sections[si].lines.splice(li, 1);
+    recalcPricing();
+    renderPricingEditor();
+  } else if (action === "remove-aline") {
+    pricingState.accessories.splice(Number(button.dataset.aline), 1);
+    recalcPricing();
+    renderPricingEditor();
+  } else if (action === "add-line") {
+    const si = Number(button.dataset.si);
+    const row = button.closest("tr");
+    const value = (field) => row.querySelector(`[data-add="${field}"]`).value;
+    pricingState.sections[si].lines.push({
+      category: value("category") || "Other",
+      item: value("item") || "New item",
+      quantity: parseFloat(value("quantity")) || 0,
+      unit: value("unit") || "ea",
+      unit_price: parseFloat(value("unit_price")) || 0,
+      amount: 0,
+      hidden: false,
+    });
+    recalcPricing();
+    renderPricingEditor();
+  } else if (action === "add-aline") {
+    const row = button.closest("tr");
+    const value = (field) => row.querySelector(`[data-aadd="${field}"]`).value;
+    pricingState.accessories.push({
+      category: "Accessory",
+      item: value("item") || "New accessory",
+      quantity: parseFloat(value("quantity")) || 0,
+      unit: value("unit") || "ea",
+      unit_price: parseFloat(value("unit_price")) || 0,
+      amount: 0,
+      hidden: false,
+    });
+    recalcPricing();
+    renderPricingEditor();
+  }
+});
+
+$("btn-reset-pricing").addEventListener("click", () => {
+  if (currentResult) initPricingState(currentResult);
+});
+$("btn-download-pricing").addEventListener("click", () => downloadEdited("pricing"));
+$("btn-download-quotation").addEventListener("click", () => downloadEdited("quotation"));
+
+document.addEventListener("click", (event) => {
+  const tab = event.target.closest("[data-view]");
+  if (tab) showView(tab.dataset.view);
+});
+
+fetch("/api/quotation-defaults")
+  .then((response) => response.json())
+  .then((data) => {
+    defaultTerms = data.terms || [];
+    if (quotationState && !quotationState.termsText) {
+      quotationState.termsText = defaultTerms.join("\n");
+      renderQuotationEditor();
+    }
+  })
+  .catch(() => {});

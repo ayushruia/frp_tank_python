@@ -152,3 +152,42 @@ def test_extra_sections_in_payload(client, payload):
     assert response.status_code == 200
     body = response.json()
     assert any(s["name"] == "Ring A" for s in body["sections"])
+
+
+def test_render_pricing_endpoint(client, payload):
+    design = client.post("/api/design", json=payload).json()
+    pricing = design["pricing"]
+    pricing["grand_total"] += 1000.0
+    response = client.post(
+        "/api/render/pricing",
+        json={"result": design, "pricing": pricing, "quotation": {}},
+    )
+    assert response.status_code == 200
+    assert f"{pricing['grand_total']:,.2f}" in response.text
+
+
+def test_render_quotation_endpoint(client, payload):
+    design = client.post("/api/design", json=payload).json()
+    quotation = {
+        "customer": "Test Customer",
+        "terms": ["Term A"],
+        "order_value": 123.0,
+    }
+    response = client.post(
+        "/api/render/quotation",
+        json={"result": design, "pricing": design["pricing"], "quotation": quotation},
+    )
+    assert response.status_code == 200
+    assert "Test Customer" in response.text
+    assert "Term A" in response.text
+    assert "123.00" in response.text
+
+
+def test_render_unknown_document(client, payload):
+    assert client.post("/api/render/nope", json={}).status_code == 404
+
+
+def test_quotation_defaults_endpoint(client):
+    response = client.get("/api/quotation-defaults")
+    assert response.status_code == 200
+    assert response.json()["terms"]

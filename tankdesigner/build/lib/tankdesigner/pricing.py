@@ -190,3 +190,42 @@ def price_design(spec: TankSpec, sections: list[SectionResult]) -> PricingResult
 
 def accessory_from_dict(data: dict[str, object]) -> Accessory:
     return Accessory.from_dict(data)
+
+
+def pricing_from_dict(data: dict) -> PricingResult:
+    """Rebuild a PricingResult from its JSON form (edited in the UI)."""
+
+    def line(x: dict) -> CostLine:
+        return CostLine(
+            category=str(x.get("category", "")),
+            item=str(x.get("item", "")),
+            quantity=float(x.get("quantity", 0.0)),
+            unit=str(x.get("unit", "")),
+            unit_price=float(x.get("unit_price", 0.0)),
+            amount=float(x.get("amount", 0.0)),
+        )
+
+    section_costs = [
+        SectionCost(
+            section=str(s.get("section", "")),
+            lines=[line(x) for x in s.get("lines", [])],
+            subtotal=float(s.get("subtotal", 0.0)),
+        )
+        for s in data.get("section_costs", [])
+    ]
+    return PricingResult(
+        currency=str(data.get("currency", "INR")),
+        section_costs=section_costs,
+        accessory_lines=[line(x) for x in data.get("accessory_lines", [])],
+        material_total=float(data.get("material_total", 0.0)),
+        labour_total=float(data.get("labour_total", 0.0)),
+        consumables=float(data.get("consumables", 0.0)),
+        overhead=float(data.get("overhead", 0.0)),
+        margin=float(data.get("margin", 0.0)),
+        packing=float(data.get("packing", 0.0)),
+        freight=float(data.get("freight", 0.0)),
+        accessories_total=float(data.get("accessories_total", 0.0)),
+        subtotal_before_tax=float(data.get("subtotal_before_tax", 0.0)),
+        tax=float(data.get("tax", 0.0)),
+        grand_total=float(data.get("grand_total", 0.0)),
+    )

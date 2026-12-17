@@ -13,9 +13,20 @@ from pathlib import Path
 
 from jinja2 import ChoiceLoader, Environment, FileSystemLoader, PackageLoader, select_autoescape
 
-from .models import DesignResult
+from . import STANDARD_EDITION
+from .models import DesignResult, ProjectInfo, TankSpec
+from .pricing import pricing_from_dict
 
 TEMPLATE_ENV_VAR = "TANKDESIGNER_TEMPLATES"
+
+DEFAULT_QUOTATION_TERMS = [
+    "Prices are in the quotation currency, ex-works, exclusive of duties other than those shown above.",
+    "Quotation validity: 30 days from the date of issue.",
+    "Payment terms: 50 % with order, balance before dispatch – to be agreed at order stage.",
+    "Delivery: to be agreed at order stage; lead time starts on receipt of a technically clarified order.",
+    "The tank is designed for the process conditions supplied by the customer. Any change to pressure, temperature, liquid density or connections will require a revised design and quotation.",
+    "Design documentation (design & validation report, pricing report and GAD) will be delivered with the order.",
+]
 
 REPORT_TEMPLATES = {
     "design": "design_report.html.j2",
@@ -82,6 +93,7 @@ def _context(result: DesignResult) -> dict:
         "volume_m3": volume_m3,
         "volume_l": volume_l,
         "currency": spec.pricing.currency,
+        "quotation": {"terms": DEFAULT_QUOTATION_TERMS},
     }
 
 
@@ -103,3 +115,53 @@ def render_pricing_report(result: DesignResult, templates_dir: str | Path | None
 
 def render_quotation(result: DesignResult, templates_dir: str | Path | None = None) -> str:
     return render("quotation", result, templates_dir)
+
+
+def render_edited(
+    kind: str,
+    result_dict: dict,
+    pricing_dict: dict,
+    quotation: dict | None = None,
+    templates_dir: str | Path | None = None,
+) -> str:
+    """Render a pricing/quotation document from edited UI data.
+
+    ``result_dict`` is the JSON of a previous design run (used for the
+    project header, geometry and specification summary), ``pricing_dict``
+    is the edited pricing structure and ``quotation`` the edited quotation
+    fields.
+    """
+    if kind not in {"pricing", "quotation"}:
+        raise ValueError(f"edited rendering is not available for '{kind}'")
+    env = _environment(templates_dir)
+    project = ProjectInfo.from_dict(result_dict.get("project"))
+    spec = TankSpec.from_dict(result_dict.get("input") or {})
+    pricing = pricing_from_dict(pricing_dict)
+    design = result_dict.get("design") or {}
+    capacity = design.get("capacity", {})
+    quotation_data = dict(quotation or {})
+    quotation_data.setdefault("terms", DEFAULT_QUOTATION_TERMS)
+
+    context = {
+        "r": None,
+        "spec": spec,
+        "project": project,
+        "design": design,
+        "factors": design.get("factors", {}),
+        "sections": result_dict.get("sections") or [],
+        "checks": [],
+        "section_checks": [],
+        "global_checks": [],
+        "pricing": pricing,
+        "category_totals": _category_totals(pricing),
+        "overall_pass": bool(result_dict.get("overall_pass")),
+        "assumptions": [],
+        "standard_edition": STANDARD_EDITION,
+        "check_count": 0,
+        "check_passed": 0,
+        "volume_l": float(capacity.get("total_l", 0.0)),
+        "volume_m3": float(capacity.get("total_m3", 0.0)),
+        "currency": pricing.currency,
+        "quotation": quotation_data,
+    }
+    return env.get_template(REPORT_TEMPLATES[kind]).render(**context)

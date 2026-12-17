@@ -22,7 +22,13 @@
     </div>
   </header>
 
-  <main class="layout">
+  <nav class="viewtabs">
+    <button class="viewtab active" type="button" data-view="design">Design</button>
+    <button class="viewtab" type="button" data-view="pricing">Pricing</button>
+    <button class="viewtab" type="button" data-view="quotation">Quotation</button>
+  </nav>
+
+  <main class="layout" id="view-design">
     <section class="panel form-panel">
       <div id="error-box" class="error hidden"></div>
 
@@ -165,6 +171,37 @@
       </div>
     </section>
   </main>
+
+  <section id="view-pricing" class="page hidden">
+    <div class="panel page-panel">
+      <div class="page-head">
+        <div>
+          <h2>Pricing report</h2>
+          <p class="hint">Edit quantities, unit prices or commercial percentages, hide or delete lines, and add new items. Totals update live.</p>
+        </div>
+        <div class="page-actions">
+          <button id="btn-reset-pricing" class="btn" type="button">Reset from design</button>
+          <button id="btn-download-pricing" class="btn primary" type="button">Download pricing report</button>
+        </div>
+      </div>
+      <div id="pricing-editor" class="editor-empty">Run a design first.</div>
+    </div>
+  </section>
+
+  <section id="view-quotation" class="page hidden">
+    <div class="panel page-panel">
+      <div class="page-head">
+        <div>
+          <h2>Quotation</h2>
+          <p class="hint">Prepare the customer document: header fields, final order value and terms and conditions.</p>
+        </div>
+        <div class="page-actions">
+          <button id="btn-download-quotation" class="btn primary" type="button">Download quotation</button>
+        </div>
+      </div>
+      <div id="quotation-editor" class="editor-empty">Run a design first.</div>
+    </div>
+  </section>
 
   <script src="/static/app.js"></script>
 </body>

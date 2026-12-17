@@ -137,3 +137,22 @@ label.mini input { width: 70px; min-width: 0; }
 .params { margin: 2px 0 8px; }
 .params .chip { display: inline-block; background: #f3f6fa; border: 1px solid var(--line); border-radius: 10px; padding: 1px 8px; margin: 0 4px 4px 0; font-size: 10px; color: var(--muted); }
 .params .chip b { color: var(--ink); }
+
+/* ---- multi-page views ---- */
+.viewtabs { display: flex; gap: 4px; padding: 10px 22px 0; }
+.viewtab { border: 1px solid transparent; border-bottom: none; background: transparent; padding: 8px 16px; border-radius: 8px 8px 0 0; font: inherit; color: var(--muted); cursor: pointer; }
+.viewtab.active { background: var(--panel); border-color: var(--line); color: var(--accent); font-weight: bold; }
+.page { padding: 16px 22px 40px; }
+.page-panel { max-width: 1400px; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 12px; }
+.page-head h2 { margin: 0 0 4px; border: none; text-transform: none; letter-spacing: 0; font-size: 18px; }
+.page-actions { display: flex; gap: 8px; }
+.editor-empty { color: var(--muted); padding: 30px 8px; }
+.checks.editable input[type="number"] { width: 100px; padding: 3px 5px; }
+.checks.editable input:not([type="number"]):not([type="checkbox"]) { padding: 3px 5px; }
+tr.line-hidden td { opacity: .45; }
+.add-row td { background: #f9fbfe; }
+.center { text-align: center; }
+.quote-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin-bottom: 10px; }
+.quote-grid label { display: flex; flex-direction: column; gap: 3px; }
+#quotation-editor > label { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; }

@@ -21,9 +21,10 @@
     <p class="sub">{{ project.location or "" }}</p>
   </div>
   <div style="text-align:right">
-    <p><strong>Ref.:</strong> {{ project.document_no or "–" }} &nbsp; <strong>Rev.:</strong> {{ project.revision }}</p>
-    <p><strong>Date:</strong> {{ project.date or "–" }}</p>
-    <p><strong>Customer:</strong> {{ project.customer or "–" }}</p>
+    <p><strong>Ref.:</strong> {{ quotation.reference or project.document_no or "–" }} &nbsp; <strong>Rev.:</strong> {{ project.revision }}</p>
+    <p><strong>Date:</strong> {{ quotation.date or project.date or "–" }}</p>
+    <p><strong>Customer:</strong> {{ quotation.customer or project.customer or "–" }}</p>
+    {% if quotation.attention %}<p><strong>Kind attention:</strong> {{ quotation.attention }}</p>{% endif %}
   </div>
 </div>
 
@@ -57,18 +58,19 @@
   <tr><td>Overhead and margin</td><td class="num">{{ (pricing.overhead + pricing.margin)|money }}</td></tr>
   <tr class="total"><td>Subtotal before tax</td><td class="num">{{ pricing.subtotal_before_tax|money }}</td></tr>
   <tr><td>Tax ({{ spec.pricing.tax_pct|num(1) }} %)</td><td class="num">{{ pricing.tax|money }}</td></tr>
-  <tr class="total"><td>Grand total</td><td class="num">{{ pricing.grand_total|money }}</td></tr>
+  <tr class="total"><td>Grand total</td><td class="num">{{ (quotation.get("order_value") if quotation.get("order_value") is not none else pricing.grand_total)|money }}</td></tr>
 </table>
 
 <h2>3. Terms and conditions</h2>
 <ul class="terms">
-  <li>Prices are in {{ currency }}, ex-works, exclusive of duties other than those shown above.</li>
-  <li>Quotation validity: 30 days from the date of issue.</li>
-  <li>Payment terms: 50 % with order, balance before dispatch – to be agreed at order stage.</li>
-  <li>Delivery: to be agreed at order stage; lead time starts on receipt of a technically clarified order.</li>
-  <li>The tank is designed for the process conditions supplied by the customer. Any change to pressure, temperature, liquid density or connections will require a revised design and quotation.</li>
-  <li>Design documentation (design &amp; validation report, pricing report and GAD) will be delivered with the order.</li>
+  {% for term in quotation.get("terms") or [] %}
+  <li>{{ term }}</li>
+  {% endfor %}
 </ul>
+
+{% if quotation.get("notes") %}
+<div class="note">{{ quotation.get("notes") }}</div>
+{% endif %}
 
 <div class="sign">
   <div>Prepared by</div>

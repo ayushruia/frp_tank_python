@@ -5,6 +5,7 @@ import pytest
 from tankdesigner.reports import (
     _environment,
     render_design_report,
+    render_edited,
     render_pricing_report,
     render_quotation,
 )
@@ -72,3 +73,38 @@ def test_environment_has_expected_filters():
     env = _environment()
     assert env.filters["money"](1234.5) == "1,234.50"
     assert env.filters["val"](None) == "\u2013"
+
+
+def test_render_edited_pricing_uses_edited_values(result):
+    data = result.to_dict()
+    pricing = data["pricing"]
+    pricing["grand_total"] = 999999.99
+    pricing["section_costs"][0]["lines"][0]["amount"] = 123456.78
+    html = render_edited("pricing", data, pricing)
+    assert "999,999.99" in html
+    assert "123,456.78" in html
+
+
+def test_render_edited_quotation_fields(result):
+    data = result.to_dict()
+    quotation = {
+        "reference": "Q-42",
+        "date": "2026-12-17",
+        "customer": "ACME Tanks",
+        "attention": "Mr. Smith",
+        "order_value": 424242.42,
+        "terms": ["Custom term one", "Custom term two"],
+        "notes": "Special note",
+    }
+    html = render_edited("quotation", data, data["pricing"], quotation)
+    assert "Q-42" in html
+    assert "ACME Tanks" in html
+    assert "Mr. Smith" in html
+    assert "424,242.42" in html
+    assert "Custom term one" in html and "Custom term two" in html
+    assert "Special note" in html
+
+
+def test_render_edited_rejects_unknown_kind(result):
+    with pytest.raises(ValueError):
+        render_edited("design", result.to_dict(), result.to_dict()["pricing"])

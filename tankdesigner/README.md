@@ -123,28 +123,38 @@ coverage run -m pytest && coverage report
 
 ## Web interface
 
-`tankdesigner web` (or `uvicorn tankdesigner.web:app`) serves a single-page form:
-edit geometry, design conditions, resin systems (each with its own HDT,
-elongation and price), section laminates, raw material prices and accessories,
-then run the design. The section editor has tabs: core sections (shell, bottom,
-top, knuckle, plus any number of additional shell courses) and rings/extra
-sections (trapezoid stiffener rings or custom sections). Section laminates are
-edited as a row per
-layer (reinforcement dropdown, mass, number of layers, glass content, and only the
-fields relevant to that reinforcement: warp fraction for WR, winding angle for
-FW), with reordering, add/remove and a "Make symmetric" helper. Each row shows its
-calculated thickness and each section its total thickness. "Suggest layers"
-thickens failing sections symmetrically until every check passes. The current
-design can be downloaded as JSON and loaded back through "Upload design". The
-right-hand panel shows the validation checks, pricing and download buttons for
-the design report, pricing report, quotation and GAD.
+`tankdesigner web` (or `uvicorn tankdesigner.web:app`) serves a three-page app:
+
+- **Design** – edit geometry, design conditions, resin systems (each with its own
+  HDT, elongation and price), section laminates, raw material prices and
+  accessories, then run the design. Section laminates are edited as a row per
+  layer (reinforcement dropdown, mass, number of layers, glass content, and only
+  the fields relevant to that reinforcement: warp fraction for WR, winding
+  angle for FW), with reordering, add/remove and a "Make symmetric" helper. Each
+  row shows its calculated thickness and each section its total thickness.
+  "Suggest layers" thickens failing sections symmetrically until every check
+  passes. The current design can be downloaded as JSON and loaded back through
+  "Upload design".
+- **Pricing** – edit the calculated pricing: change quantities and unit prices,
+  edit overhead/margin/packing/freight/tax percentages, hide or delete line
+  items, and add new material, labour or accessory lines. Totals update live and
+  the edited document can be downloaded as the pricing report.
+- **Quotation** – prepare the customer quotation: reference, date, customer,
+  attention, final order value (pre-filled from the pricing total and freely
+  editable) and terms & conditions. The quotation is downloaded as HTML.
+
+The right-hand panel of the Design page shows the validation checks, pricing and
+download buttons for the design report and GAD.
 
 The API is stateless JSON:
 
 ```
 GET  /api/default-spec
+GET  /api/quotation-defaults
 POST /api/design          {"diameter_mm": 2000, ...}   -> full result
-POST /api/reports/design | pricing | quotation         -> HTML
+POST /api/suggest                                      -> suggested spec + result
+POST /api/reports/design | pricing | quotation         -> HTML (calculated)
+POST /api/render/pricing | quotation                   -> HTML (edited data)
 POST /api/gad.svg                                      -> SVG
 ```
 
