@@ -211,8 +211,10 @@ See `examples/vertical_tank_open.json`. Key fields:
   elongation_at_break_pct, price_per_kg}`. Every layer references one by name
   through its `resin` field. A single legacy `resin` object is still accepted.
 - `sections`: lists of layers under `shell`, `bottom`, `top`, `knuckle`.
-  A layer is `{reinforcement: CSM|WR|FW, mass_kg_m2, count, glass_content_pct,
-  orientation, winding_angle_deg, warp_fraction, resin}`.
+  A layer is `{reinforcement: CSM|WR|FW|SM, mass_kg_m2, count, glass_content_pct,
+  orientation, winding_angle_deg, warp_fraction, resin}`. `SM` is the 30 g/m²
+  surface mat (glass content 100/11 %), normally the innermost and outermost
+  layer of each laminate.
 - `pricing`: glass prices per reinforcement type (CSM, WR and CR/FW) per kg,
   the flat hand-moulding rate per m² (applied only to hand-laid CSM/WR layers;
   filament winding carries no moulding charge), overhead/margin/tax percentages
@@ -255,6 +257,8 @@ trace it back to the standard.
 - Contents are carried by the base, so they are excluded from shell axial
   compression; wind, snow and access loads are treated as short-term.
 - Filament winding outside 85–90° is extrapolated by cos²/sin² projection.
+- Surface mat (SM 30) is not listed in Table 3; its structural contribution is
+  evaluated with the CSM row. It is included in laminate thickness and mass.
 - The knuckle `k_n` in Eq 46 uses the first term only (conservative).
 - Test pressure defaults to 1,5 × PS + hydrostatic if not supplied; confirm with
   EN 13121-3 Annex C before testing.

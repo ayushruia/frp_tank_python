@@ -37,13 +37,15 @@ def _line(
 
 # Reinforcements that are applied by hand and therefore attract the
 # hand-moulding charge; filament winding (FW) does not.
-HAND_LAYERED_REINFORCEMENTS = {"CSM", "WR"}
+HAND_LAYERED_REINFORCEMENTS = {"CSM", "WR", "SM"}
 
 
 def glass_product_label(reinforcement: str, mass_kg_m2: float) -> str:
     """Human label of the glass product, e.g. 'CSM 450' or 'CR'."""
     if reinforcement == "FW":
         return "CR"
+    if reinforcement == "SM":
+        return "SM 30"
     return f"{reinforcement} {round(mass_kg_m2 * 1000)}"
 
 
@@ -54,6 +56,8 @@ def glass_unit_price(
     grams = round(mass_kg_m2 * 1000)
     if reinforcement == "FW":
         return pricing.glass_price_cr_per_kg
+    if reinforcement == "SM":
+        return pricing.glass_price_sm_per_kg
     if reinforcement == "CSM":
         return {
             300: pricing.glass_price_csm300_per_kg,

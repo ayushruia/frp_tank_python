@@ -15,11 +15,13 @@ const REINFORCEMENT_DEFAULTS = {
   CSM: { mass_g: 450, glass: 30 },
   WR: { mass_g: 610, glass: 50 },
   FW: { mass_g: 600, glass: 65 },
+  SM: { mass_g: 30, glass: 100 / 11 },
 };
 
 /* Standard glass products (mass in g/m²).  ``angle`` fixes the winding
    angle for CR HOOP; CR HELIX leaves it to the user. */
 const REINFORCEMENT_PRODUCTS = [
+  { label: "SM 30", reinforcement: "SM", mass_g: 30 },
   { label: "CSM 300", reinforcement: "CSM", mass_g: 300 },
   { label: "CSM 450", reinforcement: "CSM", mass_g: 450 },
   { label: "CSM 600", reinforcement: "CSM", mass_g: 600 },
@@ -40,6 +42,7 @@ const PRICING_FIELDS = {
   glass_price_wr610_per_kg: "price-glass-wr610",
   glass_price_wr810_per_kg: "price-glass-wr810",
   glass_price_cr_per_kg: "price-glass-cr",
+  glass_price_sm_per_kg: "price-glass-sm",
   hand_moulding_rate_per_m2: "moulding-rate",
   overhead_pct: "overhead",
   margin_pct: "margin",
@@ -376,7 +379,7 @@ function layerRowHtml(section, row, index) {
                data-field="mass_g" value="${row.mass_g}"${product ? ' disabled title="fixed for the selected product"' : ""}></td>
     <td><input type="number" min="1" step="1" ${attrs} data-field="count" value="${row.count}"></td>
     <td><input type="number" min="1" max="99" step="1" ${attrs} data-field="glass"
-               value="${row.glass}" disabled title="fixed glass content"></td>
+               value="${Math.round(row.glass * 10000) / 10000}" disabled title="fixed glass content"></td>
     <td>${extra}</td>
     <td class="num" data-thickness="${section}:${index}">${laminaThicknessMm(row).toFixed(2)}</td>
     <td class="row-actions">

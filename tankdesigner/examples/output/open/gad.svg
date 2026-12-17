@@ -21,8 +21,8 @@
 <line x1="150.0" y1="554.0" x2="370.0" y2="554.0" stroke="#333" marker-start="url(#arrow)" marker-end="url(#arrow)"/><text x="260.0" y="548.0" font-size="11" text-anchor="middle" font-weight="normal">Ø2000 mm</text>
 <line x1="416.0" y1="140.0" x2="416.0" y2="470.0" stroke="#333" marker-start="url(#arrow)" marker-end="url(#arrow)"/><text x="422.0" y="305.0" font-size="11" text-anchor="start">H = 3000 mm</text>
 <line x1="466.0" y1="140.0" x2="466.0" y2="484.0" stroke="#333" marker-start="url(#arrow)" marker-end="url(#arrow)"/><text x="472.0" y="312.0" font-size="11" text-anchor="start">3,127 mm overall</text>
-<text x="70.0" y="580.0" font-size="10" text-anchor="start" font-weight="normal">Shell t = 8.5 mm</text>
-<text x="70.0" y="596.0" font-size="10" text-anchor="start" font-weight="normal">Bottom t = 4.9 mm</text>
+<text x="70.0" y="580.0" font-size="10" text-anchor="start" font-weight="normal">Shell t = 9.1 mm</text>
+<text x="70.0" y="596.0" font-size="10" text-anchor="start" font-weight="normal">Bottom t = 5.5 mm</text>
 <text x="650.0" y="130.0" font-size="13" text-anchor="middle" font-weight="bold">PLAN VIEW</text>
 <circle cx="650.0" cy="280.0" r="110.0" fill="#f4f7fb" stroke="#1f3b5c" stroke-width="1.6"/>
 <circle cx="650.0" cy="280.0" r="105.0" fill="none" stroke="#888" stroke-width="0.8" stroke-dasharray="4 3"/>

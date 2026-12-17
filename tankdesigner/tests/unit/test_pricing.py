@@ -119,7 +119,7 @@ def test_hand_moulding_charge_applies_to_hand_layers():
     cost = next(c for c in result.pricing.section_costs if c.section == "Shell")
     line = next(l for l in cost.lines if l.item == "Hand moulding")
     hand_layers = sum(
-        l.count for l in shell.laminate.layers if l.reinforcement in {"CSM", "WR"}
+        l.count for l in shell.laminate.layers if l.reinforcement in {"CSM", "WR", "SM"}
     )
     assert line.quantity == pytest.approx(shell.area_m2 * hand_layers)
     assert line.unit == "m2"

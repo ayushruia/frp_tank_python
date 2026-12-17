@@ -162,6 +162,7 @@ def default_spec() -> TankSpec:
         ],
         sections={
             "shell": [
+                Layer("SM", 0.03, count=1, glass_content_pct=100.0 / 11.0),
                 Layer("CSM", 0.45, count=2, glass_content_pct=30.0),
                 Layer("WR", 0.61, count=1, glass_content_pct=50.0, warp_fraction=0.5),
                 Layer("CSM", 0.45, count=1, glass_content_pct=30.0),
@@ -169,17 +170,24 @@ def default_spec() -> TankSpec:
                 Layer("CSM", 0.45, count=1, glass_content_pct=30.0),
                 Layer("WR", 0.61, count=1, glass_content_pct=50.0, warp_fraction=0.5),
                 Layer("CSM", 0.45, count=2, glass_content_pct=30.0),
+                Layer("SM", 0.03, count=1, glass_content_pct=100.0 / 11.0),
             ],
             "bottom": [
+                Layer("SM", 0.03, count=1, glass_content_pct=100.0 / 11.0),
                 Layer("CSM", 0.45, count=2, glass_content_pct=30.0),
                 Layer("WR", 0.61, count=1, glass_content_pct=50.0, warp_fraction=0.5),
                 Layer("CSM", 0.45, count=2, glass_content_pct=30.0),
+                Layer("SM", 0.03, count=1, glass_content_pct=100.0 / 11.0),
             ],
             "top": [
+                Layer("SM", 0.03, count=1, glass_content_pct=100.0 / 11.0),
                 Layer("CSM", 0.45, count=4, glass_content_pct=30.0),
+                Layer("SM", 0.03, count=1, glass_content_pct=100.0 / 11.0),
             ],
             "knuckle": [
+                Layer("SM", 0.03, count=1, glass_content_pct=100.0 / 11.0),
                 Layer("CSM", 0.45, count=5, glass_content_pct=30.0),
+                Layer("SM", 0.03, count=1, glass_content_pct=100.0 / 11.0),
             ],
         },
         accessories=[

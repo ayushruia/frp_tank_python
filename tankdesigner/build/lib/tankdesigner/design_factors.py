@@ -107,6 +107,8 @@ def compute_design_factors(spec: TankSpec) -> DesignFactors:
 
     shell_layers = spec.section_layers("shell")
     row = major_reinforcement(shell_layers)
+    if row == "SM":  # surface mat follows the CSM row of Table 5
+        row = "CSM"
     if row == "FW":
         row = fw_a5_row(shell_layers)
 

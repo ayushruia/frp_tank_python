@@ -51,6 +51,16 @@
   "sections": {
     "shell": [
       {
+        "reinforcement": "SM",
+        "mass_kg_m2": 0.03,
+        "count": 1,
+        "glass_content_pct": 9.090909090909092,
+        "orientation": "isotropic",
+        "winding_angle_deg": 90.0,
+        "warp_fraction": 0.5,
+        "resin": "Isophthalic polyester"
+      },
+      {
         "reinforcement": "CSM",
         "mass_kg_m2": 0.45,
         "count": 2,
@@ -119,9 +129,29 @@
         "winding_angle_deg": 90.0,
         "warp_fraction": 0.5,
         "resin": "Isophthalic polyester"
+      },
+      {
+        "reinforcement": "SM",
+        "mass_kg_m2": 0.03,
+        "count": 1,
+        "glass_content_pct": 9.090909090909092,
+        "orientation": "isotropic",
+        "winding_angle_deg": 90.0,
+        "warp_fraction": 0.5,
+        "resin": "Isophthalic polyester"
       }
     ],
     "bottom": [
+      {
+        "reinforcement": "SM",
+        "mass_kg_m2": 0.03,
+        "count": 1,
+        "glass_content_pct": 9.090909090909092,
+        "orientation": "isotropic",
+        "winding_angle_deg": 90.0,
+        "warp_fraction": 0.5,
+        "resin": "Isophthalic polyester"
+      },
       {
         "reinforcement": "CSM",
         "mass_kg_m2": 0.45,
@@ -151,9 +181,29 @@
         "winding_angle_deg": 90.0,
         "warp_fraction": 0.5,
         "resin": "Isophthalic polyester"
+      },
+      {
+        "reinforcement": "SM",
+        "mass_kg_m2": 0.03,
+        "count": 1,
+        "glass_content_pct": 9.090909090909092,
+        "orientation": "isotropic",
+        "winding_angle_deg": 90.0,
+        "warp_fraction": 0.5,
+        "resin": "Isophthalic polyester"
       }
     ],
     "top": [
+      {
+        "reinforcement": "SM",
+        "mass_kg_m2": 0.03,
+        "count": 1,
+        "glass_content_pct": 9.090909090909092,
+        "orientation": "isotropic",
+        "winding_angle_deg": 90.0,
+        "warp_fraction": 0.5,
+        "resin": "Isophthalic polyester"
+      },
       {
         "reinforcement": "CSM",
         "mass_kg_m2": 0.45,
@@ -163,14 +213,44 @@
         "winding_angle_deg": 90.0,
         "warp_fraction": 0.5,
         "resin": "Isophthalic polyester"
+      },
+      {
+        "reinforcement": "SM",
+        "mass_kg_m2": 0.03,
+        "count": 1,
+        "glass_content_pct": 9.090909090909092,
+        "orientation": "isotropic",
+        "winding_angle_deg": 90.0,
+        "warp_fraction": 0.5,
+        "resin": "Isophthalic polyester"
       }
     ],
     "knuckle": [
+      {
+        "reinforcement": "SM",
+        "mass_kg_m2": 0.03,
+        "count": 1,
+        "glass_content_pct": 9.090909090909092,
+        "orientation": "isotropic",
+        "winding_angle_deg": 90.0,
+        "warp_fraction": 0.5,
+        "resin": "Isophthalic polyester"
+      },
       {
         "reinforcement": "CSM",
         "mass_kg_m2": 0.45,
         "count": 5,
         "glass_content_pct": 30.0,
+        "orientation": "isotropic",
+        "winding_angle_deg": 90.0,
+        "warp_fraction": 0.5,
+        "resin": "Isophthalic polyester"
+      },
+      {
+        "reinforcement": "SM",
+        "mass_kg_m2": 0.03,
+        "count": 1,
+        "glass_content_pct": 9.090909090909092,
         "orientation": "isotropic",
         "winding_angle_deg": 90.0,
         "warp_fraction": 0.5,
@@ -203,6 +283,7 @@
     "glass_price_wr610_per_kg": 210.0,
     "glass_price_wr810_per_kg": 230.0,
     "glass_price_cr_per_kg": 260.0,
+    "glass_price_sm_per_kg": 250.0,
     "resin_wastage_pct": 5.0,
     "glass_wastage_pct": 5.0,
     "hand_moulding_rate_per_m2": 150.0,

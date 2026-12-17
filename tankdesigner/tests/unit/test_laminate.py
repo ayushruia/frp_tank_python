@@ -154,3 +154,15 @@ def test_wr610_thickness_at_50_percent_glass():
     assert lamina_thickness_mm(0.610, 50.0, 1200.0) == pytest.approx(0.7466, abs=1e-3)
     # 0,8 mm corresponds to roughly 47,5 % glass content
     assert lamina_thickness_mm(0.610, 47.5, 1200.0) == pytest.approx(0.8001, abs=1e-3)
+
+
+def test_surface_mat_properties_and_thickness():
+    sm = Layer("SM", 0.03, glass_content_pct=100 / 11)
+    assert lamina_properties(sm, "polyester", "hoop") == (200.0, 14000.0)
+    # 30 g/m2 at 9,09 % glass in a 1200 kg/m3 resin -> 0,2617 mm
+    assert lamina_thickness_mm(0.03, 100 / 11, 1200.0) == pytest.approx(0.2617, abs=1e-3)
+
+
+def test_surface_mat_is_counted_for_major_reinforcement():
+    assert major_reinforcement([Layer("SM", 0.03), Layer("CSM", 0.45)]) == "CSM"
+    assert major_reinforcement([Layer("SM", 0.5), Layer("WR", 0.2)]) == "SM"

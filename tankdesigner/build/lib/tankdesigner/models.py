@@ -148,6 +148,7 @@ class PricingInput:
     glass_price_wr610_per_kg: float = 210.0
     glass_price_wr810_per_kg: float = 230.0
     glass_price_cr_per_kg: float = 260.0
+    glass_price_sm_per_kg: float = 250.0
     resin_wastage_pct: float = 5.0
     glass_wastage_pct: float = 5.0
     hand_moulding_rate_per_m2: float = 150.0

@@ -113,7 +113,9 @@ def lamina_properties(
 ) -> tuple[float, float]:
     """Return (UTUS, unit modulus) of one layer for a load direction."""
     direction = direction.lower()
-    if layer.reinforcement == "CSM":
+    if layer.reinforcement in {"CSM", "SM"}:
+        # Surface mat is not listed in Table 3; it is a resin-rich veil, so
+        # the CSM row is used for its (small) structural contribution.
         return _csm_properties(resin_kind)
     if layer.reinforcement == "WR":
         return _wr_properties(layer.warp_fraction, resin_kind, direction)
@@ -309,10 +311,10 @@ def major_reinforcement(layers: list[Layer]) -> str:
     Ties are resolved in favour of the more conservative family
     (CSM before WR before FW), matching the higher Table 5 values.
     """
-    masses = {"CSM": 0.0, "WR": 0.0, "FW": 0.0}
+    masses = {"CSM": 0.0, "WR": 0.0, "FW": 0.0, "SM": 0.0}
     for layer in layers:
         masses[layer.reinforcement] += layer.mass_kg_m2 * layer.count
-    precedence = {"CSM": 2, "WR": 1, "FW": 0}
+    precedence = {"CSM": 3, "SM": 2, "WR": 1, "FW": 0}
     return max(masses.items(), key=lambda kv: (kv[1], precedence[kv[0]]))[0]
 
 

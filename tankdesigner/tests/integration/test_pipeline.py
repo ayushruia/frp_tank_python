@@ -217,3 +217,25 @@ def test_checks_declare_comparison_direction():
     assert buckling.criterion == "≥"
     hdt = next(c for c in result.checks if c.check_id == "GLOBAL-HDT")
     assert hdt.criterion == "≥"
+
+
+def test_default_laminates_have_surface_mat_at_both_faces():
+    spec = default_spec()
+    for name in ("shell", "bottom", "top", "knuckle"):
+        layers = spec.sections[name]
+        assert layers[0].reinforcement == "SM"
+        assert layers[-1].reinforcement == "SM"
+        assert layers[0].mass_kg_m2 == pytest.approx(0.03)
+        assert layers[0].glass_content_pct == pytest.approx(100 / 11)
+
+
+def test_design_with_surface_mat_layers():
+    spec = default_spec()
+    result = run_design(spec)
+    assert result.overall_pass, [c.check_id for c in result.checks if not c.passed]
+    sm_line = next(
+        l
+        for l in next(c for c in result.pricing.section_costs if c.section == "Shell").lines
+        if l.item == "Glass – SM 30"
+    )
+    assert sm_line.unit_price == pytest.approx(spec.pricing.glass_price_sm_per_kg)
