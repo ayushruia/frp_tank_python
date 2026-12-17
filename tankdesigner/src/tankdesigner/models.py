@@ -300,6 +300,8 @@ class TankSpec:
     underground: bool = False
     burial_depth_mm: float = 2130.0  # UL 1316 minimum burial depth
     groundwater_depth_mm: float | None = None  # from grade, None = flooding at grade
+    soil_density_kg_m3: float = 1800.0
+    wheel_load_kn: float = 71.2  # HS-20 highway wheel load
     anchor_capacity_kn: float = 0.0
     accessories: list[Accessory] = field(default_factory=list)
     pricing: PricingInput = field(default_factory=PricingInput)
@@ -385,6 +387,10 @@ class TankSpec:
         if self.underground:
             if self.burial_depth_mm < 0:
                 errors.append("burial_depth_mm must be >= 0")
+            if self.soil_density_kg_m3 <= 0:
+                errors.append("soil_density_kg_m3 must be positive")
+            if self.wheel_load_kn < 0:
+                errors.append("wheel_load_kn must be >= 0")
             if self.anchor_capacity_kn < 0:
                 errors.append("anchor_capacity_kn must be >= 0")
         if self.shell_height_mm <= 0:
@@ -564,6 +570,8 @@ class TankSpec:
             groundwater_depth_mm=(
                 None if d.get("groundwater_depth_mm") is None else float(d["groundwater_depth_mm"])
             ),
+            soil_density_kg_m3=float(_get(d, "soil_density_kg_m3", 1800.0)),
+            wheel_load_kn=float(_get(d, "wheel_load_kn", 71.2)),
             anchor_capacity_kn=float(_get(d, "anchor_capacity_kn", 0.0)),
             accessories=[Accessory.from_dict(x) for x in (d.get("accessories") or [])],
             pricing=PricingInput.from_dict(d.get("pricing")),
@@ -615,6 +623,8 @@ class TankSpec:
             "underground": self.underground,
             "burial_depth_mm": self.burial_depth_mm,
             "groundwater_depth_mm": self.groundwater_depth_mm,
+            "soil_density_kg_m3": self.soil_density_kg_m3,
+            "wheel_load_kn": self.wheel_load_kn,
             "anchor_capacity_kn": self.anchor_capacity_kn,
             "accessories": [x.to_dict() for x in self.accessories],
             "pricing": self.pricing.to_dict(),

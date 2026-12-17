@@ -235,7 +235,7 @@ See `examples/vertical_tank_open.json`. Key fields:
 - Horizontal tanks: `saddle_angle_deg`, `saddle_width_mm`, `saddle_distance_mm`,
   `horizontal_support` (`saddles`/`full`), and for underground installation
   `underground`, `burial_depth_mm`, `groundwater_depth_mm`,
-  `anchor_capacity_kn`.
+  `soil_density_kg_m3`, `wheel_load_kn`, `anchor_capacity_kn`.
 - `resins`: list of resin systems, each `{name, kind, density_kg_m3, hdt_c,
   elongation_at_break_pct, price_per_kg}`. Every layer references one by name
   through its `resin` field. A single legacy `resin` object is still accepted.
@@ -325,10 +325,12 @@ trace it back to the standard.
   supports/slings (10.11.3) and saddle ring details are not covered.
 - Rectangular wall panels use edge case A coefficients; stiffening ribs
   (10.10.2) are not designed automatically.
-- Underground horizontal tanks follow the UL 1316:2018 buried-tank load case
-  (Section 18): burial depth of at least 2,13 m, flooding to grade and a
-  17,9 kPa vacuum on an empty tank, plus a buoyancy check against the anchor
-  capacity. UL 1316 specifies qualification tests; the resulting loads are
+- Underground horizontal tanks are checked against two external-load
+  scenarios, both of which must be satisfied: (1) the UL 1316:2018 buried-tank
+  load case (Section 18) - burial depth of at least 2,13 m, flooding to grade
+  and a 17,9 kPa vacuum on an empty tank; (2) earth cover plus the HS-20
+  highway wheel load. A buoyancy check compares the anchor capacity with the
+  uplift. UL 1316 specifies qualification tests; the resulting loads are
   checked here with the EN 13121-3 resistance equations.
 - This is a design aid, not a substitute for independent review and the
   manufacturer's quality system.

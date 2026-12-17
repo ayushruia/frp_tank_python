@@ -615,6 +615,8 @@ def test_underground_horizontal_tank():
     result = run_design(spec)
     ids = [c.check_id for c in result.checks]
     assert "UG-UPLIFT" in ids
+    assert "UG-UL1316-BUCK" in ids
+    assert "UG-EARTH-BUCK" in ids
     assert "HZ-BUCK-RAD" in ids
     assert any("Underground installation" in a for a in result.assumptions)
     assert any("2,13 m" in a for a in result.assumptions)  # UL minimum burial depth

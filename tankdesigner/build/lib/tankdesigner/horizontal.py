@@ -134,9 +134,11 @@ def design_horizontal(spec: TankSpec) -> DesignOutput:
     underground = spec.underground
     uplift_n = 0.0
     p_net_underground = 0.0
+    p_net_ul = 0.0
+    p_net_earth = 0.0
     if underground:
-        # UL 1316 Section 18 (Buried Tank Load Tests): burial depth at least
-        # 2,13 m, pit flooded to grade, plus 17,9 kPa vacuum on an empty tank.
+        # Scenario 1 - UL 1316 Section 18: burial depth at least 2,13 m,
+        # pit flooded to grade, plus 17,9 kPa vacuum on an empty tank.
         cover = max(spec.burial_depth_mm, 2130.0)
         if spec.burial_depth_mm < 2130.0:
             assumptions.append(
@@ -149,16 +151,27 @@ def design_horizontal(spec: TankSpec) -> DesignOutput:
         water_height = max(cover + D - groundwater_depth, 0.0)
         p_flood = 9.81e-6 * water_height
         p_vacuum_ul = 0.0179  # 17,9 kPa vacuum (Section 18)
-        p_underground = p_flood + p_vacuum_ul
-        p_net_underground = max(p_underground - spec.design_pressure_mpa, 0.0)
+        p_net_ul = max(p_flood + p_vacuum_ul - spec.design_pressure_mpa, 0.0)
+
+        # Scenario 2 - earth cover plus HS-20 highway wheel load.
+        p_soil = spec.soil_density_kg_m3 * G * cover / 1000.0 / 1e6
+        spread_a = 250.0 + 1.15 * cover
+        spread_b = 500.0 + 1.15 * cover
+        p_traffic = spec.wheel_load_kn * 1000.0 * 1.3 / (spread_a * spread_b)
+        p_net_earth = max(p_soil + p_traffic - spec.design_pressure_mpa, 0.0)
+
+        p_net_underground = max(p_net_ul, p_net_earth)
         p_ext = max(p_ext, p_net_underground)
         uplift_n = 9810.0 * (_segment_area(R, min(water_height, D)) * L / 1e9)  # N
         assumptions.append(
-            "Underground installation follows UL 1316 Section 18 (Buried Tank "
-            f"Load Tests): flooding to grade over a burial depth of {cover:.0f} mm "
-            f"({p_flood:.5f} N/mm² at the invert) plus a {p_vacuum_ul:.4f} N/mm² "
-            "vacuum. UL 1316 specifies qualification tests; the resulting loads "
-            "are checked here with the EN 13121-3 resistance equations."
+            "Underground installation is checked for two scenarios, both of "
+            "which must be satisfied: (1) UL 1316 Section 18 flooding - burial "
+            f"depth {cover:.0f} mm, water to grade ({p_flood:.5f} N/mm² at the "
+            f"invert) plus {p_vacuum_ul:.4f} N/mm² vacuum; (2) earth cover "
+            f"({p_soil:.5f} N/mm²) plus HS-20 wheel load {spec.wheel_load_kn:g} kN "
+            f"spread at 1,15x depth with 30 % impact ({p_traffic:.5f} N/mm²). "
+            "UL 1316 specifies qualification tests; the loads are checked here "
+            "with the EN 13121-3 resistance equations."
         )
     q_hoop = p_bottom * D / 2.0
 
@@ -262,6 +275,34 @@ def design_horizontal(spec: TankSpec) -> DesignOutput:
                   section="Shell", details=f"p_c={pc:.4f}, p_ext={p_ext:.4f} N/mm²",
                   equation="pc = 2,40·⁴√(Eφb³·Ex)·(D/LS)·(t/D)^2,5 ; pc/pD ≥ F")
         )
+        if underground:
+            for check_id, label, pressure, clause in (
+                (
+                    "UG-UL1316-BUCK",
+                    "External pressure + vacuum (UL 1316 §18)",
+                    p_net_ul,
+                    "UL 1316 §18 / 10.3.3",
+                ),
+                (
+                    "UG-EARTH-BUCK",
+                    "Earth cover + HS-20 wheel load",
+                    p_net_earth,
+                    "Site loading / 10.3.3",
+                ),
+            ):
+                checks.append(
+                    check(
+                        check_id,
+                        f"Buckling – {label}",
+                        clause,
+                        pc / pressure if pressure else math.inf,
+                        factors.f_buckling,
+                        "-",
+                        section="Shell",
+                        details=f"p = {pressure:.5f} N/mm², pc = {pc:.4f} N/mm²",
+                        equation="pc / p ≥ F",
+                    )
+                )
         lhs = (qx_compression * factors.f_buckling / uc) ** 1.25 if uc else 0.0
         lhs += (p_ext * factors.f_buckling / pc) ** 1.25 if pc else 0.0
         checks.append(
@@ -375,6 +416,8 @@ def design_horizontal(spec: TankSpec) -> DesignOutput:
                 "underground": underground,
                 "burial_depth_mm": spec.burial_depth_mm if underground else None,
                 "net_external_pressure_n_mm2": p_net_underground,
+                "ul1316_external_pressure_n_mm2": p_net_ul,
+                "earth_traffic_pressure_n_mm2": p_net_earth,
             },
         ),
         SectionResult(

@@ -288,6 +288,8 @@
     "underground": false,
     "burial_depth_mm": 2130.0,
     "groundwater_depth_mm": null,
+    "soil_density_kg_m3": 1800.0,
+    "wheel_load_kn": 71.2,
     "anchor_capacity_kn": 0.0,
     "accessories": [
       {
