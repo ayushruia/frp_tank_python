@@ -617,6 +617,7 @@ class SectionResult:
     volume_l: float = 0.0
     capacity_volume_l: float = 0.0
     holds_liquid: bool = False
+    parameters: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -626,6 +627,7 @@ class SectionResult:
             "volume_l": self.volume_l,
             "capacity_volume_l": self.capacity_volume_l,
             "holds_liquid": self.holds_liquid,
+            "parameters": self.parameters,
             "laminate": self.laminate.to_dict(),
             "applied_unit_load": self.applied_unit_load,
             "checks": [c.to_dict() for c in self.checks],

@@ -404,6 +404,12 @@
       "volume_l": 9424.77796076938,
       "capacity_volume_l": 8796.45943005142,
       "holds_liquid": true,
+      "parameters": {
+        "diameter_mm": 2000.0,
+        "height_mm": 3000.0,
+        "z_bottom_mm": 0.0,
+        "liquid_level_mm": 2800.0
+      },
       "laminate": {
         "name": "Shell",
         "layers": [
@@ -708,6 +714,9 @@
       "volume_l": 17.194492916796012,
       "capacity_volume_l": 0.0,
       "holds_liquid": false,
+      "parameters": {
+        "diameter_mm": 2000.0
+      },
       "laminate": {
         "name": "Bottom",
         "layers": [
@@ -881,6 +890,10 @@
       "volume_l": 1.4255024325401522,
       "capacity_volume_l": 0.0,
       "holds_liquid": false,
+      "parameters": {
+        "diameter_mm": 2000.0,
+        "knuckle_radius_mm": 25.0
+      },
       "laminate": {
         "name": "Knuckle",
         "layers": [
@@ -1026,6 +1039,15 @@
       "volume_l": 26.389378290154262,
       "capacity_volume_l": 0.0,
       "holds_liquid": false,
+      "parameters": {
+        "diameter_mm": 2000.0,
+        "count": 1,
+        "base_width_mm": 150.0,
+        "tip_width_mm": 60.0,
+        "depth_mm": 40.0,
+        "area_mm2": 4200.0,
+        "second_moment_mm4": 525714.3
+      },
       "laminate": {
         "name": "Stiffener ring 1",
         "layers": [

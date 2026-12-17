@@ -460,6 +460,12 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                 volume_l=math.pi * (D / 2.0) ** 2 * height / 1e6,
                 capacity_volume_l=math.pi * (D / 2.0) ** 2 * liquid_in_course / 1e6,
                 holds_liquid=True,
+                parameters={
+                    "diameter_mm": D,
+                    "height_mm": height,
+                    "z_bottom_mm": z_bottom,
+                    "liquid_level_mm": h_liquid,
+                },
             )
         )
         checks.extend(shell_checks)
@@ -574,6 +580,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             applied_unit_load=q_hoop,
             checks=bottom_checks,
             volume_l=_area_disc(D) * bottom_lam.thickness_mm,
+            parameters={"diameter_mm": D},
         )
     )
     checks.extend(bottom_checks)
@@ -589,6 +596,10 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                 applied_unit_load=qxk_max,
                 checks=knuckle_checks,
                 volume_l=knuckle_area * knuckle_lam.thickness_mm,
+                parameters={
+                    "diameter_mm": D,
+                    "knuckle_radius_mm": r,
+                },
             )
         )
     else:
@@ -700,6 +711,11 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                     / 3.0
                     / 1e6
                 ),
+                parameters={
+                    "diameter_mm": D,
+                    "slope_deg": spec.cone_slope_deg,
+                    "half_apex_deg": phi_deg,
+                },
             )
         )
         checks.extend(top_checks)
@@ -787,6 +803,10 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                 applied_unit_load=md,
                 checks=top_checks,
                 volume_l=_area_disc(D) * top_lam.thickness_mm,
+                parameters={
+                    "diameter_mm": D,
+                    "edge_type": spec.top_edge_type,
+                },
             )
         )
         checks.extend(top_checks)
@@ -842,10 +862,24 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                 )
             )
             applied = stiffness_required
+            parameters = {
+                "diameter_mm": D,
+                "count": extra.count,
+                "base_width_mm": extra.ring_width_mm,
+                "tip_width_mm": extra.ring_tip_width_mm,
+                "depth_mm": extra.ring_depth_mm,
+                "area_mm2": round(ring_section.area_mm2, 1),
+                "second_moment_mm4": round(ring_section.second_moment_mm4, 1),
+            }
         else:
             area = extra.area_m2 or 0.0
             volume_l = extra.volume_l or 0.0
             applied = 0.0
+            parameters = {
+                "area_m2": area,
+                "volume_l": volume_l,
+                "holds_liquid": extra.holds_liquid,
+            }
         sections.append(
             SectionResult(
                 name=extra.name,
@@ -857,6 +891,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                 volume_l=volume_l,
                 capacity_volume_l=volume_l if extra.holds_liquid else 0.0,
                 holds_liquid=extra.holds_liquid,
+                parameters=parameters,
             )
         )
         checks.extend(extra_checks)

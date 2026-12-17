@@ -55,6 +55,9 @@ tr.total td { font-weight: bold; background: var(--soft); }
 .tag.warn { background: #fdf1e3; color: #9a5b12; }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .eq { font-size: 10px; color: var(--muted); margin-top: 2px; font-weight: normal; }
+.params-line { margin: 2px 0 8px; }
+.chip { display: inline-block; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 1px 8px; margin: 0 4px 4px 0; font-size: 10px; color: var(--muted); }
+.chip b { color: var(--ink); }
 ul { margin: 6px 0 6px 18px; padding: 0; }
 li { margin: 2px 0; }
 .note { background: var(--soft); border-left: 3px solid var(--accent); padding: 8px 12px; margin: 10px 0; }
@@ -154,6 +157,8 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
 
 <h2>3. Sections and laminates</h2>
 <h3>3.1 Shell <span class="small">(shell · 18.85 m² · 9,424.8 L · contributes to capacity)</span></h3>
+<div class="params-line">
+<span class="chip"><b>diameter_mm</b> 2000.0</span><span class="chip"><b>height_mm</b> 3000.0</span><span class="chip"><b>z_bottom_mm</b> 0.0</span><span class="chip"><b>liquid_level_mm</b> 2800.0</span></div>
 <table>
   <tr><th>Laminate</th><th class="num">Thickness<br>mm</th><th class="num">Glass<br>kg/m²</th><th class="num">Resin<br>kg/m²</th><th class="num">U<sub>lam</sub><br>N/mm</th><th class="num">X<sub>lam</sub><br>N/mm</th><th class="num">E tension<br>N/mm²</th><th class="num">E flexural<br>N/mm²</th><th class="num">ε<sub>d</sub><br>%</th><th class="num">All. load<br>N/mm</th></tr>
   <tr>
@@ -395,6 +400,8 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
   </tr>
 </table>
 <h3>3.2 Bottom <span class="small">(bottom · 3.14 m² · 17.2 L)</span></h3>
+<div class="params-line">
+<span class="chip"><b>diameter_mm</b> 2000.0</span></div>
 <table>
   <tr><th>Laminate</th><th class="num">Thickness<br>mm</th><th class="num">Glass<br>kg/m²</th><th class="num">Resin<br>kg/m²</th><th class="num">U<sub>lam</sub><br>N/mm</th><th class="num">X<sub>lam</sub><br>N/mm</th><th class="num">E tension<br>N/mm²</th><th class="num">E flexural<br>N/mm²</th><th class="num">ε<sub>d</sub><br>%</th><th class="num">All. load<br>N/mm</th></tr>
   <tr>
@@ -551,6 +558,8 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
   </tr>
 </table>
 <h3>3.3 Knuckle <span class="small">(knuckle · 0.25 m² · 1.4 L)</span></h3>
+<div class="params-line">
+<span class="chip"><b>diameter_mm</b> 2000.0</span><span class="chip"><b>knuckle_radius_mm</b> 25.0</span></div>
 <table>
   <tr><th>Laminate</th><th class="num">Thickness<br>mm</th><th class="num">Glass<br>kg/m²</th><th class="num">Resin<br>kg/m²</th><th class="num">U<sub>lam</sub><br>N/mm</th><th class="num">X<sub>lam</sub><br>N/mm</th><th class="num">E tension<br>N/mm²</th><th class="num">E flexural<br>N/mm²</th><th class="num">ε<sub>d</sub><br>%</th><th class="num">All. load<br>N/mm</th></tr>
   <tr>

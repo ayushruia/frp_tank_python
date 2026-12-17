@@ -360,6 +360,12 @@
       "volume_l": 1696.4600329384884,
       "capacity_volume_l": 1583.3626974092558,
       "holds_liquid": true,
+      "parameters": {
+        "diameter_mm": 1200.0,
+        "height_mm": 1500.0,
+        "z_bottom_mm": 0.0,
+        "liquid_level_mm": 1400.0
+      },
       "laminate": {
         "name": "Shell",
         "layers": [
@@ -664,6 +670,9 @@
       "volume_l": 6.190017450046565,
       "capacity_volume_l": 0.0,
       "holds_liquid": false,
+      "parameters": {
+        "diameter_mm": 1200.0
+      },
       "laminate": {
         "name": "Bottom",
         "layers": [
@@ -837,6 +846,10 @@
       "volume_l": 0.8553014595240913,
       "capacity_volume_l": 0.0,
       "holds_liquid": false,
+      "parameters": {
+        "diameter_mm": 1200.0,
+        "knuckle_radius_mm": 25.0
+      },
       "laminate": {
         "name": "Knuckle",
         "layers": [
@@ -982,6 +995,10 @@
       "volume_l": 32.67894495741145,
       "capacity_volume_l": 0.0,
       "holds_liquid": false,
+      "parameters": {
+        "diameter_mm": 1200.0,
+        "edge_type": "type1"
+      },
       "laminate": {
         "name": "Top cover",
         "layers": [

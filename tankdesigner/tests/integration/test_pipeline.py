@@ -402,3 +402,21 @@ def test_shell_courses_height_must_match():
     ]
     errors = spec.validate()
     assert any("shell_courses heights" in e for e in errors)
+
+
+def test_section_results_expose_geometry_parameters():
+    result = run_design(default_spec(), include_pricing=False)
+    shell = next(s for s in result.sections if s.name == "Shell")
+    assert shell.parameters["diameter_mm"] == 2000.0
+    assert shell.parameters["height_mm"] == 3000.0
+    knuckle = next(s for s in result.sections if s.name == "Knuckle")
+    assert knuckle.parameters["knuckle_radius_mm"] == 25.0
+    ring_spec = default_spec()
+    from tankdesigner.models import ExtraSection
+
+    ring_spec.extra_sections.append(
+        ExtraSection(name="Ring", kind="stiffener_ring", layers=[Layer("CSM", 0.45, count=4)])
+    )
+    ring_result = run_design(ring_spec, include_pricing=False)
+    ring = next(s for s in ring_result.sections if s.name == "Ring")
+    assert ring.parameters["second_moment_mm4"] > 0

@@ -77,6 +77,7 @@ function text(id) {
 
 function toggleConeSlope() {
   $("cone-slope-label").classList.toggle("hidden", $("top-type").value !== "cone");
+  refreshSectionParams();
 }
 
 function esc(value) {
@@ -476,6 +477,75 @@ function layerTableHtml(section, rows) {
     </table>`;
 }
 
+function paramsInner(pairs) {
+  return pairs
+    .map(([k, v]) => `<span class="chip"><b>${esc(k)}</b> ${esc(String(v))}</span>`)
+    .join("");
+}
+
+function sectionParamPairs(section) {
+  const D = num("diameter");
+  const pairs = [];
+  if (section === "shell" || section.startsWith("course-")) {
+    const extraHeight = shellCourses.reduce((sum, c) => sum + c.height, 0);
+    const height =
+      section === "shell"
+        ? Math.max(num("height") - extraHeight, 0)
+        : shellCourses.find((c) => c.key === section)?.height ?? 0;
+    pairs.push(["Ø", `${fmt(D, 0)} mm`], ["h", `${fmt(height, 0)} mm`]);
+    if (section === "shell") pairs.push(["LL", `${fmt(num("liquid-level"), 0)} mm`]);
+  } else if (section === "bottom") {
+    pairs.push(["Ø", `${fmt(D, 0)} mm`]);
+  } else if (section === "top") {
+    pairs.push(["Ø", `${fmt(D, 0)} mm`]);
+    if (text("top-type") === "cone") {
+      const slope = num("cone-slope", 15);
+      pairs.push(["slope", `${fmt(slope, 0)}°`], ["Φ", `${fmt(90 - slope, 0)}°`]);
+    } else {
+      pairs.push(["edge", text("top-edge")]);
+    }
+  } else if (section === "knuckle") {
+    pairs.push(["Ø", `${fmt(D, 0)} mm`], ["r", `${fmt(num("knuckle"), 0)} mm`]);
+  } else {
+    const extra = extraSections.find((s) => s.key === section);
+    if (extra) {
+      pairs.push(["Ø", `${fmt(D, 0)} mm`], ["count", extra.count]);
+      if (extra.kind === "stiffener_ring") {
+        const area = ((extra.ringWidth + extra.ringTipWidth) / 2) * extra.ringDepth;
+        const secondMoment =
+          (extra.ringDepth ** 3 *
+            (extra.ringWidth ** 2 +
+              4 * extra.ringWidth * extra.ringTipWidth +
+              extra.ringTipWidth ** 2)) /
+          (36 * (extra.ringWidth + extra.ringTipWidth));
+        pairs.push(
+          ["base/tip", `${fmt(extra.ringWidth, 0)}/${fmt(extra.ringTipWidth, 0)} mm`],
+          ["depth", `${fmt(extra.ringDepth, 0)} mm`],
+          ["A", `${fmt(area, 0)} mm²`],
+          ["I", `${fmt(secondMoment, 0)} mm⁴`]
+        );
+      } else {
+        pairs.push(
+          ["area", `${fmt(extra.area, 2)} m²`],
+          ["vol", `${fmt(extra.volume, 1)} L`],
+          ["liquid", extra.holdsLiquid ? "yes" : "no"]
+        );
+      }
+    }
+  }
+  return pairs;
+}
+
+function sectionParamsHtml(section) {
+  return `<div class="params" data-params="${section}">${paramsInner(sectionParamPairs(section))}</div>`;
+}
+
+function refreshSectionParams() {
+  for (const element of document.querySelectorAll("[data-params]")) {
+    element.innerHTML = paramsInner(sectionParamPairs(element.dataset.params));
+  }
+}
+
 function sectionBlockHtml(section, labelHtml, rows) {
   return `<div class="laminate-block" data-block="${section}">
       <div class="laminate-head">
@@ -487,6 +557,7 @@ function sectionBlockHtml(section, labelHtml, rows) {
         <button class="btn small" type="button" data-action="mirror" data-section="${section}">Make symmetric</button>
         <button class="btn small" type="button" data-action="add" data-section="${section}">+ Add layer</button>
       </div>
+      ${sectionParamsHtml(section)}
       ${layerTableHtml(section, rows)}
     </div>`;
 }
@@ -751,12 +822,14 @@ function bindSectionEditors() {
           : target.type === "checkbox"
             ? target.checked
             : target.value;
+      refreshSectionParams();
       return;
     }
     if (target.dataset.cfield !== undefined) {
       const course = shellCourses.find((c) => c.key === target.dataset.course);
       if (!course) return;
       course[target.dataset.cfield] = parseFloat(target.value) || 0;
+      refreshSectionParams();
       return;
     }
     if (target.matches("input, select")) updateFromInput(target);
@@ -952,6 +1025,7 @@ function renderResult(data, note = "") {
   const sectionBlocks = data.sections
     .map(
       (s) => `<h3>${s.name} <span class="hint">${fmt(s.area_m2)} m² · t = ${fmt(s.laminate.thickness_mm)} mm · glass ${fmt(s.laminate.glass_mass_kg_m2)} kg/m² · ${fmt(s.volume_l, 1)} L${s.holds_liquid ? " · holds liquid" : ""}</span></h3>
+      ${Object.keys(s.parameters || {}).length ? `<div class="params">${paramsInner(Object.entries(s.parameters))}</div>` : ""}
       <details class="layers">
         <summary>Layer sequence (${s.laminate.layers.length} entries, inner → outer)</summary>
         <table class="checks">
@@ -1107,6 +1181,10 @@ $("btn-run").addEventListener("click", runDesign);
 $("btn-suggest").addEventListener("click", suggestDesign);
 $("btn-load-default").addEventListener("click", loadDefault);
 $("top-type").addEventListener("change", toggleConeSlope);
+for (const id of ["diameter", "height", "liquid-level", "knuckle", "cone-slope", "top-edge"]) {
+  $(id).addEventListener("input", refreshSectionParams);
+  $(id).addEventListener("change", refreshSectionParams);
+}
 $("btn-download-design").addEventListener("click", () => {
   const spec = collectSpec();
   triggerDownload(

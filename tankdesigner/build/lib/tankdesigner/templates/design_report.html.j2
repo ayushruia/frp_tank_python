@@ -86,6 +86,11 @@
 <h2>3. Sections and laminates</h2>
 {% for s in sections %}
 <h3>3.{{ loop.index }} {{ s.name }} <span class="small">({{ s.kind }} · {{ s.area_m2|num(2) }} m² · {{ s.volume_l|num(1) }} L{% if s.holds_liquid %} · contributes to capacity{% endif %})</span></h3>
+{% if s.parameters %}
+<div class="params-line">
+  {% for key, value in s.parameters.items() %}<span class="chip"><b>{{ key }}</b> {{ value }}</span>{% endfor %}
+</div>
+{% endif %}
 <table>
   <tr><th>Laminate</th><th class="num">Thickness<br>mm</th><th class="num">Glass<br>kg/m²</th><th class="num">Resin<br>kg/m²</th><th class="num">U<sub>lam</sub><br>N/mm</th><th class="num">X<sub>lam</sub><br>N/mm</th><th class="num">E tension<br>N/mm²</th><th class="num">E flexural<br>N/mm²</th><th class="num">ε<sub>d</sub><br>%</th><th class="num">All. load<br>N/mm</th></tr>
   <tr>
