@@ -664,6 +664,7 @@ class CostLine:
     unit: str
     unit_price: float
     amount: float
+    hidden: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {f: getattr(self, f) for f in self.__dataclass_fields__}

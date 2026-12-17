@@ -1368,7 +1368,7 @@ function recalcPricing() {
     let subtotal = 0;
     for (const line of section.lines) {
       line.amount = (line.quantity || 0) * (line.unit_price || 0);
-      if (line.hidden) continue;
+      // hidden only controls the document display, never the price
       subtotal += line.amount;
       if (line.category === "Labour") labour += line.amount;
       else if (line.category === "Consumables") consumables += line.amount;
@@ -1378,7 +1378,7 @@ function recalcPricing() {
   }
   for (const line of state.accessories) {
     line.amount = (line.quantity || 0) * (line.unit_price || 0);
-    if (!line.hidden) accessories += line.amount;
+    accessories += line.amount;
   }
   const direct = material + labour + consumables;
   const overhead = (direct * state.overhead_pct) / 100;
@@ -1520,15 +1520,16 @@ function pricingToDict() {
     unit: line.unit,
     unit_price: line.unit_price,
     amount: line.amount,
+    hidden: !!line.hidden,
   });
   return {
     currency: state.currency,
     section_costs: state.sections.map((section) => ({
       section: section.section,
       subtotal: section.subtotal,
-      lines: section.lines.filter((l) => !l.hidden).map(clean),
+      lines: section.lines.map(clean),
     })),
-    accessory_lines: state.accessories.filter((l) => !l.hidden).map(clean),
+    accessory_lines: state.accessories.map(clean),
     material_total: state.totals.material,
     labour_total: state.totals.labour,
     consumables: state.totals.consumables,

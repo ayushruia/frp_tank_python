@@ -51,7 +51,9 @@
   <tr><td>Tank fabrication – laminate, labour and consumables (see breakdown)</td><td class="num">{{ (fabrication * qty)|money }}</td></tr>
   {% if pricing.accessory_lines %}
   {% for line in pricing.accessory_lines %}
+  {% if not line.hidden %}
   <tr><td>Accessory: {{ line.item }}{% if line.quantity != 1 %} (× {{ line.quantity|num(2) }}){% endif %}</td><td class="num">{{ (line.amount * qty)|money }}</td></tr>
+  {% endif %}
   {% endfor %}
   {% endif %}
   <tr><td>Packing</td><td class="num">{{ (pricing.packing * qty)|money }}</td></tr>

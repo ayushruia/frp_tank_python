@@ -120,3 +120,15 @@ def test_quotation_quantity_multiplies_the_summary(result):
     assert f"{fabrication * 2:,.2f}" in html
     assert f"{pricing['grand_total'] * 2:,.2f}" in html
     assert "2 tanks" in html
+
+
+def test_hidden_pricing_lines_are_priced_but_not_shown(result):
+    data = result.to_dict()
+    pricing = data["pricing"]
+    line = pricing["section_costs"][0]["lines"][0]
+    line["hidden"] = True
+    line["item"] = "Unique hidden item"
+    grand = pricing["grand_total"]
+    html = render_edited("pricing", data, pricing)
+    assert "Unique hidden item" not in html
+    assert f"{grand:,.2f}" in html

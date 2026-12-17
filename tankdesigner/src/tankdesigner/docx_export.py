@@ -145,6 +145,8 @@ def build_quotation_docx(
         ("Tank fabrication - laminate, labour and consumables", f"{fabrication * quantity:,.2f}"),
     ]
     for line in pricing.accessory_lines:
+        if line.hidden:
+            continue
         quantity_label = f" (x {line.quantity:g})" if line.quantity != 1 else ""
         rows.append((f"Accessory: {line.item}{quantity_label}", f"{line.amount * quantity:,.2f}"))
     rows.extend(

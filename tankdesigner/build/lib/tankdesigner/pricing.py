@@ -203,6 +203,7 @@ def pricing_from_dict(data: dict) -> PricingResult:
             unit=str(x.get("unit", "")),
             unit_price=float(x.get("unit_price", 0.0)),
             amount=float(x.get("amount", 0.0)),
+            hidden=bool(x.get("hidden", False)),
         )
 
     section_costs = [

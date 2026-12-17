@@ -36,6 +36,7 @@
 <table>
   <tr><th>Category</th><th>Item</th><th class="num">Quantity</th><th>Unit</th><th class="num">Unit price</th><th class="num">Amount ({{ currency }})</th></tr>
   {% for line in s.lines %}
+  {% if not line.hidden %}
   <tr>
     <td>{{ line.category }}</td>
     <td>{{ line.item }}</td>
@@ -44,6 +45,7 @@
     <td class="num">{{ line.unit_price|money }}</td>
     <td class="num">{{ line.amount|money }}</td>
   </tr>
+  {% endif %}
   {% endfor %}
   <tr class="total"><td colspan="5">Section subtotal</td><td class="num">{{ s.subtotal|money }}</td></tr>
 </table>
@@ -54,6 +56,7 @@
 <table>
   <tr><th>Item</th><th class="num">Quantity</th><th>Unit</th><th class="num">Unit price</th><th class="num">Amount ({{ currency }})</th></tr>
   {% for line in pricing.accessory_lines %}
+  {% if not line.hidden %}
   <tr>
     <td>{{ line.item }}</td>
     <td class="num">{{ line.quantity|num(2) }}</td>
@@ -61,6 +64,7 @@
     <td class="num">{{ line.unit_price|money }}</td>
     <td class="num">{{ line.amount|money }}</td>
   </tr>
+  {% endif %}
   {% endfor %}
   <tr class="total"><td colspan="4">Accessories subtotal</td><td class="num">{{ pricing.accessories_total|money }}</td></tr>
 </table>
