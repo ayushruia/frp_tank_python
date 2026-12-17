@@ -147,3 +147,10 @@ def test_build_laminate_with_multiple_resins():
     assert [l.resin for l in lam.layers] == ["pe", "fu"]
     # the furane layer has the lower UTUS and governs the lamina strain
     assert lam.design_strain_pct == pytest.approx(100 * 140 / (8 * 14000))
+
+
+def test_wr610_thickness_at_50_percent_glass():
+    # WR 610 g/m2, 50 % glass, resin 1200 kg/m3 -> 0,7466 mm
+    assert lamina_thickness_mm(0.610, 50.0, 1200.0) == pytest.approx(0.7466, abs=1e-3)
+    # 0,8 mm corresponds to roughly 47,5 % glass content
+    assert lamina_thickness_mm(0.610, 47.5, 1200.0) == pytest.approx(0.8001, abs=1e-3)
