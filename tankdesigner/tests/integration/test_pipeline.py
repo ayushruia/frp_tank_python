@@ -577,3 +577,20 @@ def test_invalid_tank_type():
     spec = default_spec()
     spec.tank_type = "spherical"
     assert any("tank_type" in e for e in spec.validate())
+
+
+def test_horizontal_fully_supported():
+    spec = default_spec()
+    spec.tank_type = "horizontal"
+    spec.horizontal_support = "full"
+    spec.diameter_mm = 1200.0
+    spec.shell_height_mm = 1500.0
+    spec.desired_capacity_l = 1000.0
+    spec.sections["top"] = [Layer("CSM", 0.45, count=14, glass_content_pct=30.0)]
+    result = run_design(spec)
+    ids = [c.check_id for c in result.checks]
+    assert "HZ-SADDLE-HOOP" not in ids
+    assert "HZ-HORN" not in ids
+    assert "HZ-HOOP" in ids
+    assert result.sections[0].parameters["support"] == "fully supported"
+    assert result.overall_pass, [c.check_id for c in result.checks if not c.passed]

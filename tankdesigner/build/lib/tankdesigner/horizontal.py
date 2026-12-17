@@ -139,15 +139,26 @@ def design_horizontal(spec: TankSpec) -> DesignOutput:
     W1 = W / 2.0  # per saddle
     w = W / L  # N/mm
 
+    fully_supported = spec.horizontal_support == "full"
+    if fully_supported:
+        assumptions.append(
+            "Fully supported horizontal shell (10.11.4): no beam or saddle checks "
+            "are performed; the shell is designed for pressure, buckling and minimum "
+            "thickness only."
+        )
+
     # Longitudinal moments, Eq 107/108.
-    M1 = -(w / 4.0) * (D**2 / 4.0 - 2.0 * A**2)
-    M2 = (w / 8.0) * (L**2 + D**2 / 2.0 - 4.0 * L * A)
+    if fully_supported:
+        M1 = M2 = 0.0
+    else:
+        M1 = -(w / 4.0) * (D**2 / 4.0 - 2.0 * A**2)
+        M2 = (w / 8.0) * (L**2 + D**2 / 2.0 - 4.0 * L * A)
 
     # Axial unit loads, Eq 110-114.
     qx_p = p_bottom * D / 4.0
     qx1 = qx_p - 4.0 * M2 / (math.pi * D**2)
     qx2 = qx_p + 4.0 * M2 / (math.pi * D**2)
-    if A <= D / 4.0:
+    if fully_supported or A <= D / 4.0:
         K1 = K2 = 1.0
     else:
         K1 = _interp({k: v[0] for k, v in _TABLE13.items()}, theta)
@@ -164,12 +175,16 @@ def design_horizontal(spec: TankSpec) -> DesignOutput:
               "10.11.2.3 / Eq 111-112", max(abs(qx1), abs(qx2)), cap_axial, "N/mm",
               section="Shell", details=f"qx1 = {qx1:.3f}, qx2 = {qx2:.3f} N/mm",
               greater_or_equal=False, equation="qx1,2 = pD·D/4 ∓ 4·M2/(π·D²) ≤ all.Ux"),
-        check("HZ-AXL-SADDLE", "Axial unit load at the saddle (top/bottom)",
-              "10.11.2.4 / Eq 113-114", max(abs(qx3), abs(qx4)), cap_axial, "N/mm",
-              section="Shell",
-              details=f"K1 = {K1:.3f}, K2 = {K2:.3f}, qx3 = {qx3:.3f}, qx4 = {qx4:.3f} N/mm",
-              greater_or_equal=False, equation="qx3,4 = pD·D/4 ∓ 4·M1/(K1,2·π·D²) ≤ all.Ux"),
     ]
+    if not fully_supported:
+        checks.append(
+            check("HZ-AXL-SADDLE", "Axial unit load at the saddle (top/bottom)",
+                  "10.11.2.4 / Eq 113-114", max(abs(qx3), abs(qx4)), cap_axial, "N/mm",
+                  section="Shell",
+                  details=f"K1 = {K1:.3f}, K2 = {K2:.3f}, qx3 = {qx3:.3f}, qx4 = {qx4:.3f} N/mm",
+                  greater_or_equal=False,
+                  equation="qx3,4 = pD·D/4 ∓ 4·M1/(K1,2·π·D²) ≤ all.Ux")
+        )
 
     # Stability, Eq 115/116.
     e_hoop_b = shell_lam.directions["hoop"]["flexural_modulus_n_mm2"]
@@ -177,6 +192,8 @@ def design_horizontal(spec: TankSpec) -> DesignOutput:
     k_buckle = 0.84 / (1.0 + D / (200.0 * t))
     uc = k_buckle * math.sqrt(e_hoop_b * e_ax) * t**2 / D
     qx_compression = max(0.0, -min(qx1, qx2, qx3, qx4))
+    if p_ext > 0:
+        qx_compression += p_ext * D / 4.0
     if qx_compression > 0:
         checks.append(
             check("HZ-BUCK-AX", "Shell axial buckling at the supports",
@@ -205,55 +222,54 @@ def design_horizontal(spec: TankSpec) -> DesignOutput:
                   equation="(qx·F/uc)^1,25 + (pD·F/pc)^1,25 ≤ 1")
         )
 
-    # Shear at the saddle, Eq 117-119.
-    if A < D / 4.0:
-        k3 = (0.319, 0.319)  # rings in the saddle plane case is not modelled
-        k3_value = _interp({k: v[1] for k, v in _TABLE14.items()}, theta)
-    else:
-        k3_value = _interp({k: v[0] for k, v in _TABLE14.items()}, theta)
-    Q = W1 * (L - 2.0 * A) / (4.0 * L)
-    tau_max = 2.0 * k3_value * W1 / (D * t) * (L - 2.0 * A) / L  # Eq 118
-    tau_allow = 50.0 / factors.k_tension  # Eq 119
-    checks.append(
-        check("HZ-SHEAR", "Shear stress in the shell at the saddle",
-              "10.11.2.6 / Eq 117-119", tau_max, tau_allow, "N/mm²",
-              section="Shell", details=f"K3 = {k3_value:.3f}, Q = {Q:.1f} N",
-              greater_or_equal=False, equation="τmax = 2·K3·W1/(D·t)·(L−2A)/(L+4h/3) ≤ 50/K")
-    )
+    if not fully_supported:
+        # Shear at the saddle, Eq 117-119.
+        if A < D / 4.0:
+            k3_value = _interp({k: v[1] for k, v in _TABLE14.items()}, theta)
+        else:
+            k3_value = _interp({k: v[0] for k, v in _TABLE14.items()}, theta)
+        Q = W1 * (L - 2.0 * A) / (4.0 * L)
+        tau_max = 2.0 * k3_value * W1 / (D * t) * (L - 2.0 * A) / L  # Eq 118
+        tau_allow = 50.0 / factors.k_tension  # Eq 119
+        checks.append(
+            check("HZ-SHEAR", "Shear stress in the shell at the saddle",
+                  "10.11.2.6 / Eq 117-119", tau_max, tau_allow, "N/mm²",
+                  section="Shell", details=f"K3 = {k3_value:.3f}, Q = {Q:.1f} N",
+                  greater_or_equal=False, equation="τmax = 2·K3·W1/(D·t)·(L−2A)/(L+4h/3) ≤ 50/K")
+        )
 
-    # Circumferential load at the saddle, Eq 121.
-    k5 = _interp(_TABLE15, theta)
-    q_phi5 = k5 * W1 / (b1 + 10.0 * t)
-    checks.append(
-        check("HZ-SADDLE-HOOP", "Circumferential unit load at the saddle",
-              "10.11.2.8 / Eq 121", q_phi5, cap_hoop, "N/mm", section="Saddle",
-              details=f"K5 = {k5:.3f}, b1 = {b1:g} mm",
-              greater_or_equal=False, equation="qφ5 = K5 · W1 / (b1 + 10·t) ≤ all.Uφ")
-    )
+        # Circumferential load at the saddle, Eq 121.
+        k5 = _interp(_TABLE15, theta)
+        q_phi5 = k5 * W1 / (b1 + 10.0 * t)
+        checks.append(
+            check("HZ-SADDLE-HOOP", "Circumferential unit load at the saddle",
+                  "10.11.2.8 / Eq 121", q_phi5, cap_hoop, "N/mm", section="Saddle",
+                  details=f"K5 = {k5:.3f}, b1 = {b1:g} mm",
+                  greater_or_equal=False, equation="qφ5 = K5 · W1 / (b1 + 10·t) ≤ all.Uφ")
+        )
 
-    # Horn of the saddle, Eq 122-127.
-    ratio = 2.0 * A / D
-    if ratio < 0.5:
-        k6 = _interp(_TABLE16["lt0.5"], theta)
-    elif ratio >= 1.0:
-        k6 = _interp(_TABLE16["ge1.0"], theta)
-    else:
-        k6 = _interp(_TABLE16["lt0.5"], theta) + (
-            _interp(_TABLE16["ge1.0"], theta) - _interp(_TABLE16["lt0.5"], theta)
-        ) * (ratio - 0.5) / 0.5
-    if L >= 4.0 * D:
-        q6 = -(W1 / (4.0 * (b1 + 10.0 * t))) - 1.5 * k6 * W1 / t  # Eq 126
-        equation_horn = "q6 = −W1/(4·(b1+10t)) − 3/2·K6·W1/t"
-    else:
-        q6 = -(W1 / (4.0 * (b1 + 10.0 * t))) - 6.0 * k6 * W1 * D / (L * t)  # Eq 127
-        equation_horn = "q6 = −W1/(4·(b1+10t)) − 6·K6·W1·D/(L·t)"
-    checks.append(
-        check("HZ-HORN", "Circumferential unit load at the saddle horn",
-              "10.11.2.9 / Eq 122-127", abs(q6), cap_hoop, "N/mm", section="Saddle",
-              details=f"K6 = {k6:.4f}, 2A/D = {ratio:.2f}", greater_or_equal=False,
-              equation=equation_horn + " ≤ all.Uφ")
-    )
-
+        # Horn of the saddle, Eq 122-127.
+        ratio = 2.0 * A / D
+        if ratio < 0.5:
+            k6 = _interp(_TABLE16["lt0.5"], theta)
+        elif ratio >= 1.0:
+            k6 = _interp(_TABLE16["ge1.0"], theta)
+        else:
+            k6 = _interp(_TABLE16["lt0.5"], theta) + (
+                _interp(_TABLE16["ge1.0"], theta) - _interp(_TABLE16["lt0.5"], theta)
+            ) * (ratio - 0.5) / 0.5
+        if L >= 4.0 * D:
+            q6 = -(W1 / (4.0 * (b1 + 10.0 * t))) - 1.5 * k6 * W1 / t  # Eq 126
+            equation_horn = "q6 = −W1/(4·(b1+10t)) − 3/2·K6·W1/t"
+        else:
+            q6 = -(W1 / (4.0 * (b1 + 10.0 * t))) - 6.0 * k6 * W1 * D / (L * t)  # Eq 127
+            equation_horn = "q6 = −W1/(4·(b1+10t)) − 6·K6·W1·D/(L·t)"
+        checks.append(
+            check("HZ-HORN", "Circumferential unit load at the saddle horn",
+                  "10.11.2.9 / Eq 122-127", abs(q6), cap_hoop, "N/mm", section="Saddle",
+                  details=f"K6 = {k6:.4f}, 2A/D = {ratio:.2f}", greater_or_equal=False,
+                  equation=equation_horn + " ≤ all.Uφ")
+        )
     checks.append(
         check("HZ-TMIN", "Minimum shell laminate thickness", "8.5", t,
               standards.MIN_LAMINATE_THICKNESS_MM, "mm", section="Shell",
@@ -302,6 +318,7 @@ def design_horizontal(spec: TankSpec) -> DesignOutput:
             holds_liquid=True,
             parameters={
                 "shape": "horizontal cylinder",
+                "support": "fully supported" if fully_supported else "two saddles",
                 "diameter_mm": D,
                 "length_mm": L,
                 "saddle_distance_mm": A,

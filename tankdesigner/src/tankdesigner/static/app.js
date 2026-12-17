@@ -92,7 +92,11 @@ function toggleBottomSlope() {
 function toggleTankTypeFields() {
   const type = text("tank-type");
   $("width-label").classList.toggle("hidden", type !== "rectangular");
-  $("saddle-fields").classList.toggle("hidden", type !== "horizontal");
+  $("horizontal-support-label").classList.toggle("hidden", type !== "horizontal");
+  $("saddle-fields").classList.toggle(
+    "hidden",
+    type !== "horizontal" || $("horizontal-support").value === "full"
+  );
   $("bottom-type-label").classList.toggle("hidden", type !== "vertical");
   $("top-type-label").classList.toggle("hidden", type === "horizontal");
   $("top-edge-label").classList.toggle("hidden", type === "horizontal");
@@ -285,6 +289,7 @@ function collectSpec() {
     saddle_width_mm: num("saddle-width", 200),
     saddle_distance_mm:
       $("saddle-distance").value === "" ? null : num("saddle-distance"),
+    horizontal_support: text("horizontal-support"),
     desired_capacity_l:
       $("desired-capacity").value === "" ? null : num("desired-capacity"),
     knuckle_radius_mm: num("knuckle"),
@@ -363,6 +368,7 @@ function fillForm(spec) {
   $("saddle-angle").value = spec.saddle_angle_deg ?? 120;
   $("saddle-width").value = spec.saddle_width_mm ?? 200;
   $("saddle-distance").value = spec.saddle_distance_mm ?? "";
+  $("horizontal-support").value = spec.horizontal_support ?? "saddles";
   toggleTankTypeFields();
   $("desired-capacity").value = spec.desired_capacity_l ?? "";
   $("knuckle").value = spec.knuckle_radius_mm;
@@ -550,6 +556,9 @@ function sectionParamPairs(section) {
       "shape",
       type === "horizontal" ? "horizontal cylinder" : type === "rectangular" ? "flat panels" : "cylinder",
     ]);
+    if (type === "horizontal") {
+      pairs.push(["support", text("horizontal-support") === "full" ? "fully supported" : "two saddles"]);
+    }
     const extraHeight = shellCourses.reduce((sum, c) => sum + c.height, 0);
     const height =
       section === "shell"
@@ -1329,6 +1338,7 @@ $("btn-load-default").addEventListener("click", loadDefault);
 $("top-type").addEventListener("change", toggleConeSlope);
 $("bottom-type").addEventListener("change", toggleBottomSlope);
 $("tank-type").addEventListener("change", toggleTankTypeFields);
+$("horizontal-support").addEventListener("change", toggleTankTypeFields);
 for (const id of ["diameter", "height", "desired-capacity", "knuckle", "cone-slope", "top-edge", "bottom-cone-slope"]) {
   $(id).addEventListener("input", refreshSectionParams);
   $(id).addEventListener("change", refreshSectionParams);

@@ -296,6 +296,7 @@ class TankSpec:
     saddle_angle_deg: float = 120.0
     saddle_width_mm: float = 200.0
     saddle_distance_mm: float | None = None
+    horizontal_support: str = "saddles"  # saddles | full
     accessories: list[Accessory] = field(default_factory=list)
     pricing: PricingInput = field(default_factory=PricingInput)
 
@@ -375,6 +376,8 @@ class TankSpec:
             errors.append("width_mm must be positive for a rectangular tank")
         if self.tank_type == "horizontal" and self.saddle_width_mm <= 0:
             errors.append("saddle_width_mm must be positive")
+        if self.horizontal_support not in {"saddles", "full"}:
+            errors.append("horizontal_support must be 'saddles' or 'full'")
         if self.shell_height_mm <= 0:
             errors.append("shell_height_mm must be positive")
         if self.design_pressure_mpa < 0:
@@ -546,6 +549,7 @@ class TankSpec:
             saddle_distance_mm=(
                 None if d.get("saddle_distance_mm") is None else float(d["saddle_distance_mm"])
             ),
+            horizontal_support=str(_get(d, "horizontal_support", "saddles")),
             accessories=[Accessory.from_dict(x) for x in (d.get("accessories") or [])],
             pricing=PricingInput.from_dict(d.get("pricing")),
         )
@@ -592,6 +596,7 @@ class TankSpec:
             "saddle_angle_deg": self.saddle_angle_deg,
             "saddle_width_mm": self.saddle_width_mm,
             "saddle_distance_mm": self.saddle_distance_mm,
+            "horizontal_support": self.horizontal_support,
             "accessories": [x.to_dict() for x in self.accessories],
             "pricing": self.pricing.to_dict(),
         }

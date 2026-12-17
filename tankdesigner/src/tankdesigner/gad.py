@@ -100,19 +100,27 @@ def _render_horizontal(spec: TankSpec) -> str:
         f'<line x1="{x0 + 2:.1f}" y1="{liquid_y:.1f}" x2="{x0 + w - 2:.1f}" y2="{liquid_y:.1f}" stroke="#2b7bb9" stroke-width="1" stroke-dasharray="6 4"/>'
     )
     parts.append(_text(x0 + w + 6, liquid_y + 4, "LL", 10))
-    # saddles
-    for saddle_x in (x0 + A * scale, x0 + w - A * scale):
+    # supports
+    if spec.horizontal_support == "full":
         parts.append(
-            f'<polygon points="{saddle_x - half_saddle:.1f},{y1:.1f} {saddle_x + half_saddle:.1f},{y1:.1f} '
-            f'{saddle_x + half_saddle + 12:.1f},{y1 + 38:.1f} {saddle_x - half_saddle - 12:.1f},{y1 + 38:.1f}" '
-            f'fill="#e2e9f2" stroke="#1f3b5c" stroke-width="1.2"/>'
+            f'<rect x="{x0 - 14:.1f}" y="{y1:.1f}" width="{w + 28:.1f}" height="18" '
+            f'fill="url(#hatch)" stroke="#1f3b5c" stroke-width="1.2"/>'
         )
+        parts.append(_text(x0 + w / 2, y1 + 34, "FULLY SUPPORTED", 10, "middle"))
+    else:
+        for saddle_x in (x0 + A * scale, x0 + w - A * scale):
+            parts.append(
+                f'<polygon points="{saddle_x - half_saddle:.1f},{y1:.1f} {saddle_x + half_saddle:.1f},{y1:.1f} '
+                f'{saddle_x + half_saddle + 12:.1f},{y1 + 38:.1f} {saddle_x - half_saddle - 12:.1f},{y1 + 38:.1f}" '
+                f'fill="#e2e9f2" stroke="#1f3b5c" stroke-width="1.2"/>'
+            )
     parts.append(
         f'<line x1="{x0 - 50:.1f}" y1="{y1 + 38:.1f}" x2="{x0 + w + 50:.1f}" y2="{y1 + 38:.1f}" stroke="#555" stroke-width="1.2"/>'
     )
     parts.append(_dimension_h(x0, x0 + w, y1 + 75, f"L = {L:g} mm"))
     parts.append(_dimension_v(y0, y1, x0 + w + 55, f"Ø{D:g} mm"))
-    parts.append(_dimension_h(x0, x0 + A * scale, y1 + 45, f"A = {A:g} mm"))
+    if spec.horizontal_support != "full":
+        parts.append(_dimension_h(x0, x0 + A * scale, y1 + 45, f"A = {A:g} mm"))
 
     # end view
     pcx, pcy, prad = 640.0, 260.0, min(110.0, h / 2)
