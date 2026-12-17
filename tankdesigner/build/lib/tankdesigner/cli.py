@@ -136,6 +136,14 @@ def _cmd_default(args: argparse.Namespace) -> int:
 def _cmd_web(args: argparse.Namespace) -> int:
     import uvicorn
 
+    if args.open:
+        import threading
+        import webbrowser
+
+        host = "127.0.0.1" if args.host in {"0.0.0.0", "::"} else args.host
+        url = f"http://{host}:{args.port}"
+        threading.Timer(1.5, lambda: webbrowser.open(url)).start()
+
     uvicorn.run("tankdesigner.web:app", host=args.host, port=args.port, reload=False)
     return 0
 
@@ -178,14 +186,25 @@ def build_parser() -> argparse.ArgumentParser:
     web = sub.add_parser("web", help="run the web interface")
     web.add_argument("--host", default="127.0.0.1")
     web.add_argument("--port", type=int, default=8000)
+    web.add_argument(
+        "--open", action="store_true", help="open the browser when the server starts"
+    )
     web.set_defaults(func=_cmd_web)
 
     return parser
 
 
+def _default_argv(argv: list[str]) -> list[str]:
+    """In the frozen Windows exe, a double-click (no arguments) opens the UI."""
+    if not argv and getattr(sys, "frozen", False):
+        return ["web", "--open"]
+    return argv
+
+
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else list(argv)
     parser = build_parser()
-    args = parser.parse_args(argv)
+    args = parser.parse_args(_default_argv(argv))
     return args.func(args)
 
 

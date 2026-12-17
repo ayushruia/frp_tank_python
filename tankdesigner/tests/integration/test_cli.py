@@ -124,3 +124,27 @@ def test_design_command_auto_design(tmp_path):
     )
     result = json.loads((out / "result.json").read_text())
     assert result["overall_pass"] is True
+
+
+def test_default_argv_for_frozen_exe(monkeypatch):
+    import sys
+
+    from tankdesigner.cli import _default_argv
+
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    assert _default_argv([]) == ["web", "--open"]
+    assert _default_argv(["validate", "--spec", "x.json"]) == ["validate", "--spec", "x.json"]
+
+
+def test_default_argv_for_normal_cli():
+    from tankdesigner.cli import _default_argv
+
+    assert _default_argv([]) == []
+
+
+def test_web_open_flag_is_parsed():
+    from tankdesigner.cli import build_parser
+
+    args = build_parser().parse_args(["web", "--open", "--port", "9000"])
+    assert args.open is True
+    assert args.port == 9000

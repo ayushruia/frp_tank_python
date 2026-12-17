@@ -131,3 +131,8 @@ def test_multiple_resins_payload(client, payload):
     body = response.json()
     assert body["input"]["resins"][1]["name"] == "Furane barrier"
     assert body["sections"][0]["laminate"]["layers"][0]["resin"] == "Furane barrier"
+
+
+def test_cache_headers_prevent_stale_assets(client):
+    assert client.get("/").headers["cache-control"] == "no-store"
+    assert "no-cache" in client.get("/static/app.js").headers["cache-control"]

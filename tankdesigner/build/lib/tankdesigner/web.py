@@ -21,6 +21,20 @@ from .service import SpecError, auto_design, default_spec, run_design
 STATIC_DIR = Path(__file__).parent / "static"
 
 
+class NoCacheStaticFiles(StaticFiles):
+    """Serve the single-page app assets with revalidation.
+
+    Without this a long-lived browser tab can mix a cached index.html with
+    a newer app.js (or vice versa), which surfaces as JS errors such as
+    "Cannot set properties of null".
+    """
+
+    async def get_response(self, path: str, scope):  # type: ignore[override]
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache, must-revalidate"
+        return response
+
+
 def _run(payload: dict, include_gad: bool = True):
     spec = TankSpec.from_dict(payload)
     try:
@@ -31,11 +45,14 @@ def _run(payload: dict, include_gad: bool = True):
 
 def create_app() -> FastAPI:
     app = FastAPI(title="GRP Tank Designer", version=__version__)
-    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+    app.mount("/static", NoCacheStaticFiles(directory=STATIC_DIR), name="static")
 
     @app.get("/", response_class=HTMLResponse)
-    def index() -> str:
-        return (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+    def index() -> HTMLResponse:
+        return HTMLResponse(
+            (STATIC_DIR / "index.html").read_text(encoding="utf-8"),
+            headers={"Cache-Control": "no-store"},
+        )
 
     @app.get("/api/health")
     def health() -> dict:

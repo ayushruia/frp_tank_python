@@ -159,12 +159,19 @@ packaging\build_windows.bat
 
 This creates `.venv-win`, installs the dependencies and produces
 `dist\tankdesigner.exe` with the templates and web front end bundled in.
-Then double-click `packaging\Start Tank Designer.bat` to open the web UI, or
-use the exe directly:
 
-```bat
-dist\tankdesigner.exe validate --spec examples\vertical_tank_open.json
-```
+To run it:
+
+- **Double-click `tankdesigner.exe`** – with no arguments the frozen exe starts
+  the web UI and opens http://127.0.0.1:8000 in the browser.
+- Or from a terminal: `tankdesigner.exe web --open` (leave the console open while
+  using the UI), or `packaging\Start Tank Designer.bat` if it ships next to the exe.
+- Command line use, e.g.
+  `dist\tankdesigner.exe validate --spec examples\vertical_tank_open.json`.
+
+The executable is a console program, not an installer: when started with
+arguments it runs the command and exits, so the console window closing after a
+one-shot command is normal. Keep it open (or use the bat) for the web server.
 
 ### 2. From the universal wheel
 
