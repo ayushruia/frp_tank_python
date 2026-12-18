@@ -1401,20 +1401,23 @@ for (const id of ["diameter", "height", "desired-capacity", "knuckle", "cone-slo
   $(id).addEventListener("input", refreshSectionParams);
   $(id).addEventListener("change", refreshSectionParams);
 }
-$("btn-download-design").addEventListener("click", () => {
-  const spec = collectSpec();
-  triggerDownload(
-    new Blob([JSON.stringify(spec, null, 2)], { type: "application/json" }),
-    "tank-design.json"
-  );
-});
-$("btn-upload-design").addEventListener("click", () => $("design-upload").click());
+let designFileHandle = null;
+let designFileName = null;
+
+$("btn-save-design").addEventListener("click", () => saveDesign(false));
+$("btn-save-as-design").addEventListener("click", () => saveDesign(true));
+$("btn-open-design").addEventListener("click", () => $("design-upload").click());
 $("design-upload").addEventListener("change", async (event) => {
   const file = event.target.files[0];
   if (!file) return;
   try {
-    fillForm(JSON.parse(await file.text()));
+    const data = JSON.parse(await file.text());
+    fillForm(data);
+    designFileName = file.name;
+    designFileHandle = null;
+    pendingDocumentState = data.ui_state ?? null;
     showError("");
+    if (pendingDocumentState) runDesign();
   } catch (error) {
     showError(`Invalid design file: ${error.message}`);
   }
@@ -1444,6 +1447,10 @@ function showView(view) {
 function initDocumentPages(result) {
   initPricingState(result);
   initQuotationState(result);
+  if (pendingDocumentState) {
+    restoreDocumentState(pendingDocumentState);
+    pendingDocumentState = null;
+  }
 }
 
 function initPricingState(result) {
@@ -1461,6 +1468,9 @@ function initPricingState(result) {
     freight_flat: result.input.pricing.freight_flat,
     tax_pct: result.input.pricing.tax_pct,
     totals: {},
+    summary: Object.fromEntries(
+      SUMMARY_ROWS.map(([key]) => [key, { hidden: false, override: null }])
+    ),
   };
   recalcPricing();
   renderPricingEditor();
@@ -1504,16 +1514,38 @@ function recalcPricing() {
     line.amount = (line.quantity || 0) * (line.unit_price || 0);
     accessories += line.amount;
   }
-  const direct = material + labour + consumables;
-  const overhead = (direct * state.overhead_pct) / 100;
-  const margin = ((direct + overhead) * state.margin_pct) / 100;
-  const packing = ((direct + overhead + margin) * state.packing_pct) / 100;
-  const subtotal = direct + overhead + margin + packing + state.freight_flat + accessories;
-  const tax = (subtotal * state.tax_pct) / 100;
+  const override = (key) => {
+    const entry = state.summary[key];
+    return entry && entry.override !== null && entry.override !== undefined
+      ? entry.override
+      : null;
+  };
+  const materialEff = override("material") ?? material;
+  const labourEff = override("labour") ?? labour;
+  const consumablesEff = override("consumables") ?? consumables;
+  const accessoriesEff = override("accessories") ?? accessories;
+  const direct = materialEff + labourEff + consumablesEff;
+  const overhead = override("overhead") ?? (direct * state.overhead_pct) / 100;
+  const margin = override("margin") ?? ((direct + overhead) * state.margin_pct) / 100;
+  const packing = override("packing") ?? ((direct + overhead + margin) * state.packing_pct) / 100;
+  const freight = override("freight") ?? state.freight_flat;
+  const subtotal =
+    override("subtotal") ?? direct + overhead + margin + packing + freight + accessoriesEff;
+  const tax = override("tax") ?? (subtotal * state.tax_pct) / 100;
+  const grand = override("grand") ?? subtotal + tax;
   state.totals = {
-    material, labour, consumables, accessories, direct,
-    overhead, margin, packing, freight: state.freight_flat,
-    subtotal, tax, grand: subtotal + tax,
+    material: materialEff,
+    labour: labourEff,
+    consumables: consumablesEff,
+    accessories: accessoriesEff,
+    direct,
+    overhead,
+    margin,
+    packing,
+    freight,
+    subtotal,
+    tax,
+    grand,
   };
   if (quotationState && !quotationState.orderValueEdited) {
     const quantity = quotationState.quantity || 1;
@@ -1549,21 +1581,22 @@ function accessoryLineHtml(line, index) {
   </tr>`;
 }
 
-function pricingSummaryHtml() {
-  const t = pricingState.totals;
-  const rows = [
-    ["Raw materials", t.material],
-    ["Hand moulding labour", t.labour],
-    ["Consumables", t.consumables],
-    ["Overhead", t.overhead],
-    ["Margin", t.margin],
-    ["Packing", t.packing],
-    ["Freight", t.freight],
-    ["Accessories", t.accessories],
-    ["Subtotal before tax", t.subtotal],
-    ["Tax", t.tax],
-  ];
-  return `<h3>Commercial summary</h3>
+const SUMMARY_ROWS = [
+  ["material", "Raw materials"],
+  ["labour", "Hand moulding labour"],
+  ["consumables", "Consumables"],
+  ["overhead", "Overhead"],
+  ["margin", "Margin"],
+  ["packing", "Packing"],
+  ["freight", "Freight"],
+  ["accessories", "Accessories"],
+  ["subtotal", "Subtotal before tax"],
+  ["tax", "Tax"],
+  ["grand", "Grand total"],
+];
+
+function pricingParametersHtml() {
+  return `<h3>Commercial parameters</h3>
     <table class="checks">
       <tbody>
         <tr><td>Overhead %</td><td><input type="number" step="any" data-pct="overhead_pct" value="${pricingState.overhead_pct}"></td>
@@ -1572,12 +1605,25 @@ function pricingSummaryHtml() {
             <td>Freight (flat)</td><td><input type="number" step="any" data-pct="freight_flat" value="${pricingState.freight_flat}"></td></tr>
         <tr><td>Tax %</td><td><input type="number" step="any" data-pct="tax_pct" value="${pricingState.tax_pct}"></td><td></td><td></td></tr>
       </tbody>
-    </table>
+    </table>`;
+}
+
+function pricingSummaryHtml() {
+  const t = pricingState.totals;
+  const rows = SUMMARY_ROWS.map(([key, label]) => {
+    const entry = pricingState.summary[key];
+    const overridden = entry.override !== null && entry.override !== undefined;
+    return `<tr class="${entry.hidden ? "line-hidden" : ""}">
+      <td>${label}${overridden ? ' <span class="hint">(edited)</span>' : ""}</td>
+      <td class="num"><input class="summary-input" type="number" step="any" data-summary="${key}" value="${Math.round(t[key] * 100) / 100}"></td>
+      <td class="center"><input type="checkbox" data-summary-show="${key}"${entry.hidden ? "" : " checked"} title="show in document"></td>
+      <td>${overridden ? `<button class="icon-btn" type="button" data-action="reset-summary" data-summary="${key}" title="reset to calculated value">↺</button>` : ""}</td>
+    </tr>`;
+  }).join("");
+  return `<h3>Summary <span class="hint">edit a value or untick it to hide it from the document</span></h3>
     <table class="checks">
-      <tbody>
-        ${rows.map(([label, value]) => `<tr><td>${label}</td><td class="num">${fmt(value)}</td></tr>`).join("")}
-        <tr class="total"><td>Grand total</td><td class="num">${fmt(t.grand)}</td></tr>
-      </tbody>
+      <thead><tr><th>Item</th><th class="num">Value</th><th>Show</th><th></th></tr></thead>
+      <tbody>${rows}</tbody>
     </table>`;
 }
 
@@ -1627,6 +1673,7 @@ function renderPricingEditor() {
   $("pricing-editor").className = "pricing-editor";
   $("pricing-editor").innerHTML =
     `<div id="pricing-lines">${sections}${accessories}</div>
+     <div id="pricing-parameters">${pricingParametersHtml()}</div>
      <div id="pricing-summary">${pricingSummaryHtml()}</div>`;
 }
 
@@ -1665,6 +1712,9 @@ function pricingToDict() {
     subtotal_before_tax: state.totals.subtotal,
     tax: state.totals.tax,
     grand_total: state.totals.grand,
+    summary_hidden: SUMMARY_ROWS.filter(
+      ([key]) => pricingState.summary[key]?.hidden
+    ).map(([key]) => key),
   };
 }
 
@@ -1693,6 +1743,9 @@ function renderQuotationEditor() {
   $("q-date").addEventListener("input", (e) => { quotationState.date = e.target.value; });
   $("q-customer").addEventListener("input", (e) => { quotationState.customer = e.target.value; });
   $("q-attention").addEventListener("input", (e) => { quotationState.attention = e.target.value; });
+  $("q-order-value").addEventListener("focus", () => {
+    quotationState.orderValueEdited = true;
+  });
   $("q-order-value").addEventListener("input", (e) => {
     quotationState.orderValue = parseFloat(e.target.value) || 0;
     quotationState.orderValueEdited = true;
@@ -1802,10 +1855,33 @@ $("pricing-editor").addEventListener("input", (event) => {
   }
 });
 
+$("pricing-editor").addEventListener("change", (event) => {
+  const input = event.target;
+  if (!pricingState) return;
+  if (input.dataset.summary) {
+    const entry = pricingState.summary[input.dataset.summary];
+    const value = input.value === "" ? NaN : parseFloat(input.value);
+    entry.override = Number.isFinite(value) ? value : null;
+    recalcPricing();
+    renderPricingEditor();
+    return;
+  }
+  if (input.dataset.summaryShow) {
+    pricingState.summary[input.dataset.summaryShow].hidden = !input.checked;
+    renderPricingEditor();
+  }
+});
+
 $("pricing-editor").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-action]");
   if (!button || !pricingState) return;
   const action = button.dataset.action;
+  if (action === "reset-summary") {
+    pricingState.summary[button.dataset.summary].override = null;
+    recalcPricing();
+    renderPricingEditor();
+    return;
+  }
   if (action === "remove-line") {
     const [si, li] = button.dataset.line.split(":").map(Number);
     pricingState.sections[si].lines.splice(li, 1);
@@ -1871,3 +1947,115 @@ fetch("/api/quotation-defaults")
     }
   })
   .catch(() => {});
+
+/* ------------------------------------------------------- save/open helpers */
+
+let pendingDocumentState = null;
+
+function designFilePayload() {
+  return {
+    ...collectSpec(),
+    ui_state: {
+      pricing: pricingState
+        ? {
+            sections: pricingState.sections,
+            accessories: pricingState.accessories,
+            overhead_pct: pricingState.overhead_pct,
+            margin_pct: pricingState.margin_pct,
+            packing_pct: pricingState.packing_pct,
+            freight_flat: pricingState.freight_flat,
+            tax_pct: pricingState.tax_pct,
+            summary: pricingState.summary,
+          }
+        : null,
+      quotation: quotationState ? { ...quotationState } : null,
+    },
+  };
+}
+
+async function saveDesign(saveAs) {
+  const payload = JSON.stringify(designFilePayload(), null, 2);
+  if (window.showSaveFilePicker) {
+    try {
+      if (saveAs || !designFileHandle) {
+        designFileHandle = await window.showSaveFilePicker({
+          suggestedName: designFileName || "tank-design.json",
+          types: [
+            { description: "Tank design", accept: { "application/json": [".json"] } },
+          ],
+        });
+        designFileName = designFileHandle.name;
+      }
+      const writable = await designFileHandle.createWritable();
+      await writable.write(payload);
+      await writable.close();
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+    }
+  }
+  if (saveAs || !designFileName) {
+    const name = window.prompt("File name", designFileName || "tank-design.json");
+    if (name === null) return;
+    designFileName = name.trim() || "tank-design.json";
+    if (!designFileName.endsWith(".json")) designFileName += ".json";
+  }
+  triggerDownload(new Blob([payload], { type: "application/json" }), designFileName);
+}
+
+function restoreDocumentState(saved) {
+  if (saved.pricing) {
+    pricingState.sections = saved.pricing.sections ?? pricingState.sections;
+    pricingState.accessories = saved.pricing.accessories ?? pricingState.accessories;
+    for (const key of ["overhead_pct", "margin_pct", "packing_pct", "freight_flat", "tax_pct"]) {
+      if (saved.pricing[key] !== undefined) pricingState[key] = saved.pricing[key];
+    }
+    pricingState.summary = saved.pricing.summary ?? pricingState.summary;
+    recalcPricing();
+    renderPricingEditor();
+  }
+  if (saved.quotation) {
+    quotationState = { ...quotationState, ...saved.quotation, orderValueEdited: true };
+    renderQuotationEditor();
+  }
+}
+
+/* --------------------------------------------------------------- splitter */
+
+(function initSplitter() {
+  const layout = $("view-design");
+  const splitter = $("splitter");
+  let ratio = 0.47;
+  try {
+    const stored = parseFloat(localStorage.getItem("tankdesigner.split"));
+    if (Number.isFinite(stored)) ratio = stored;
+  } catch (_) {
+    /* storage unavailable */
+  }
+  const apply = () => {
+    layout.style.gridTemplateColumns = `${ratio}fr 8px ${1 - ratio}fr`;
+  };
+  apply();
+  splitter.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    splitter.setPointerCapture(event.pointerId);
+    splitter.classList.add("dragging");
+    const rect = layout.getBoundingClientRect();
+    const move = (e) => {
+      ratio = Math.min(0.75, Math.max(0.25, (e.clientX - rect.left) / rect.width));
+      apply();
+    };
+    const up = () => {
+      splitter.classList.remove("dragging");
+      splitter.removeEventListener("pointermove", move);
+      splitter.removeEventListener("pointerup", up);
+      try {
+        localStorage.setItem("tankdesigner.split", String(ratio));
+      } catch (_) {
+        /* storage unavailable */
+      }
+    };
+    splitter.addEventListener("pointermove", move);
+    splitter.addEventListener("pointerup", up);
+  });
+})();

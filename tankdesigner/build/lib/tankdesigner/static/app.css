@@ -160,3 +160,12 @@ tr.line-hidden td { opacity: .45; }
 /* trapezoid stiffener diagram */
 .ring-diagram-wrap { margin: 8px 0 4px; }
 .ring-diagram { width: 310px; max-width: 100%; height: auto; background: #fbfdff; border: 1px solid var(--line); border-radius: 6px; }
+
+/* resizable design panels */
+.layout { grid-template-columns: minmax(360px, var(--form-width, 640px)) 8px minmax(420px, 1fr); }
+.splitter { cursor: col-resize; border-radius: 4px; background: linear-gradient(180deg, transparent, var(--line), transparent); }
+.splitter:hover, .splitter.dragging { background: var(--accent-2); }
+@media (max-width: 1100px) { .splitter { display: none; } }
+.summary-input { width: 110px; padding: 3px 5px; text-align: right; }
+.icon-btn { border: 1px solid var(--line); background: #fff; border-radius: 4px; cursor: pointer; padding: 1px 6px; }
+.icon-btn:hover { border-color: var(--accent-2); }

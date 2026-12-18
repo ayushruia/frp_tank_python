@@ -111,6 +111,7 @@ def _context(result: DesignResult) -> dict:
         "volume_l": volume_l,
         "currency": spec.pricing.currency,
         "quotation": {"terms": DEFAULT_QUOTATION_TERMS},
+        "summary_hidden": [],
     }
 
 
@@ -180,5 +181,6 @@ def render_edited(
         "volume_m3": float(capacity.get("total_m3", 0.0)),
         "currency": pricing.currency,
         "quotation": quotation_data,
+        "summary_hidden": pricing_dict.get("summary_hidden") or [],
     }
     return env.get_template(REPORT_TEMPLATES[kind]).render(**context)

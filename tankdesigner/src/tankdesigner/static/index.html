@@ -14,8 +14,9 @@
     </div>
     <div class="topbar-actions">
       <button id="btn-load-default" class="btn ghost" type="button">Load example</button>
-      <button id="btn-download-design" class="btn ghost" type="button">Download design</button>
-      <button id="btn-upload-design" class="btn ghost" type="button">Upload design</button>
+      <button id="btn-save-design" class="btn ghost" type="button">Save</button>
+      <button id="btn-save-as-design" class="btn ghost" type="button">Save As</button>
+      <button id="btn-open-design" class="btn ghost" type="button">Open</button>
       <input id="design-upload" type="file" accept="application/json,.json" hidden>
       <button id="btn-suggest" class="btn ghost" type="button" title="Thicken failing sections symmetrically until all checks pass">Suggest layers</button>
       <button id="btn-run" class="btn primary" type="button">Run design</button>
@@ -218,6 +219,8 @@
         <div id="accessory-editors"></div>
       </fieldset>
     </section>
+
+    <div id="splitter" class="splitter" title="Drag to resize the panels"></div>
 
     <section class="panel result-panel">
       <div id="results" class="results-empty">

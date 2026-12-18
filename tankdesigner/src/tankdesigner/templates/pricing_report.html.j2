@@ -81,17 +81,39 @@
 <h2>{{ "5." if pricing.accessory_lines else "4." }} Commercial summary</h2>
 <table>
   <tr><th>Item</th><th class="num">Amount ({{ currency }})</th></tr>
+  {% if "material" not in summary_hidden %}
   <tr><td>Raw materials (glass, resin)</td><td class="num">{{ pricing.material_total|money }}</td></tr>
+  {% endif %}
+  {% if "labour" not in summary_hidden %}
   <tr><td>Hand moulding labour</td><td class="num">{{ pricing.labour_total|money }}</td></tr>
+  {% endif %}
+  {% if "consumables" not in summary_hidden %}
   <tr><td>Consumables</td><td class="num">{{ pricing.consumables|money }}</td></tr>
+  {% endif %}
+  {% if "overhead" not in summary_hidden %}
   <tr><td>Overhead</td><td class="num">{{ pricing.overhead|money }}</td></tr>
+  {% endif %}
+  {% if "margin" not in summary_hidden %}
   <tr><td>Margin</td><td class="num">{{ pricing.margin|money }}</td></tr>
+  {% endif %}
+  {% if "packing" not in summary_hidden %}
   <tr><td>Packing</td><td class="num">{{ pricing.packing|money }}</td></tr>
+  {% endif %}
+  {% if "freight" not in summary_hidden %}
   <tr><td>Freight</td><td class="num">{{ pricing.freight|money }}</td></tr>
+  {% endif %}
+  {% if "accessories" not in summary_hidden %}
   <tr><td>Accessories</td><td class="num">{{ pricing.accessories_total|money }}</td></tr>
+  {% endif %}
+  {% if "subtotal" not in summary_hidden %}
   <tr class="total"><td>Subtotal before tax</td><td class="num">{{ pricing.subtotal_before_tax|money }}</td></tr>
+  {% endif %}
+  {% if "tax" not in summary_hidden %}
   <tr><td>Tax ({{ spec.pricing.tax_pct|num(1) }} %)</td><td class="num">{{ pricing.tax|money }}</td></tr>
+  {% endif %}
+  {% if "grand" not in summary_hidden %}
   <tr class="total"><td>Grand total</td><td class="num">{{ pricing.grand_total|money }}</td></tr>
+  {% endif %}
 </table>
 
 <div class="note">

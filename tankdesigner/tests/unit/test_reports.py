@@ -141,3 +141,13 @@ def test_quotation_hides_overhead_and_margin(result):
     fabrication = sum(s.subtotal for s in pricing.section_costs)
     fabrication += pricing.overhead + pricing.margin
     assert f"{fabrication:,.2f}" in html
+
+
+def test_hidden_summary_rows_are_not_in_the_pricing_report(result):
+    data = result.to_dict()
+    pricing = data["pricing"]
+    pricing["summary_hidden"] = ["overhead", "margin"]
+    html = render_edited("pricing", data, pricing)
+    assert "Overhead" not in html
+    assert "Margin" not in html
+    assert "Grand total" in html
