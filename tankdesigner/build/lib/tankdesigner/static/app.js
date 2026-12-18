@@ -752,11 +752,11 @@ function extraLabelHtml(extra) {
   const geometry = isRing
     ? `<label class="mini">position
          <select data-extra="${extra.key}" data-efield="ringPosition">
-           <option value="intermediate"${extra.ringPosition === "intermediate" ? " selected" : ""}>intermediate</option>
+           <option value="intermediate"${(extra.ringPosition || "intermediate") === "intermediate" ? " selected" : ""}>intermediate</option>
            <option value="top_edge"${extra.ringPosition === "top_edge" ? " selected" : ""}>top edge</option>
          </select>
        </label>
-       ${extra.ringPosition === "intermediate" ? `<label class="mini">count <input type="number" min="1" step="1" data-extra="${extra.key}" data-efield="count" value="${extra.count}"></label>` : ""}
+       ${(extra.ringPosition || "intermediate") === "intermediate" ? `<label class="mini">count <input type="number" min="1" step="1" data-extra="${extra.key}" data-efield="count" value="${extra.count}"></label>` : ""}
        <label class="mini">base width mm <input type="number" min="10" step="10" data-extra="${extra.key}" data-efield="ringWidth" value="${extra.ringWidth}"></label>
        <label class="mini">tip width mm <input type="number" min="10" step="10" data-extra="${extra.key}" data-efield="ringTipWidth" value="${extra.ringTipWidth}"></label>
        <label class="mini">depth mm <input type="number" min="5" step="5" data-extra="${extra.key}" data-efield="ringDepth" value="${extra.ringDepth}"></label>`
@@ -1455,10 +1455,14 @@ function initDocumentPages(result) {
 
 function initPricingState(result) {
   const pricing = JSON.parse(JSON.stringify(result.pricing));
+  const thicknessByName = Object.fromEntries(
+    result.sections.map((s) => [s.name, s.laminate.thickness_mm])
+  );
   pricingState = {
     currency: pricing.currency,
     sections: pricing.section_costs.map((s) => ({
       section: s.section,
+      thickness: thicknessByName[s.section] ?? null,
       lines: s.lines.map((l) => ({ ...l, hidden: false })),
     })),
     accessories: (pricing.accessory_lines || []).map((l) => ({ ...l, hidden: false })),
@@ -1635,7 +1639,7 @@ function selectAllCell(key, lines) {
 function renderPricingEditor() {
   if (!pricingState) return;
   const sections = pricingState.sections.map((section, si) => `
-    <h3>${esc(section.section)} <span class="hint">subtotal ${fmt(section.subtotal)} ${pricingState.currency}</span></h3>
+    <h3>${esc(section.section)} <span class="hint">${section.thickness !== null && section.thickness !== undefined ? `t = ${fmt(section.thickness)} mm · ` : ""}subtotal ${fmt(section.subtotal)} ${pricingState.currency}</span></h3>
     <table class="checks editable">
       <thead><tr><th>Category</th><th>Item</th><th class="num">Qty</th><th>Unit</th>
       <th class="num">Unit price</th><th class="num">Amount</th><th>${selectAllCell(`section:${si}`, section.lines)} Show</th><th></th></tr></thead>
