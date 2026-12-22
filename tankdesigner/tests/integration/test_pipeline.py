@@ -653,3 +653,11 @@ def test_invalid_end_type():
     spec.tank_type = "horizontal"
     spec.end1_type = "spherical-cap"
     assert any("end1_type" in e for e in spec.validate())
+
+
+def test_capacity_check_shows_actual_maximum_capacity():
+    result = run_design(default_spec(), include_pricing=False)
+    cap = next(c for c in result.checks if c.check_id == "GLOBAL-CAPACITY")
+    assert cap.actual == pytest.approx(math.pi * 1000.0**2 * 3000.0 / 1e6)
+    assert cap.required == pytest.approx(8796.5)
+    assert cap.actual > cap.required

@@ -372,7 +372,9 @@
     },
     "capacity": {
       "total_l": 8796.45943005142,
-      "total_m3": 8.79645943005142
+      "total_m3": 8.79645943005142,
+      "max_l": 9424.77796076938,
+      "max_m3": 9.42477796076938
     },
     "pressures_n_mm2": {
       "hydrostatic": 0.027468,
@@ -420,6 +422,7 @@
       "area_m2": 18.84955592153876,
       "volume_l": 9424.77796076938,
       "capacity_volume_l": 8796.45943005142,
+      "max_capacity_volume_l": 9424.77796076938,
       "holds_liquid": true,
       "parameters": {
         "shape": "cylinder",
@@ -731,6 +734,7 @@
       "area_m2": 3.141592653589793,
       "volume_l": 17.194492916796012,
       "capacity_volume_l": 0.0,
+      "max_capacity_volume_l": 0.0,
       "holds_liquid": false,
       "parameters": {
         "shape": "flat (fully supported)",
@@ -908,6 +912,7 @@
       "area_m2": 0.24674011002723395,
       "volume_l": 1.4255024325401522,
       "capacity_volume_l": 0.0,
+      "max_capacity_volume_l": 0.0,
       "holds_liquid": false,
       "parameters": {
         "shape": "fillet (torus)",
@@ -1058,6 +1063,7 @@
       "area_m2": 0.9424777960769379,
       "volume_l": 11.340698990417254,
       "capacity_volume_l": 0.0,
+      "max_capacity_volume_l": 0.0,
       "holds_liquid": false,
       "parameters": {
         "shape": "trapezoid ring",
@@ -1575,12 +1581,12 @@
       "clause": "Design requirement / 10.6 geometry",
       "passed": true,
       "required": 8796.45943005142,
-      "actual": 8796.45943005142,
+      "actual": 9424.77796076938,
       "unit": "L",
-      "margin": 0.0,
-      "details": "design liquid level 2800 mm, capacity 8796 L",
+      "margin": 0.0714285714285714,
+      "details": "maximum capacity 9425 L (design level 2800 mm holds 8796 L)",
       "section": "Global",
-      "equation": "Vactual = \u03a3 capacity volumes \u2265 Vdesired",
+      "equation": "Vactual = \u03a3 maximum section volumes \u2265 Vdesired",
       "criterion": "\u2265",
       "advisory": false
     }

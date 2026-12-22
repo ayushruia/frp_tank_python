@@ -96,26 +96,28 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
 <table>
   <tr><th>Checks evaluated</th><td class="num">25</td><th>Checks passed</th><td class="num">25</td></tr>
   <tr><th>Diameter D</th><td class="num">2,000 mm</td><th>Shell height H</th><td class="num">3,000 mm</td></tr>
-  <tr><th>Liquid capacity (contributing sections)</th><td class="num">8,796 L (8.80 m³)</td><th>Desired capacity</th><td class="num">8,796 L (level 2,800 mm)</td></tr>
+  <tr><th>Maximum liquid capacity</th><td class="num">9,425 L</td><th>Desired capacity</th><td class="num">8,796 L (level 2,800 mm)</td></tr>
   <tr><th>Design pressure (internal)</th><td class="num">0.0275 N/mm²</td><th>External pressure</th><td class="num">0.0010 N/mm²</td></tr>
   <tr><th>Design temperature</th><td class="num">40 °C</td><th>Resin HDT</th><td class="num">70 °C</td></tr>
 </table>
 
 <h3>Section area, volume and capacity</h3>
 <table>
-  <tr><th>Section</th><th class="num">Surface area m²</th><th class="num">Volume L</th><th>Holds liquid</th><th class="num">Capacity contribution L</th></tr>
+  <tr><th>Section</th><th class="num">Surface area m²</th><th class="num">Volume L</th><th>Holds liquid</th><th class="num">Capacity contribution L</th><th class="num">Max capacity L</th></tr>
   <tr>
     <td>Shell</td>
     <td class="num">18.85</td>
     <td class="num">9,424.8</td>
     <td>yes</td>
     <td class="num">8,796.5</td>
+    <td class="num">9,424.8</td>
   </tr>
   <tr>
     <td>Bottom</td>
     <td class="num">3.14</td>
     <td class="num">17.2</td>
     <td>no</td>
+    <td class="num">0.0</td>
     <td class="num">0.0</td>
   </tr>
   <tr>
@@ -124,6 +126,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td class="num">1.4</td>
     <td>no</td>
     <td class="num">0.0</td>
+    <td class="num">0.0</td>
   </tr>
   <tr>
     <td>Stiffener ring 1</td>
@@ -131,8 +134,9 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td class="num">11.3</td>
     <td>no</td>
     <td class="num">0.0</td>
+    <td class="num">0.0</td>
   </tr>
-  <tr class="total"><td colspan="4">Total liquid capacity</td><td class="num">8,796.5</td></tr>
+  <tr class="total"><td colspan="4">Total liquid capacity at the design level</td><td class="num">8,796.5</td><td class="num">9,424.8</td></tr>
 </table>
 
 <h2>2. Design basis</h2>
@@ -889,13 +893,13 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
   </tr>
   <tr>
     <td>GLOBAL-CAPACITY</td>
-    <td>Tank liquid capacity is at least the desired capacity<div class="small">design liquid level 2800 mm, capacity 8796 L</div></td>
-    <td>Design requirement / 10.6 geometry<div class="eq mono">Vactual = Σ capacity volumes ≥ Vdesired</div></td>
-    <td class="num">8,796.4594</td>
+    <td>Tank liquid capacity is at least the desired capacity<div class="small">maximum capacity 9425 L (design level 2800 mm holds 8796 L)</div></td>
+    <td>Design requirement / 10.6 geometry<div class="eq mono">Vactual = Σ maximum section volumes ≥ Vdesired</div></td>
+    <td class="num">9,424.7780</td>
     <td style="text-align:center">≥</td>
     <td class="num">8,796.4594</td>
     <td>L</td>
-    <td class="num">0.0 %</td>
+    <td class="num">7.1 %</td>
     <td><span class="tag pass">PASS</span></td>
   </tr>
 </table>

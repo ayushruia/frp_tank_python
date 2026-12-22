@@ -532,6 +532,7 @@ def design_horizontal(spec: TankSpec) -> DesignOutput:
             checks=checks,
             volume_l=math.pi * R**2 * L / 1e6,
             capacity_volume_l=capacity_l,
+            max_capacity_volume_l=math.pi * R**2 * L / 1e6,
             holds_liquid=True,
             parameters={
                 "shape": "horizontal cylinder",

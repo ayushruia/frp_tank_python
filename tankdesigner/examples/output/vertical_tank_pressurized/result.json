@@ -327,7 +327,9 @@
     },
     "capacity": {
       "total_l": 1583.3626974092558,
-      "total_m3": 1.5833626974092558
+      "total_m3": 1.5833626974092558,
+      "max_l": 1696.4600329384884,
+      "max_m3": 1.6964600329384885
     },
     "pressures_n_mm2": {
       "hydrostatic": 0.013734,
@@ -375,6 +377,7 @@
       "area_m2": 5.654866776461628,
       "volume_l": 1696.4600329384884,
       "capacity_volume_l": 1583.3626974092558,
+      "max_capacity_volume_l": 1696.4600329384884,
       "holds_liquid": true,
       "parameters": {
         "shape": "cylinder",
@@ -686,6 +689,7 @@
       "area_m2": 1.1309733552923256,
       "volume_l": 6.190017450046565,
       "capacity_volume_l": 0.0,
+      "max_capacity_volume_l": 0.0,
       "holds_liquid": false,
       "parameters": {
         "shape": "flat (fully supported)",
@@ -863,6 +867,7 @@
       "area_m2": 0.14804406601634038,
       "volume_l": 0.8553014595240913,
       "capacity_volume_l": 0.0,
+      "max_capacity_volume_l": 0.0,
       "holds_liquid": false,
       "parameters": {
         "shape": "fillet (torus)",
@@ -1013,6 +1018,7 @@
       "area_m2": 1.1309733552923256,
       "volume_l": 32.67894495741145,
       "capacity_volume_l": 0.0,
+      "max_capacity_volume_l": 0.0,
       "holds_liquid": false,
       "parameters": {
         "shape": "flat circular",
@@ -1555,12 +1561,12 @@
       "clause": "Design requirement / 10.6 geometry",
       "passed": true,
       "required": 1583.3626974092558,
-      "actual": 1583.3626974092558,
+      "actual": 1696.4600329384884,
       "unit": "L",
-      "margin": 0.0,
-      "details": "design liquid level 1400 mm, capacity 1583 L",
+      "margin": 0.0714285714285714,
+      "details": "maximum capacity 1696 L (design level 1400 mm holds 1583 L)",
       "section": "Global",
-      "equation": "Vactual = \u03a3 capacity volumes \u2265 Vdesired",
+      "equation": "Vactual = \u03a3 maximum section volumes \u2265 Vdesired",
       "criterion": "\u2265",
       "advisory": false
     }

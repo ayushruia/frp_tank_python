@@ -1261,7 +1261,7 @@ function renderResult(data, note = "") {
   $("results").innerHTML = `
     <div class="result-head">
       <span class="badge ${data.overall_pass ? "pass" : "fail"}">${data.overall_pass ? "ELIGIBLE" : "NOT ELIGIBLE"}</span>
-      <span class="hint">${passed}/${total} checks passed · ${data.standard_edition} · capacity ${fmt(data.design.capacity.total_l, 0)} L</span>
+      <span class="hint">${passed}/${total} checks passed · ${data.standard_edition} · capacity ${fmt(data.design.capacity.max_l ?? data.design.capacity.total_l, 0)} L</span>
     </div>
     ${note ? `<p class="note">${note}</p>` : ""}
     ${delta}

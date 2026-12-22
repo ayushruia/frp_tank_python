@@ -87,6 +87,7 @@ def _context(result: DesignResult) -> dict:
     capacity = result.design.get("capacity", {})
     volume_l = float(capacity.get("total_l", 0.0))
     volume_m3 = float(capacity.get("total_m3", 0.0))
+    max_capacity_l = float(capacity.get("max_l", volume_l))
     section_checks = [c for c in result.checks if c.section != "Global"]
     global_checks = [c for c in result.checks if c.section == "Global"]
     passed = sum(1 for c in result.checks if c.passed)
@@ -109,6 +110,7 @@ def _context(result: DesignResult) -> dict:
         "check_passed": passed,
         "volume_m3": volume_m3,
         "volume_l": volume_l,
+        "max_capacity_l": max_capacity_l,
         "currency": spec.pricing.currency,
         "quotation": {"terms": DEFAULT_QUOTATION_TERMS},
         "summary_hidden": [],

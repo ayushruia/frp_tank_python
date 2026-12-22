@@ -176,6 +176,7 @@ def design_rectangular(spec: TankSpec) -> DesignOutput:
             checks=wall_checks,
             volume_l=2.0 * (L + Wd) * H * side_lam.thickness_mm / 1e6,
             capacity_volume_l=capacity_l,
+            max_capacity_volume_l=floor_area_mm2 * H / 1e6,
             holds_liquid=True,
             parameters={
                 "shape": "flat panels (rectangular)",

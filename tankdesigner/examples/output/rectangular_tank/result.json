@@ -314,6 +314,7 @@
       "area_m2": 7.2,
       "volume_l": 192.90937499999998,
       "capacity_volume_l": 2000.0,
+      "max_capacity_volume_l": 2160.0,
       "holds_liquid": true,
       "parameters": {
         "shape": "flat panels (rectangular)",
@@ -481,6 +482,7 @@
       "area_m2": 1.44,
       "volume_l": 7.881375000000001,
       "capacity_volume_l": 0.0,
+      "max_capacity_volume_l": 0.0,
       "holds_liquid": false,
       "parameters": {
         "shape": "flat plate (fully supported)",

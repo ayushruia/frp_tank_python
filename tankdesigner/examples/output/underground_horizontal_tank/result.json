@@ -327,6 +327,7 @@
       "area_m2": 5.654866776461628,
       "volume_l": 1696.4600329384884,
       "capacity_volume_l": 999.9999999999998,
+      "max_capacity_volume_l": 1696.4600329384884,
       "holds_liquid": true,
       "parameters": {
         "shape": "horizontal cylinder",
@@ -650,6 +651,7 @@
       "area_m2": 1.1309733552923256,
       "volume_l": 65.36230777949201,
       "capacity_volume_l": 0.0,
+      "max_capacity_volume_l": 0.0,
       "holds_liquid": false,
       "parameters": {
         "shape": "flat",
@@ -788,6 +790,7 @@
       "area_m2": 1.1309733552923256,
       "volume_l": 65.36230777949201,
       "capacity_volume_l": 0.0,
+      "max_capacity_volume_l": 0.0,
       "holds_liquid": false,
       "parameters": {
         "shape": "flat",

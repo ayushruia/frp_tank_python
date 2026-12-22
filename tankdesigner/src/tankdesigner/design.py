@@ -554,6 +554,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
                 checks=shell_checks,
                 volume_l=math.pi * (D / 2.0) ** 2 * height / 1e6,
                 capacity_volume_l=math.pi * (D / 2.0) ** 2 * liquid_in_course / 1e6,
+                max_capacity_volume_l=math.pi * (D / 2.0) ** 2 * height / 1e6,
                 holds_liquid=True,
                 parameters={
                     "shape": "cylinder",
@@ -1206,6 +1207,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
     # Global checks
     # =====================================================================
     capacity_l = sum(s.capacity_volume_l for s in sections)
+    max_capacity_l = sum(s.max_capacity_volume_l for s in sections)
     desired_capacity_l = spec.desired_capacity_l or 0.0
     global_checks = [
         check(
@@ -1244,12 +1246,15 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             "GLOBAL-CAPACITY",
             "Tank liquid capacity is at least the desired capacity",
             "Design requirement / 10.6 geometry",
-            capacity_l,
+            max_capacity_l,
             desired_capacity_l,
             "L",
             section="Global",
-            details=f"design liquid level {h_liquid:.0f} mm, capacity {capacity_l:.0f} L",
-            equation="Vactual = Σ capacity volumes ≥ Vdesired",
+            details=(
+                f"maximum capacity {max_capacity_l:.0f} L "
+                f"(design level {h_liquid:.0f} mm holds {capacity_l:.0f} L)"
+            ),
+            equation="Vactual = Σ maximum section volumes ≥ Vdesired",
         ),
     ]
     checks.extend(global_checks)
@@ -1265,6 +1270,8 @@ def design_tank(spec: TankSpec) -> DesignOutput:
         "capacity": {
             "total_l": capacity_l,
             "total_m3": capacity_l / 1000.0,
+            "max_l": max_capacity_l,
+            "max_m3": max_capacity_l / 1000.0,
         },
         "pressures_n_mm2": {
             "hydrostatic": p_hydro,

@@ -740,6 +740,7 @@ class SectionResult:
     checks: list[CheckResult] = field(default_factory=list)
     volume_l: float = 0.0
     capacity_volume_l: float = 0.0
+    max_capacity_volume_l: float = 0.0
     holds_liquid: bool = False
     parameters: dict[str, Any] = field(default_factory=dict)
 
@@ -750,6 +751,7 @@ class SectionResult:
             "area_m2": self.area_m2,
             "volume_l": self.volume_l,
             "capacity_volume_l": self.capacity_volume_l,
+            "max_capacity_volume_l": self.max_capacity_volume_l,
             "holds_liquid": self.holds_liquid,
             "parameters": self.parameters,
             "laminate": self.laminate.to_dict(),
