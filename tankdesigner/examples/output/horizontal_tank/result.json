@@ -417,6 +417,33 @@
       "total_l": 999.9999999999998,
       "total_m3": 0.9999999999999998
     },
+    "weight": {
+      "total_kg": 124.31659121373242,
+      "total_n": 1219.545759806715,
+      "glass_kg": 40.34181958327725,
+      "resin_kg": 83.97477163045517,
+      "liquid_kg": 999.9999999999998,
+      "sections": [
+        {
+          "section": "Shell",
+          "mass_kg": 75.32282546246888,
+          "glass_kg": 25.95583850395887,
+          "resin_kg": 49.36698695851001
+        },
+        {
+          "section": "End 1 \u2013 flat",
+          "mass_kg": 24.49688287563177,
+          "glass_kg": 7.19299053965919,
+          "resin_kg": 17.30389233597258
+        },
+        {
+          "section": "End 2 \u2013 flat",
+          "mass_kg": 24.49688287563177,
+          "glass_kg": 7.19299053965919,
+          "resin_kg": 17.30389233597258
+        }
+      ]
+    },
     "factors": {
       "a1": 1.3,
       "a2": 1.15,
@@ -462,6 +489,9 @@
         "ul1316_external_pressure_n_mm2": 0.0,
         "earth_traffic_pressure_n_mm2": 0.0
       },
+      "mass_kg": 75.32282546246888,
+      "glass_mass_kg": 25.95583850395887,
+      "resin_mass_kg": 49.36698695851001,
       "laminate": {
         "name": "Shell",
         "layers": [
@@ -773,6 +803,9 @@
         "head_height_mm": 0.0,
         "crown_radius_mm": "\u2013"
       },
+      "mass_kg": 24.49688287563177,
+      "glass_mass_kg": 7.19299053965919,
+      "resin_mass_kg": 17.30389233597258,
       "laminate": {
         "name": "End 1 \u2013 flat",
         "layers": [
@@ -940,6 +973,9 @@
         "head_height_mm": 0.0,
         "crown_radius_mm": "\u2013"
       },
+      "mass_kg": 24.49688287563177,
+      "glass_mass_kg": 7.19299053965919,
+      "resin_mass_kg": 17.30389233597258,
       "laminate": {
         "name": "End 2 \u2013 flat",
         "layers": [

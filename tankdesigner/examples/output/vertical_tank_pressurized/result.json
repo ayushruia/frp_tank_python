@@ -331,6 +331,39 @@
       "max_l": 1696.4600329384884,
       "max_m3": 1.6964600329384885
     },
+    "weight": {
+      "total_kg": 131.99379838469787,
+      "total_n": 1294.8591621538862,
+      "glass_kg": 42.900509152147954,
+      "resin_kg": 89.09328923254992,
+      "liquid_kg": 1583.3626974092558,
+      "sections": [
+        {
+          "section": "Shell",
+          "mass_kg": 75.32282546246888,
+          "glass_kg": 25.95583850395887,
+          "resin_kg": 49.36698695851001
+        },
+        {
+          "section": "Bottom",
+          "mass_kg": 8.912070039703526,
+          "glass_kg": 2.7935041875720446,
+          "resin_kg": 6.118565852131481
+        },
+        {
+          "section": "Knuckle",
+          "mass_kg": 1.2080395786933376,
+          "glass_kg": 0.3419817924977463,
+          "resin_kg": 0.8660577861955912
+        },
+        {
+          "section": "Top cover",
+          "mass_kg": 46.55086330383213,
+          "glass_kg": 13.809184668119297,
+          "resin_kg": 32.74167863571283
+        }
+      ]
+    },
     "pressures_n_mm2": {
       "hydrostatic": 0.013734,
       "internal_design": 0.043733999999999995,
@@ -386,6 +419,9 @@
         "z_bottom_mm": 0.0,
         "liquid_level_mm": 1400.0
       },
+      "mass_kg": 75.32282546246888,
+      "glass_mass_kg": 25.95583850395887,
+      "resin_mass_kg": 49.36698695851001,
       "laminate": {
         "name": "Shell",
         "layers": [
@@ -695,6 +731,9 @@
         "shape": "flat (fully supported)",
         "diameter_mm": 1200.0
       },
+      "mass_kg": 8.912070039703526,
+      "glass_mass_kg": 2.7935041875720446,
+      "resin_mass_kg": 6.118565852131481,
       "laminate": {
         "name": "Bottom",
         "layers": [
@@ -874,6 +913,9 @@
         "diameter_mm": 1200.0,
         "knuckle_radius_mm": 25.0
       },
+      "mass_kg": 1.2080395786933376,
+      "glass_mass_kg": 0.3419817924977463,
+      "resin_mass_kg": 0.8660577861955912,
       "laminate": {
         "name": "Knuckle",
         "layers": [
@@ -1025,6 +1067,9 @@
         "diameter_mm": 1200.0,
         "edge_type": "type1"
       },
+      "mass_kg": 46.55086330383213,
+      "glass_mass_kg": 13.809184668119297,
+      "resin_mass_kg": 32.74167863571283,
       "laminate": {
         "name": "Top cover",
         "layers": [

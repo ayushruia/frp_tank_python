@@ -339,6 +339,33 @@
       "max_l": 9424.77796076938,
       "max_m3": 9.42477796076938
     },
+    "weight": {
+      "total_kg": 277.8452342830061,
+      "total_n": 2725.66174831629,
+      "glass_kg": 94.8491651883926,
+      "resin_kg": 182.9960690946135,
+      "liquid_kg": 8796.45943005142,
+      "sections": [
+        {
+          "section": "Shell",
+          "mass_kg": 251.07608487489628,
+          "glass_kg": 86.5194616798629,
+          "resin_kg": 164.55662319503338
+        },
+        {
+          "section": "Bottom",
+          "mass_kg": 24.755750110287572,
+          "glass_kg": 7.7597338543667895,
+          "resin_kg": 16.996016255920782
+        },
+        {
+          "section": "Knuckle",
+          "mass_kg": 2.013399297822229,
+          "glass_kg": 0.5699696541629105,
+          "resin_kg": 1.4434296436593186
+        }
+      ]
+    },
     "pressures_n_mm2": {
       "hydrostatic": 0.027468,
       "internal_design": 0.027468,
@@ -394,6 +421,9 @@
         "z_bottom_mm": 0.0,
         "liquid_level_mm": 2800.0
       },
+      "mass_kg": 251.07608487489628,
+      "glass_mass_kg": 86.5194616798629,
+      "resin_mass_kg": 164.55662319503338,
       "laminate": {
         "name": "Shell",
         "layers": [
@@ -673,6 +703,9 @@
         "shape": "flat (fully supported)",
         "diameter_mm": 2000.0
       },
+      "mass_kg": 24.755750110287572,
+      "glass_mass_kg": 7.7597338543667895,
+      "resin_mass_kg": 16.996016255920782,
       "laminate": {
         "name": "Bottom",
         "layers": [
@@ -852,6 +885,9 @@
         "diameter_mm": 2000.0,
         "knuckle_radius_mm": 25.0
       },
+      "mass_kg": 2.013399297822229,
+      "glass_mass_kg": 0.5699696541629105,
+      "resin_mass_kg": 1.4434296436593186,
       "laminate": {
         "name": "Knuckle",
         "layers": [

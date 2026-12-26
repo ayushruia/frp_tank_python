@@ -24,8 +24,13 @@ from .design import (
 )
 from .design_factors import compute_design_factors
 from .laminate import build_laminate
-from .models import SectionResult, TankSpec
-from .units import liquid_pressure_n_mm2
+from .models import (
+    SectionResult,
+    TankSpec,
+    populate_section_masses,
+    weight_summary,
+)
+from .units import G, liquid_pressure_n_mm2
 
 # Table 10b: hydrostatic loading, ratio -> (beta, alpha) for cases A/B/C and D.
 _RATIOS_10B = [0.5, 1 / 1.75, 1 / 1.5, 1 / 1.25, 1.0, 1.25, 1.5, 1.75, 2.0]
@@ -261,6 +266,9 @@ def design_rectangular(spec: TankSpec) -> DesignOutput:
               equation="HDT ≥ TS + 20 °C (TS ≤ 60 °C) ; HDT ≥ TS + 40 °C (TS > 60 °C)")
     )
 
+    populate_section_masses(sections)
+    weight = weight_summary(sections, rho * capacity_l / 1000.0, G)
+
     design = {
         "geometry": {
             "tank_type": "rectangular",
@@ -285,6 +293,7 @@ def design_rectangular(spec: TankSpec) -> DesignOutput:
             "qx_weight_n_mm": 0.0,
         },
         "capacity": {"total_l": capacity_l, "total_m3": capacity_l / 1000.0},
+        "weight": weight,
         "factors": factors.to_dict(),
         "check_summary": {
             "total": len(all_checks),

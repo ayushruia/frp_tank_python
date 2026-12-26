@@ -39,11 +39,13 @@
   <tr><th>Maximum liquid capacity</th><td class="num">{{ max_capacity_l|num(0) }} L</td><th>Desired capacity</th><td class="num">{{ (spec.desired_capacity_l or 0)|num(0) }} L (level {{ design["geometry"]["liquid_level_mm"]|num(0) }} mm)</td></tr>
   <tr><th>Design pressure (internal)</th><td class="num">{{ design["pressures_n_mm2"]["internal_design"]|num(4) }} N/mm²</td><th>External pressure</th><td class="num">{{ design["pressures_n_mm2"]["external"]|num(4) }} N/mm²</td></tr>
   <tr><th>Design temperature</th><td class="num">{{ spec.design_temperature_c|num(0) }} °C</td><th>Resin HDT</th><td class="num">{{ spec.resin.hdt_c|num(0) }} °C</td></tr>
+  <tr><th>Total tank weight (empty)</th><td class="num">{{ total_weight_kg|num(1) }} kg</td><th>Glass / resin mass</th><td class="num">{{ weight.get("glass_kg", 0)|num(1) }} / {{ weight.get("resin_kg", 0)|num(1) }} kg</td></tr>
 </table>
+<p class="small">Tank weight is the dry structural (empty) weight Σ area × (glass + resin) over all sections; contents are excluded (liquid at the design level: {{ weight.get("liquid_kg", 0)|num(0) }} kg).</p>
 
-<h3>Section area, volume and capacity</h3>
+<h3>Section area, volume, capacity and weight</h3>
 <table>
-  <tr><th>Section</th><th class="num">Surface area m²</th><th class="num">Volume L</th><th>Holds liquid</th><th class="num">Capacity contribution L</th><th class="num">Max capacity L</th></tr>
+  <tr><th>Section</th><th class="num">Surface area m²</th><th class="num">Volume L</th><th>Holds liquid</th><th class="num">Capacity contribution L</th><th class="num">Max capacity L</th><th class="num">Weight (empty) kg</th></tr>
   {% for s in sections %}
   <tr>
     <td>{{ s.name }}</td>
@@ -52,9 +54,10 @@
     <td>{{ "yes" if s.holds_liquid else "no" }}</td>
     <td class="num">{{ s.capacity_volume_l|num(1) }}</td>
     <td class="num">{{ s.max_capacity_volume_l|num(1) }}</td>
+    <td class="num">{{ s.mass_kg|num(2) }}</td>
   </tr>
   {% endfor %}
-  <tr class="total"><td colspan="4">Total liquid capacity at the design level</td><td class="num">{{ volume_l|num(1) }}</td><td class="num">{{ max_capacity_l|num(1) }}</td></tr>
+  <tr class="total"><td colspan="4">Totals</td><td class="num">{{ volume_l|num(1) }}</td><td class="num">{{ max_capacity_l|num(1) }}</td><td class="num">{{ total_weight_kg|num(2) }}</td></tr>
 </table>
 
 <h2>2. Design basis</h2>
@@ -86,7 +89,7 @@
 
 <h2>3. Sections and laminates</h2>
 {% for s in sections %}
-<h3>3.{{ loop.index }} {{ s.name }} <span class="small">({{ s.kind }} · {{ s.area_m2|num(2) }} m² · {{ s.volume_l|num(1) }} L{% if s.holds_liquid %} · contributes to capacity{% endif %})</span></h3>
+<h3>3.{{ loop.index }} {{ s.name }} <span class="small">({{ s.kind }} · {{ s.area_m2|num(2) }} m² · {{ s.volume_l|num(1) }} L · {{ s.mass_kg|num(2) }} kg{% if s.holds_liquid %} · contributes to capacity{% endif %})</span></h3>
 {% if s.parameters %}
 <div class="params-line">
   {% for key, value in s.parameters.items() %}<span class="chip"><b>{{ key }}</b> {{ value }}</span>{% endfor %}

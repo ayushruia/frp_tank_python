@@ -28,6 +28,7 @@
   <tr><th>Diameter D</th><td class="num">{{ design["geometry"]["diameter_mm"]|num(0) }} mm</td><th>Shell height H</th><td class="num">{{ design["geometry"]["shell_height_mm"]|num(0) }} mm</td></tr>
   <tr><th>Liquid capacity</th><td class="num">{{ volume_l|num(0) }} L ({{ volume_m3|num(2) }} m³)</td><th>Design pressure</th><td class="num">{{ spec.design_pressure_mpa|num(3) }} MPa</td></tr>
   <tr><th>Sections</th><td class="num">{{ sections|length }}</td><th>Design status</th><td>{{ "Eligible" if overall_pass else "Not eligible – see design report" }}</td></tr>
+  <tr><th>Total tank weight (empty)</th><td class="num">{{ total_weight_kg|num(1) }} kg</td><th>Glass / resin mass</th><td class="num">{{ weight.get("glass_kg", 0)|num(1) }} / {{ weight.get("resin_kg", 0)|num(1) }} kg</td></tr>
 </table>
 
 <h2>2. Cost breakdown by section</h2>

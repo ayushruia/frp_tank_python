@@ -99,11 +99,13 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
   <tr><th>Maximum liquid capacity</th><td class="num">9,425 L</td><th>Desired capacity</th><td class="num">8,796 L (level 2,800 mm)</td></tr>
   <tr><th>Design pressure (internal)</th><td class="num">0.0275 N/mm²</td><th>External pressure</th><td class="num">0.0010 N/mm²</td></tr>
   <tr><th>Design temperature</th><td class="num">40 °C</td><th>Resin HDT</th><td class="num">70 °C</td></tr>
+  <tr><th>Total tank weight (empty)</th><td class="num">293.9 kg</td><th>Glass / resin mass</th><td class="num">99.5 / 194.4 kg</td></tr>
 </table>
+<p class="small">Tank weight is the dry structural (empty) weight Σ area × (glass + resin) over all sections; contents are excluded (liquid at the design level: 8,796 kg).</p>
 
-<h3>Section area, volume and capacity</h3>
+<h3>Section area, volume, capacity and weight</h3>
 <table>
-  <tr><th>Section</th><th class="num">Surface area m²</th><th class="num">Volume L</th><th>Holds liquid</th><th class="num">Capacity contribution L</th><th class="num">Max capacity L</th></tr>
+  <tr><th>Section</th><th class="num">Surface area m²</th><th class="num">Volume L</th><th>Holds liquid</th><th class="num">Capacity contribution L</th><th class="num">Max capacity L</th><th class="num">Weight (empty) kg</th></tr>
   <tr>
     <td>Shell</td>
     <td class="num">18.85</td>
@@ -111,6 +113,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>yes</td>
     <td class="num">8,796.5</td>
     <td class="num">9,424.8</td>
+    <td class="num">251.08</td>
   </tr>
   <tr>
     <td>Bottom</td>
@@ -119,6 +122,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>no</td>
     <td class="num">0.0</td>
     <td class="num">0.0</td>
+    <td class="num">24.76</td>
   </tr>
   <tr>
     <td>Knuckle</td>
@@ -127,6 +131,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>no</td>
     <td class="num">0.0</td>
     <td class="num">0.0</td>
+    <td class="num">2.01</td>
   </tr>
   <tr>
     <td>Stiffener ring 1</td>
@@ -135,8 +140,9 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>no</td>
     <td class="num">0.0</td>
     <td class="num">0.0</td>
+    <td class="num">16.08</td>
   </tr>
-  <tr class="total"><td colspan="4">Total liquid capacity at the design level</td><td class="num">8,796.5</td><td class="num">9,424.8</td></tr>
+  <tr class="total"><td colspan="4">Totals</td><td class="num">8,796.5</td><td class="num">9,424.8</td><td class="num">293.92</td></tr>
 </table>
 
 <h2>2. Design basis</h2>
@@ -167,7 +173,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
 </table>
 
 <h2>3. Sections and laminates</h2>
-<h3>3.1 Shell <span class="small">(shell · 18.85 m² · 9,424.8 L · contributes to capacity)</span></h3>
+<h3>3.1 Shell <span class="small">(shell · 18.85 m² · 9,424.8 L · 251.08 kg · contributes to capacity)</span></h3>
 <div class="params-line">
 <span class="chip"><b>shape</b> cylinder</span><span class="chip"><b>diameter_mm</b> 2000.0</span><span class="chip"><b>height_mm</b> 3000.0</span><span class="chip"><b>z_bottom_mm</b> 0.0</span><span class="chip"><b>liquid_level_mm</b> 2800.0</span></div>
 <table>
@@ -432,7 +438,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td><span class="tag pass">PASS</span></td>
   </tr>
 </table>
-<h3>3.2 Bottom <span class="small">(bottom · 3.14 m² · 17.2 L)</span></h3>
+<h3>3.2 Bottom <span class="small">(bottom · 3.14 m² · 17.2 L · 24.76 kg)</span></h3>
 <div class="params-line">
 <span class="chip"><b>shape</b> flat (fully supported)</span><span class="chip"><b>diameter_mm</b> 2000.0</span></div>
 <table>
@@ -590,7 +596,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td><span class="tag pass">PASS</span></td>
   </tr>
 </table>
-<h3>3.3 Knuckle <span class="small">(knuckle · 0.25 m² · 1.4 L)</span></h3>
+<h3>3.3 Knuckle <span class="small">(knuckle · 0.25 m² · 1.4 L · 2.01 kg)</span></h3>
 <div class="params-line">
 <span class="chip"><b>shape</b> fillet (torus)</span><span class="chip"><b>diameter_mm</b> 2000.0</span><span class="chip"><b>knuckle_radius_mm</b> 25.0</span></div>
 <table>
@@ -722,7 +728,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td><span class="tag pass">PASS</span></td>
   </tr>
 </table>
-<h3>3.4 Stiffener ring 1 <span class="small">(stiffener_ring · 0.94 m² · 11.3 L)</span></h3>
+<h3>3.4 Stiffener ring 1 <span class="small">(stiffener_ring · 0.94 m² · 11.3 L · 16.08 kg)</span></h3>
 <div class="params-line">
 <span class="chip"><b>shape</b> trapezoid ring</span><span class="chip"><b>diameter_mm</b> 2000.0</span><span class="chip"><b>count</b> 1</span><span class="chip"><b>base_width_mm</b> 150.0</span><span class="chip"><b>tip_width_mm</b> 60.0</span><span class="chip"><b>depth_mm</b> 55.0</span><span class="chip"><b>area_mm2</b> 1804.9</span><span class="chip"><b>second_moment_mm4</b> 604839.0</span></div>
 <table>

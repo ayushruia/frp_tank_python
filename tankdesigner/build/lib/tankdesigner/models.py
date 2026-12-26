@@ -743,6 +743,11 @@ class SectionResult:
     max_capacity_volume_l: float = 0.0
     holds_liquid: bool = False
     parameters: dict[str, Any] = field(default_factory=dict)
+    # Dry (empty) structural mass of the section, filled in by
+    # populate_section_masses(): laminate kg/m² × developed area.
+    mass_kg: float = 0.0
+    glass_mass_kg: float = 0.0
+    resin_mass_kg: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -754,10 +759,62 @@ class SectionResult:
             "max_capacity_volume_l": self.max_capacity_volume_l,
             "holds_liquid": self.holds_liquid,
             "parameters": self.parameters,
+            "mass_kg": self.mass_kg,
+            "glass_mass_kg": self.glass_mass_kg,
+            "resin_mass_kg": self.resin_mass_kg,
             "laminate": self.laminate.to_dict(),
             "applied_unit_load": self.applied_unit_load,
             "checks": [c.to_dict() for c in self.checks],
         }
+
+
+def section_developed_area_m2(section: SectionResult) -> float:
+    """Area of laminate that must be moulded for a section.
+
+    For plate sections this is the section area.  A stiffener ring's
+    ``area_m2`` is its footprint on the shell, while the laminate follows
+    the trapezoidal webs and tip; its developed area is the ring material
+    volume divided by the laminate thickness.
+    """
+    if section.kind == "stiffener_ring" and section.laminate.thickness_mm > 0:
+        return section.volume_l / section.laminate.thickness_mm
+    return section.area_m2
+
+
+def populate_section_masses(sections: list[SectionResult]) -> None:
+    """Fill in each section's dry glass/resin/total mass (kg)."""
+    for section in sections:
+        area = section_developed_area_m2(section)
+        section.glass_mass_kg = section.laminate.glass_mass_kg_m2 * area
+        section.resin_mass_kg = section.laminate.resin_mass_kg_m2 * area
+        section.mass_kg = section.glass_mass_kg + section.resin_mass_kg
+
+
+def weight_summary(
+    sections: list[SectionResult], liquid_mass_kg: float = 0.0, g: float = 9.81
+) -> dict[str, Any]:
+    """Total empty-tank weight block for the design output.
+
+    ``liquid_mass_kg`` is reported separately: the tank weight itself
+    never includes the contents.
+    """
+    total = sum(s.mass_kg for s in sections)
+    return {
+        "total_kg": total,
+        "total_n": total * g,
+        "glass_kg": sum(s.glass_mass_kg for s in sections),
+        "resin_kg": sum(s.resin_mass_kg for s in sections),
+        "liquid_kg": liquid_mass_kg,
+        "sections": [
+            {
+                "section": s.name,
+                "mass_kg": s.mass_kg,
+                "glass_kg": s.glass_mass_kg,
+                "resin_kg": s.resin_mass_kg,
+            }
+            for s in sections
+        ],
+    }
 
 
 @dataclass

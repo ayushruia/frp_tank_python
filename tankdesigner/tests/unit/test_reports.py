@@ -151,3 +151,16 @@ def test_hidden_summary_rows_are_not_in_the_pricing_report(result):
     assert "Overhead" not in html
     assert "Margin" not in html
     assert "Grand total" in html
+
+
+def test_design_report_shows_total_tank_weight(result):
+    html = render_design_report(result)
+    assert "Total tank weight (empty)" in html
+    assert f"{result.design['weight']['total_kg']:,.1f}" in html
+    assert "Weight (empty) kg" in html
+
+
+def test_pricing_report_shows_total_tank_weight(result):
+    html = render_pricing_report(result)
+    assert "Total tank weight (empty)" in html
+    assert f"{result.design['weight']['total_kg']:,.1f}" in html

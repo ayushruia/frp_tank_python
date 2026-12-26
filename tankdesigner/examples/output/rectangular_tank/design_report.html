@@ -99,11 +99,13 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
   <tr><th>Maximum liquid capacity</th><td class="num">2,000 L</td><th>Desired capacity</th><td class="num">2,000 L (level 1,389 mm)</td></tr>
   <tr><th>Design pressure (internal)</th><td class="num">0.0136 N/mm²</td><th>External pressure</th><td class="num">0.0000 N/mm²</td></tr>
   <tr><th>Design temperature</th><td class="num">40 °C</td><th>Resin HDT</th><td class="num">70 °C</td></tr>
+  <tr><th>Total tank weight (empty)</th><td class="num">286.1 kg</td><th>Glass / resin mass</th><td class="num">85.0 / 201.1 kg</td></tr>
 </table>
+<p class="small">Tank weight is the dry structural (empty) weight Σ area × (glass + resin) over all sections; contents are excluded (liquid at the design level: 2,000 kg).</p>
 
-<h3>Section area, volume and capacity</h3>
+<h3>Section area, volume, capacity and weight</h3>
 <table>
-  <tr><th>Section</th><th class="num">Surface area m²</th><th class="num">Volume L</th><th>Holds liquid</th><th class="num">Capacity contribution L</th><th class="num">Max capacity L</th></tr>
+  <tr><th>Section</th><th class="num">Surface area m²</th><th class="num">Volume L</th><th>Holds liquid</th><th class="num">Capacity contribution L</th><th class="num">Max capacity L</th><th class="num">Weight (empty) kg</th></tr>
   <tr>
     <td>Side walls</td>
     <td class="num">7.20</td>
@@ -111,6 +113,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>yes</td>
     <td class="num">2,000.0</td>
     <td class="num">2,160.0</td>
+    <td class="num">274.75</td>
   </tr>
   <tr>
     <td>Bottom</td>
@@ -119,8 +122,9 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>no</td>
     <td class="num">0.0</td>
     <td class="num">0.0</td>
+    <td class="num">11.35</td>
   </tr>
-  <tr class="total"><td colspan="4">Total liquid capacity at the design level</td><td class="num">2,000.0</td><td class="num">2,000.0</td></tr>
+  <tr class="total"><td colspan="4">Totals</td><td class="num">2,000.0</td><td class="num">2,000.0</td><td class="num">286.10</td></tr>
 </table>
 
 <h2>2. Design basis</h2>
@@ -151,7 +155,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
 </table>
 
 <h2>3. Sections and laminates</h2>
-<h3>3.1 Side walls <span class="small">(shell · 7.20 m² · 192.9 L · contributes to capacity)</span></h3>
+<h3>3.1 Side walls <span class="small">(shell · 7.20 m² · 192.9 L · 274.75 kg · contributes to capacity)</span></h3>
 <div class="params-line">
 <span class="chip"><b>shape</b> flat panels (rectangular)</span><span class="chip"><b>length_mm</b> 1200.0</span><span class="chip"><b>width_mm</b> 1200.0</span><span class="chip"><b>height_mm</b> 1500.0</span><span class="chip"><b>fill_height_mm</b> 1388.888888888889</span></div>
 <table>
@@ -294,7 +298,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td><span class="tag pass">PASS</span></td>
   </tr>
 </table>
-<h3>3.2 Bottom <span class="small">(bottom · 1.44 m² · 7.9 L)</span></h3>
+<h3>3.2 Bottom <span class="small">(bottom · 1.44 m² · 7.9 L · 11.35 kg)</span></h3>
 <div class="params-line">
 <span class="chip"><b>shape</b> flat plate (fully supported)</span><span class="chip"><b>length_mm</b> 1200.0</span><span class="chip"><b>width_mm</b> 1200.0</span></div>
 <table>

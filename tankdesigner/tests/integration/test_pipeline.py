@@ -661,3 +661,102 @@ def test_capacity_check_shows_actual_maximum_capacity():
     assert cap.actual == pytest.approx(math.pi * 1000.0**2 * 3000.0 / 1e6)
     assert cap.required == pytest.approx(8796.5)
     assert cap.actual > cap.required
+
+
+def test_total_tank_weight_vertical():
+    result = run_design(default_spec(), include_pricing=False, include_gad=False)
+    weight = result.design["weight"]
+    # total is the sum of the section masses, glass + resin
+    assert weight["total_kg"] == pytest.approx(
+        sum(s.mass_kg for s in result.sections)
+    )
+    assert weight["glass_kg"] + weight["resin_kg"] == pytest.approx(
+        weight["total_kg"]
+    )
+    assert weight["total_n"] == pytest.approx(weight["total_kg"] * 9.81)
+    # independently: shell course area x laminate kg/m2
+    shell = next(s for s in result.sections if s.name == "Shell")
+    manual = shell.area_m2 * (
+        shell.laminate.glass_mass_kg_m2 + shell.laminate.resin_mass_kg_m2
+    )
+    assert shell.mass_kg == pytest.approx(manual)
+    assert shell.glass_mass_kg + shell.resin_mass_kg == pytest.approx(shell.mass_kg)
+    # contents are reported separately, never in the tank weight
+    assert weight["liquid_kg"] == pytest.approx(8796.5)
+    assert weight["total_kg"] > 200.0  # a 2 m x 3 m GRP tank, not a few kg
+    # serialised output carries the weight too
+    data = result.to_dict()
+    assert data["design"]["weight"]["total_kg"] == pytest.approx(weight["total_kg"])
+    assert data["sections"][0]["mass_kg"] == pytest.approx(shell.mass_kg)
+
+
+def test_total_tank_weight_includes_horizontal_ends():
+    spec = default_spec()
+    spec.tank_type = "horizontal"
+    spec.diameter_mm = 1200.0
+    spec.shell_height_mm = 1500.0
+    spec.desired_capacity_l = 1000.0
+    spec.sections["top"] = [Layer("CSM", 0.45, count=14, glass_content_pct=30.0)]
+    result = run_design(spec, include_pricing=False, include_gad=False)
+    weight = result.design["weight"]
+    shell = next(s for s in result.sections if s.name == "Shell")
+    assert weight["total_kg"] == pytest.approx(
+        sum(s.mass_kg for s in result.sections)
+    )
+    assert weight["total_kg"] > shell.mass_kg  # ends add real mass
+    assert [row["section"] for row in weight["sections"]] == [
+        s.name for s in result.sections
+    ]
+
+
+def test_total_tank_weight_rectangular():
+    spec = default_spec()
+    spec.tank_type = "rectangular"
+    spec.top_type = "open"
+    spec.diameter_mm = 1200.0
+    spec.width_mm = 1200.0
+    spec.shell_height_mm = 1500.0
+    spec.desired_capacity_l = 2000.0
+    spec.sections["shell"] = [
+        Layer("SM", 0.03, glass_content_pct=100 / 11),
+        Layer("CSM", 0.45, count=25),
+        Layer("SM", 0.03, glass_content_pct=100 / 11),
+    ]
+    result = run_design(spec, include_pricing=False, include_gad=False)
+    weight = result.design["weight"]
+    assert weight["total_kg"] == pytest.approx(
+        sum(s.mass_kg for s in result.sections)
+    )
+    assert weight["liquid_kg"] == pytest.approx(2000.0)
+
+
+def test_stiffener_ring_weight_uses_developed_area():
+    from tankdesigner.models import ExtraSection
+    from tankdesigner.ring import TrapezoidSection
+
+    spec = default_spec()
+    spec.vacuum_pressure_mpa = 0.001
+    spec.extra_sections.append(
+        ExtraSection(
+            name="Ring mid",
+            kind="stiffener_ring",
+            layers=[Layer("CSM", 0.45, count=4)],
+            ring_position="intermediate",
+            count=2,
+        )
+    )
+    result = run_design(spec, include_pricing=False, include_gad=False)
+    ring = next(s for s in result.sections if s.kind == "stiffener_ring")
+    section = TrapezoidSection(
+        100.0, 60.0, 20.0, ring.laminate.thickness_mm
+    )
+    developed_m2 = (
+        section.area_mm2 / ring.laminate.thickness_mm
+        * math.pi * 2000.0 * 2 / 1e6
+    )
+    manual = developed_m2 * (
+        ring.laminate.glass_mass_kg_m2 + ring.laminate.resin_mass_kg_m2
+    )
+    assert ring.mass_kg == pytest.approx(manual)
+    # developed (webs + tip) is heavier than the shell footprint alone
+    assert developed_m2 > ring.area_m2

@@ -99,11 +99,13 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
   <tr><th>Maximum liquid capacity</th><td class="num">1,696 L</td><th>Desired capacity</th><td class="num">1,583 L (level 1,400 mm)</td></tr>
   <tr><th>Design pressure (internal)</th><td class="num">0.0437 N/mm²</td><th>External pressure</th><td class="num">0.0005 N/mm²</td></tr>
   <tr><th>Design temperature</th><td class="num">40 °C</td><th>Resin HDT</th><td class="num">70 °C</td></tr>
+  <tr><th>Total tank weight (empty)</th><td class="num">132.0 kg</td><th>Glass / resin mass</th><td class="num">42.9 / 89.1 kg</td></tr>
 </table>
+<p class="small">Tank weight is the dry structural (empty) weight Σ area × (glass + resin) over all sections; contents are excluded (liquid at the design level: 1,583 kg).</p>
 
-<h3>Section area, volume and capacity</h3>
+<h3>Section area, volume, capacity and weight</h3>
 <table>
-  <tr><th>Section</th><th class="num">Surface area m²</th><th class="num">Volume L</th><th>Holds liquid</th><th class="num">Capacity contribution L</th><th class="num">Max capacity L</th></tr>
+  <tr><th>Section</th><th class="num">Surface area m²</th><th class="num">Volume L</th><th>Holds liquid</th><th class="num">Capacity contribution L</th><th class="num">Max capacity L</th><th class="num">Weight (empty) kg</th></tr>
   <tr>
     <td>Shell</td>
     <td class="num">5.65</td>
@@ -111,6 +113,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>yes</td>
     <td class="num">1,583.4</td>
     <td class="num">1,696.5</td>
+    <td class="num">75.32</td>
   </tr>
   <tr>
     <td>Bottom</td>
@@ -119,6 +122,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>no</td>
     <td class="num">0.0</td>
     <td class="num">0.0</td>
+    <td class="num">8.91</td>
   </tr>
   <tr>
     <td>Knuckle</td>
@@ -127,6 +131,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>no</td>
     <td class="num">0.0</td>
     <td class="num">0.0</td>
+    <td class="num">1.21</td>
   </tr>
   <tr>
     <td>Top cover</td>
@@ -135,8 +140,9 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>no</td>
     <td class="num">0.0</td>
     <td class="num">0.0</td>
+    <td class="num">46.55</td>
   </tr>
-  <tr class="total"><td colspan="4">Total liquid capacity at the design level</td><td class="num">1,583.4</td><td class="num">1,696.5</td></tr>
+  <tr class="total"><td colspan="4">Totals</td><td class="num">1,583.4</td><td class="num">1,696.5</td><td class="num">131.99</td></tr>
 </table>
 
 <h2>2. Design basis</h2>
@@ -167,7 +173,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
 </table>
 
 <h2>3. Sections and laminates</h2>
-<h3>3.1 Shell <span class="small">(shell · 5.65 m² · 1,696.5 L · contributes to capacity)</span></h3>
+<h3>3.1 Shell <span class="small">(shell · 5.65 m² · 1,696.5 L · 75.32 kg · contributes to capacity)</span></h3>
 <div class="params-line">
 <span class="chip"><b>shape</b> cylinder</span><span class="chip"><b>diameter_mm</b> 1200.0</span><span class="chip"><b>height_mm</b> 1500.0</span><span class="chip"><b>z_bottom_mm</b> 0.0</span><span class="chip"><b>liquid_level_mm</b> 1400.0</span></div>
 <table>
@@ -432,7 +438,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td><span class="tag pass">PASS</span></td>
   </tr>
 </table>
-<h3>3.2 Bottom <span class="small">(bottom · 1.13 m² · 6.2 L)</span></h3>
+<h3>3.2 Bottom <span class="small">(bottom · 1.13 m² · 6.2 L · 8.91 kg)</span></h3>
 <div class="params-line">
 <span class="chip"><b>shape</b> flat (fully supported)</span><span class="chip"><b>diameter_mm</b> 1200.0</span></div>
 <table>
@@ -590,7 +596,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td><span class="tag pass">PASS</span></td>
   </tr>
 </table>
-<h3>3.3 Knuckle <span class="small">(knuckle · 0.15 m² · 0.9 L)</span></h3>
+<h3>3.3 Knuckle <span class="small">(knuckle · 0.15 m² · 0.9 L · 1.21 kg)</span></h3>
 <div class="params-line">
 <span class="chip"><b>shape</b> fillet (torus)</span><span class="chip"><b>diameter_mm</b> 1200.0</span><span class="chip"><b>knuckle_radius_mm</b> 25.0</span></div>
 <table>
@@ -722,7 +728,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td><span class="tag pass">PASS</span></td>
   </tr>
 </table>
-<h3>3.4 Top cover <span class="small">(top · 1.13 m² · 32.7 L)</span></h3>
+<h3>3.4 Top cover <span class="small">(top · 1.13 m² · 32.7 L · 46.55 kg)</span></h3>
 <div class="params-line">
 <span class="chip"><b>shape</b> flat circular</span><span class="chip"><b>diameter_mm</b> 1200.0</span><span class="chip"><b>edge_type</b> type1</span></div>
 <table>

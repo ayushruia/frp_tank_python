@@ -88,6 +88,10 @@ def _context(result: DesignResult) -> dict:
     volume_l = float(capacity.get("total_l", 0.0))
     volume_m3 = float(capacity.get("total_m3", 0.0))
     max_capacity_l = float(capacity.get("max_l", volume_l))
+    weight = result.design.get("weight") or {}
+    total_weight_kg = float(
+        weight.get("total_kg", sum(s.mass_kg for s in result.sections))
+    )
     section_checks = [c for c in result.checks if c.section != "Global"]
     global_checks = [c for c in result.checks if c.section == "Global"]
     passed = sum(1 for c in result.checks if c.passed)
@@ -111,6 +115,8 @@ def _context(result: DesignResult) -> dict:
         "volume_m3": volume_m3,
         "volume_l": volume_l,
         "max_capacity_l": max_capacity_l,
+        "total_weight_kg": total_weight_kg,
+        "weight": weight,
         "currency": spec.pricing.currency,
         "quotation": {"terms": DEFAULT_QUOTATION_TERMS},
         "summary_hidden": [],
@@ -181,6 +187,19 @@ def render_edited(
         "check_passed": 0,
         "volume_l": float(capacity.get("total_l", 0.0)),
         "volume_m3": float(capacity.get("total_m3", 0.0)),
+        "max_capacity_l": float(
+            capacity.get("max_l", capacity.get("total_l", 0.0))
+        ),
+        "total_weight_kg": float(
+            (design.get("weight") or {}).get(
+                "total_kg",
+                sum(
+                    float(s.get("mass_kg", 0.0))
+                    for s in (result_dict.get("sections") or [])
+                ),
+            )
+        ),
+        "weight": design.get("weight") or {},
         "currency": pricing.currency,
         "quotation": quotation_data,
         "summary_hidden": pricing_dict.get("summary_hidden") or [],

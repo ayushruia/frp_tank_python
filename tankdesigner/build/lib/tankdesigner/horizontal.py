@@ -28,7 +28,13 @@ from .design import (
 )
 from .design_factors import compute_design_factors
 from .laminate import build_laminate
-from .models import CheckResult, SectionResult, TankSpec
+from .models import (
+    CheckResult,
+    SectionResult,
+    TankSpec,
+    populate_section_masses,
+    weight_summary,
+)
 from .units import G, liquid_pressure_n_mm2
 
 # Table 13: saddle angle -> (K1, K2), unstiffened shell with A > D/4
@@ -567,6 +573,9 @@ def design_horizontal(spec: TankSpec) -> DesignOutput:
               equation="HDT ≥ TS + 20 °C (TS ≤ 60 °C) ; HDT ≥ TS + 40 °C (TS > 60 °C)")
     )
 
+    populate_section_masses(sections)
+    weight = weight_summary(sections, mass_liquid, G)
+
     design = {
         "geometry": {
             "diameter_mm": D,
@@ -600,6 +609,7 @@ def design_horizontal(spec: TankSpec) -> DesignOutput:
             "qx_saddle_bottom": qx4,
         },
         "capacity": {"total_l": capacity_total, "total_m3": capacity_total / 1000.0},
+        "weight": weight,
         "factors": factors.to_dict(),
         "check_summary": {
             "total": len(all_checks),

@@ -1236,7 +1236,7 @@ function renderResult(data, note = "") {
 
   const sectionBlocks = data.sections
     .map(
-      (s) => `<h3>${s.name} <span class="hint">${fmt(s.area_m2)} m² · t = ${fmt(s.laminate.thickness_mm)} mm · glass ${fmt(s.laminate.glass_mass_kg_m2)} kg/m² · ${fmt(s.volume_l, 1)} L${s.holds_liquid ? " · holds liquid" : ""}</span></h3>
+      (s) => `<h3>${s.name} <span class="hint">${fmt(s.area_m2)} m² · t = ${fmt(s.laminate.thickness_mm)} mm · weight ${fmt(s.mass_kg ?? 0, 1)} kg · glass ${fmt(s.laminate.glass_mass_kg_m2)} kg/m² · ${fmt(s.volume_l, 1)} L${s.holds_liquid ? " · holds liquid" : ""}</span></h3>
       ${Object.keys(s.parameters || {}).length ? `<div class="params">${paramsInner(Object.entries(s.parameters))}</div>` : ""}
       <details class="layers">
         <summary>Layer sequence (${s.laminate.layers.length} entries, inner → outer)</summary>
@@ -1261,7 +1261,7 @@ function renderResult(data, note = "") {
   $("results").innerHTML = `
     <div class="result-head">
       <span class="badge ${data.overall_pass ? "pass" : "fail"}">${data.overall_pass ? "ELIGIBLE" : "NOT ELIGIBLE"}</span>
-      <span class="hint">${passed}/${total} checks passed · ${data.standard_edition} · capacity ${fmt(data.design.capacity.max_l ?? data.design.capacity.total_l, 0)} L</span>
+      <span class="hint">${passed}/${total} checks passed · ${data.standard_edition} · capacity ${fmt(data.design.capacity.max_l ?? data.design.capacity.total_l, 0)} L · tank weight ${fmt(data.design.weight?.total_kg ?? data.sections.reduce((a, s) => a + (s.mass_kg || 0), 0), 1)} kg (empty)</span>
     </div>
     ${note ? `<p class="note">${note}</p>` : ""}
     ${delta}
@@ -1270,6 +1270,7 @@ function renderResult(data, note = "") {
       <div class="card"><span class="card-label">K / F factors</span><span class="card-value">${fmt(factors.k_tension)} / ${fmt(factors.f_buckling)}</span></div>
       <div class="card"><span class="card-label">Design strain</span><span class="card-value">${fmt(data.sections[0].laminate.design_strain_pct, 3)} %</span></div>
       <div class="card"><span class="card-label">Shell thickness</span><span class="card-value">${fmt(data.sections[0].laminate.thickness_mm)} mm</span></div>
+      <div class="card"><span class="card-label">Tank weight (empty)</span><span class="card-value">${fmt(data.design.weight?.total_kg ?? data.sections.reduce((a, s) => a + (s.mass_kg || 0), 0), 1)} kg</span></div>
     </div>
 
     <h2>Validation checks</h2>

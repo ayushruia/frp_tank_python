@@ -27,6 +27,8 @@ from .models import (
     LaminateResult,
     SectionResult,
     TankSpec,
+    populate_section_masses,
+    weight_summary,
 )
 from .ring import TrapezoidSection
 from .units import G, liquid_pressure_n_mm2
@@ -1259,6 +1261,9 @@ def design_tank(spec: TankSpec) -> DesignOutput:
     ]
     checks.extend(global_checks)
 
+    populate_section_masses(sections)
+    weight = weight_summary(sections, rho * capacity_l / 1000.0, G)
+
     design = {
         "geometry": {
             "diameter_mm": D,
@@ -1273,6 +1278,7 @@ def design_tank(spec: TankSpec) -> DesignOutput:
             "max_l": max_capacity_l,
             "max_m3": max_capacity_l / 1000.0,
         },
+        "weight": weight,
         "pressures_n_mm2": {
             "hydrostatic": p_hydro,
             "internal_design": p_int,

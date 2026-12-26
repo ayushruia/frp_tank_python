@@ -99,11 +99,13 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
   <tr><th>Maximum liquid capacity</th><td class="num">1,000 L</td><th>Desired capacity</th><td class="num">1,000 L (level 685 mm)</td></tr>
   <tr><th>Design pressure (internal)</th><td class="num">0.0067 N/mm²</td><th>External pressure</th><td class="num">0.0000 N/mm²</td></tr>
   <tr><th>Design temperature</th><td class="num">40 °C</td><th>Resin HDT</th><td class="num">70 °C</td></tr>
+  <tr><th>Total tank weight (empty)</th><td class="num">124.3 kg</td><th>Glass / resin mass</th><td class="num">40.3 / 84.0 kg</td></tr>
 </table>
+<p class="small">Tank weight is the dry structural (empty) weight Σ area × (glass + resin) over all sections; contents are excluded (liquid at the design level: 1,000 kg).</p>
 
-<h3>Section area, volume and capacity</h3>
+<h3>Section area, volume, capacity and weight</h3>
 <table>
-  <tr><th>Section</th><th class="num">Surface area m²</th><th class="num">Volume L</th><th>Holds liquid</th><th class="num">Capacity contribution L</th><th class="num">Max capacity L</th></tr>
+  <tr><th>Section</th><th class="num">Surface area m²</th><th class="num">Volume L</th><th>Holds liquid</th><th class="num">Capacity contribution L</th><th class="num">Max capacity L</th><th class="num">Weight (empty) kg</th></tr>
   <tr>
     <td>Shell</td>
     <td class="num">5.65</td>
@@ -111,6 +113,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>yes</td>
     <td class="num">1,000.0</td>
     <td class="num">1,696.5</td>
+    <td class="num">75.32</td>
   </tr>
   <tr>
     <td>End 1 – flat</td>
@@ -119,6 +122,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>no</td>
     <td class="num">0.0</td>
     <td class="num">0.0</td>
+    <td class="num">24.50</td>
   </tr>
   <tr>
     <td>End 2 – flat</td>
@@ -127,8 +131,9 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td>no</td>
     <td class="num">0.0</td>
     <td class="num">0.0</td>
+    <td class="num">24.50</td>
   </tr>
-  <tr class="total"><td colspan="4">Total liquid capacity at the design level</td><td class="num">1,000.0</td><td class="num">1,000.0</td></tr>
+  <tr class="total"><td colspan="4">Totals</td><td class="num">1,000.0</td><td class="num">1,000.0</td><td class="num">124.32</td></tr>
 </table>
 
 <h2>2. Design basis</h2>
@@ -159,7 +164,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
 </table>
 
 <h2>3. Sections and laminates</h2>
-<h3>3.1 Shell <span class="small">(shell · 5.65 m² · 1,696.5 L · contributes to capacity)</span></h3>
+<h3>3.1 Shell <span class="small">(shell · 5.65 m² · 1,696.5 L · 75.32 kg · contributes to capacity)</span></h3>
 <div class="params-line">
 <span class="chip"><b>shape</b> horizontal cylinder</span><span class="chip"><b>support</b> two saddles</span><span class="chip"><b>diameter_mm</b> 1200.0</span><span class="chip"><b>length_mm</b> 1500.0</span><span class="chip"><b>saddle_distance_mm</b> 375.0</span><span class="chip"><b>fill_height_mm</b> 684.5977995908938</span><span class="chip"><b>underground</b> False</span><span class="chip"><b>burial_depth_mm</b> None</span><span class="chip"><b>net_external_pressure_n_mm2</b> 0.0</span><span class="chip"><b>ul1316_external_pressure_n_mm2</b> 0.0</span><span class="chip"><b>earth_traffic_pressure_n_mm2</b> 0.0</span></div>
 <table>
@@ -424,7 +429,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td><span class="tag pass">PASS</span></td>
   </tr>
 </table>
-<h3>3.2 End 1 – flat <span class="small">(top · 1.13 m² · 17.2 L)</span></h3>
+<h3>3.2 End 1 – flat <span class="small">(top · 1.13 m² · 17.2 L · 24.50 kg)</span></h3>
 <div class="params-line">
 <span class="chip"><b>shape</b> flat</span><span class="chip"><b>diameter_mm</b> 1200.0</span><span class="chip"><b>head_height_mm</b> 0.0</span><span class="chip"><b>crown_radius_mm</b> –</span></div>
 <table>
@@ -567,7 +572,7 @@ footer { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 8px; 
     <td><span class="tag pass">PASS</span></td>
   </tr>
 </table>
-<h3>3.3 End 2 – flat <span class="small">(top · 1.13 m² · 17.2 L)</span></h3>
+<h3>3.3 End 2 – flat <span class="small">(top · 1.13 m² · 17.2 L · 24.50 kg)</span></h3>
 <div class="params-line">
 <span class="chip"><b>shape</b> flat</span><span class="chip"><b>diameter_mm</b> 1200.0</span><span class="chip"><b>head_height_mm</b> 0.0</span><span class="chip"><b>crown_radius_mm</b> –</span></div>
 <table>
